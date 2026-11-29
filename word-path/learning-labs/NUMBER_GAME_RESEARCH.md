@@ -2,7 +2,7 @@
 
 The number game is Learning Labs' early maths game for children aged 5–8 (K–2): the foundations of number, practised a few minutes at a time, at home or in a small group. It follows the shared principles in `PRINCIPLES.md`. This document covers what it teaches, in what order, and why.
 
-Draft, 2026-11-20 (first pass). Numbers come from published abstracts and study pages; items marked *(verify)* need checking against the full paper before citing.
+Draft, 2026-11-20 (first pass); Singapore maths section added 2026-11-29. Numbers come from published abstracts and study pages; items marked *(verify)* need checking against the full paper before citing.
 
 ## Why early number matters
 
@@ -46,6 +46,34 @@ A short **number sense intervention** for kindergartners from low-income communi
 
 **For the number game:** show objects, the numeral and the spoken number **at the same moment** (this is also the cognitive load principle "show and say together"); keep interactions simple taps; build tests of learning that match what's practised.
 
+## A focus on Singapore maths
+
+"Singapore maths" is the approach of Singapore's national primary curriculum, in place since the early 1980s, which became widely known after Singapore's top results in international maths studies. Its main ideas:
+
+- **Concrete, pictorial, abstract (CPA).** A new idea is met first with objects to handle, then with pictures of them (dots, ten frames, diagrams), and only then with numerals and symbols. It comes from Bruner's three modes of representation (doing, picturing, symbols).
+- **Number bonds (part–whole).** A number is shown as a whole made of two parts (7 is 5 and 2), drawn as a small diagram. This is the main route into adding and subtracting, and their link to each other.
+- **The bar model.** Word problems are drawn as bars whose lengths stand for the amounts, before any calculation. It starts in the early grades and carries on into algebra.
+- **Fewer topics, in more depth (mastery).** Each idea is taught thoroughly before moving on, with the whole class kept together.
+
+### What the evidence says
+
+- **The system works in Singapore; transplanting it is harder.** A US government-commissioned study credited Singapore's results to a whole coordinated system: a focused national framework, problem-based textbooks, demanding assessments and teachers trained for mastery. US schools that adopted only the textbooks had mixed results (Ginsburg et al., 2005; exploratory).
+- **Trials outside Singapore show small, positive effects.**
+  - *Math in Focus*, a US Singapore-style curriculum, in a cluster randomised trial (grades 3–5, 22 grade teams in 12 schools): +0.11 to +0.15 SD in maths achievement, the same across prior achievement and grade (Jaciw et al., 2016).
+  - *Inspire Maths* in Year 1 classrooms in England, in a cluster randomised trial: a small but significant positive effect on maths knowledge and skills by the end of the year, and no lasting difference in attitudes (Lindorff, Hall & Sammons, 2019).
+  - *Mathematics Mastery*, a Singapore-inspired approach, in 90 English primary schools: Year 1 pupils made slightly more progress than controls, not statistically significant on its own; pooled with a secondary trial, about +0.07 SD (Jerrim & Vignoles, 2016; EEF).
+  - The What Works Clearinghouse found no studies of Singapore's *Primary Mathematics* that met its standards (as of 2015), so it makes no judgement either way.
+- **The individual methods have broader support.** Reviews of the concrete–representational–abstract sequence (the same idea as CPA) are generally positive, most clearly for children who struggle with maths, though one review warns it is often called "evidence-based" without a strong synthesis behind it (Bouck et al., 2017). Part–whole understanding is widely seen as the foundation of early adding and subtracting, and counting-only teaching may not build it, but the evidence here is mostly smaller studies and teaching guidance (NCETM; ZDM studies, 2019 *(verify)*). Bar model studies are small and positive, with no large trial yet.
+
+### What it means for the number game
+
+- **CPA as the order within every skill.** Each skill moves from objects (apples to tap and count), to pictures (dots, ten frames, number bond diagrams), to numerals, and steps forward only as the child shows mastery. This is the same "support fades" principle in `PRINCIPLES.md`, and it fits Clements and Sarama's trajectories. A screen can't be truly concrete: grown-up prompts can add the hands-on step ("Make 7 with spoons: 5 and 2"), as planned for Word Path (#22b).
+- **Number bonds as a core game type** from the K band (make 5, make 10, the missing part), leading into adding and subtracting in grade 1.
+- **The bar model in the grade 1–2 bands,** for simple word problems.
+- **Mastery fits what we already do:** few items at a time, mastered on first tries over more than one day.
+- **Our own materials only.** The methods are widely shared teaching ideas; the textbooks (*Primary Mathematics*, *Math in Focus*, *Inspire Maths*, *Dimensions*) are commercial and their materials aren't used, the same rule as for reading programmes.
+- **Claims stay modest:** "uses the concrete–pictorial–abstract approach and number bonds, as in Singapore maths", not "Singapore maths results".
+
 ## Motivation and feelings about maths
 
 - **Maths anxiety starts early.** In 154 first and second graders, maths anxiety went with lower achievement for children with stronger working memory (Ramirez et al., 2013). There's no direct test of timed drills causing it in young children, but there's no need for timers to learn these skills either. **No timers, no speed scores.**
@@ -58,7 +86,7 @@ One number game with three bands inside, like Word Path. Number skills build con
 | Band | Focus | Examples of what children do |
 |---|---|---|
 | **K** | Counting and how many to 10, then 20; recognising numerals; subitizing to 5; comparing; making 5 and 10 (composing and decomposing); adding and subtracting within 10, quick within 5 | Count the apples and pop the number; which has more?; how many more make 5?; find 7 on the path |
-| **Grade 1** | Adding and subtracting within 20 with strategies (make ten, doubles); tens and ones; counting to 120; comparing two-digit numbers | Make a ten to add 8 + 5; how many tens and ones?; jump along the path in tens |
+| **Grade 1** | Adding and subtracting within 20 with strategies (make ten, doubles, number bonds); simple word problems with bar models; tens and ones; counting to 120; comparing two-digit numbers | Make a ten to add 8 + 5; how many tens and ones?; jump along the path in tens |
 | **Grade 2** | Adding and subtracting within 100; place value to 1000; quick recall within 20; skip counting | Add 37 + 25 with tens and ones; skip count by 5s |
 
 **The prototype builds the K band only.**
@@ -73,6 +101,7 @@ One number game with three bands inside, like Word Path. Number skills build con
 | Comparing | **More or fewer:** two groups; which has more? | Sort (two bins) |
 | Number path | **Where does it live?** tap where 6 goes on the path | Pick a picture |
 | Composing to 5 and 10 | **Make 5:** a five frame with 3 dots; how many more? | Pop |
+| Number bonds (part–whole) | **Parts and whole:** a bond diagram with 7 at the top and 5 in one part; tap the missing part. Objects first, then dots, then numerals (CPA) | Pop |
 
 **Every game type keeps to the shared principles:** spoken instructions, show and say together, hints that grow, practise what was missed, first tries count, no timers.
 
@@ -86,6 +115,14 @@ One number game with three bands inside, like Word Path. Number skills build con
 ## References
 
 Verify details against the original before citing publicly.
+
+- Bouck, E. C., Satsangi, R., & Park, J. (2017). The concrete–representational–abstract approach for students with learning disabilities: An evidence-based practice synthesis. *Remedial and Special Education*. *(verify)*
+- Ginsburg, A., Leinwand, S., Anstrom, T., & Pollock, E. (2005). *What the United States can learn from Singapore's world-class mathematics system (and what Singapore can learn from the United States): An exploratory study.* American Institutes for Research.
+- Jaciw, A. P., Hegseth, W. M., Lin, L., Toby, M., Newman, D., Ma, B., & Zacamy, J. (2016). Assessing impacts of Math in Focus, a "Singapore Math" program. *Journal of Research on Educational Effectiveness, 9*(4). *(verify authors)*
+- Jerrim, J., & Vignoles, A. (2016). The link between East Asian "mastery" teaching methods and English children's mathematics skills. *Economics of Education Review*; and the EEF evaluation report *Mathematics Mastery: Primary* (2015).
+- Lindorff, A., Hall, J., & Sammons, P. (2019). Investigating a Singapore-based mathematics textbook and teaching approach in classrooms in England. *Frontiers in Education, 4*, 37. https://doi.org/10.3389/feduc.2019.00037
+- NCETM (National Centre for Excellence in the Teaching of Mathematics). Exploring the composition of number; early years progression in composition.
+- What Works Clearinghouse (2015). *Singapore Math* intervention report (no studies meeting standards).
 
 - Clements, D. H., & Sarama, J. (2007). Effects of a preschool mathematics curriculum: Summative research on the Building Blocks project. *Journal for Research in Mathematics Education, 38*(2), 136–163.
 - Clements, D. H., Sarama, J., Spitler, M. E., Lange, A. A., & Wolfe, C. B. (2011). Mathematics learned by young children in an intervention based on learning trajectories: A large-scale cluster randomized trial. *Journal for Research in Mathematics Education, 42*(2), 127–166.
