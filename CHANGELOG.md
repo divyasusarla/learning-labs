@@ -1,0 +1,26 @@
+# Changelog
+
+## Unreleased: Learning Labs 0.1 (2026-11-29)
+
+First version of the Learning Labs site, with Number Path's Kindergarten band.
+
+- **Learning Labs home** in the chosen "Blocks and pictures" design: Word Path (still at its own address) and
+  Number Path, and a Grown-ups link.
+- **Number Path, Kindergarten band:** 13 levels in three stages (numbers to 5, to 10, to 20). Four game types:
+  Count it (with tap to count), Find the number, More or fewer, and Number bonds (with Make 10). Each skill moves
+  from pictures of things, to dots and ten frames, to numerals.
+- **Help that grows:** after a miss, one wrong block goes and the scene helps (things light up as they're counted,
+  a number path counts up, groups line up, the missing part is counted inside the whole); after a second miss the
+  answer is shown and said. Three misses in a row bring two blocks until one is right first time.
+- **Practice rounds:** items missed on the first try come back once each at the end of a level.
+- **Mastery** on first tries over more than one day, saved on the device only.
+- **Grown-ups page** behind a sum: band (Kindergarten, Grade 1, Grade 2), voice speed, session length, and Number
+  Path's progress (levels finished, items known, tricky items), with a way to start again.
+- **Sound:** recordings when there are some, the device voice otherwise, one line at a time, with Word Path's iOS
+  fixes. A sound check before the first level of a visit.
+- **Shared foundation** for every game: `shared/learning.js`, `shared/audio.js`, `shared/store.js`, the painted
+  pictures, icons and design tokens.
+- **Checks:** unit tests and browser checks (every level, the help ladder, practice rounds, saving, four screen
+  sizes) in Chrome and the Safari engine on every pull request.
+- Docs: PRINCIPLES.md, NUMBER_GAME_RESEARCH.md (moved from word-path-lab), DECISIONS.md, COPY.md (for review),
+  TESTING.md, BACKLOG.md.

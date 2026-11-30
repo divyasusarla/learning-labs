@@ -1,0 +1,92 @@
+# Runs the checks in tests/ on every pull request and push to main.
+# On main, the site is published to GitHub Pages only if both checks pass.
+name: Checks and publish
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests (shared rules and Number Path's rules, content and script), with coverage
+        run: |
+          # c8 can't map the ?v=dev cache-busting suffix to files, so strip it in this throwaway checkout
+          find shared number-path tests/unit -name '*.js' -exec sed -i "s/?v=dev//g" {} +
+          npx --yes c8@10.1.3 --reporter=text --include='shared/learning.js' --include='shared/audio.js' --include='shared/store.js' --include='number-path/engine.js' --include='number-path/content.js' --include='number-path/script.js' node tests/unit/run.mjs
+          git checkout -- .
+      - name: Install Playwright (uses the runner's installed Chrome)
+        run: npm install --no-save --no-package-lock playwright@1.65.1
+      - name: Serve the site
+        run: |
+          python3 -m http.server 8770 --bind 127.0.0.1 > /dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8770/ > /dev/null && exit 0; sleep 0.5; done
+          echo "Server didn't start"; exit 1
+      - name: Run the checks
+        run: node tests/run-checks.mjs
+        env:
+          CHROME_CHANNEL: chrome
+
+  checks-webkit:
+    name: Checks (Safari engine)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright with WebKit
+        run: |
+          npm install --no-save --no-package-lock playwright@1.65.1
+          npx playwright install --with-deps webkit
+      - name: Serve the site
+        run: |
+          python3 -m http.server 8770 --bind 127.0.0.1 > /dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8770/ > /dev/null && exit 0; sleep 0.5; done
+          echo "Server didn't start"; exit 1
+      - name: Run the checks in WebKit
+        run: node tests/run-checks.mjs
+        env:
+          BROWSER: webkit
+
+  publish:
+    name: Publish
+    needs: [checks, checks-webkit]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stamp file versions so browsers fetch the new files
+        run: |
+          find . -path ./vendor -prune -o -path ./.git -prune -o \( -name '*.html' -o -name '*.js' \) -print \
+            | xargs sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

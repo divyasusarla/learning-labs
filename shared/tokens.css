@@ -1,0 +1,78 @@
+/* Learning Labs shared design: "Blocks and pictures" (design canvas, sheet D, chosen 2026-11-29).
+   Wooden blocks for everything a child taps; painted pictures for everything a child looks at; white pages.
+   Andika for anything a child reads (letters, numbers, words); Lexend for headings and grown-up text.
+   One light theme on purpose: the games are one visual world, the same in every room. */
+
+@font-face { font-family: 'Andika'; font-weight: 400; font-display: swap; src: url('../vendor/fonts/andika-400-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Andika'; font-weight: 700; font-display: swap; src: url('../vendor/fonts/andika-700-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Lexend'; font-weight: 400 700; font-display: swap; src: url('../vendor/fonts/lexend-latin.woff2') format('woff2'); }
+
+:root {
+  color-scheme: light;
+  /* colour */
+  --ll-page: #FFFFFF;
+  --ll-ink: #1D2340;          /* text */
+  --ll-ink-soft: #565C76;     /* secondary text (passes 4.5:1 on white) */
+  --ll-line: #E6E8EF;
+  --ll-block: #F1D3AE;        /* things a child taps */
+  --ll-block-edge: #C99464;
+  --ll-berry: #E1567A;        /* letters lit */
+  --ll-berry-soft: #FDEBF0;
+  --ll-sky: #2F7FBF;          /* numbers lit */
+  --ll-sky-soft: #E3F2FB;
+  --ll-meadow: #4E9E5C;       /* a right answer */
+  --ll-morning: #EAF6FC;      /* picture cards */
+  --ll-sun: #FFC845;
+  /* type */
+  --ll-read: 'Andika', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --ll-ui: 'Lexend', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  /* shape */
+  --ll-radius: 18px;
+  --ll-block-radius: 16px;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--ll-page); color: var(--ll-ink); font: 16px/1.5 var(--ll-ui); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible { outline: 4px solid var(--ll-sky); outline-offset: 3px; }
+
+/* A wooden block: letters, numbers, answers. Its edge is the "side" of the block. */
+.ll-block {
+  border: 0; border-radius: var(--ll-block-radius); background: var(--ll-block);
+  border-bottom: 10px solid var(--ll-block-edge);
+  font-family: var(--ll-read); font-weight: 700; color: var(--ll-ink); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+}
+.ll-block:active { transform: translateY(3px); }
+/* Right answer: the block lifts a little and settles, with a green edge. No sparkles. */
+.ll-block.is-right { outline: 3px solid var(--ll-meadow); outline-offset: -3px; transform: translateY(-6px); box-shadow: 0 12px 0 rgba(29,35,64,.08); }
+/* Tapped and wrong: the block steps back */
+.ll-block.is-wrong { opacity: .35; cursor: default; }
+/* Taken away by a hint */
+.ll-block.is-gone { opacity: .12; pointer-events: none; }
+/* Shown after two misses: the answer glows softly */
+.ll-block.is-shown { outline: 4px solid var(--ll-sun); outline-offset: 2px; }
+
+/* A card for pictures and the word or number that goes with them */
+.ll-card { border-radius: var(--ll-radius); background: var(--ll-morning); padding: 14px 18px; }
+
+/* The one big action at the bottom of a screen */
+.ll-button {
+  min-height: 56px; border: 0; border-radius: 999px; background: var(--ll-ink); color: #FFFFFF;
+  font: 600 17px var(--ll-ui); padding: 0 26px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+}
+.ll-button svg { width: 22px; height: 22px; }
+/* A round icon button (back, close): 44px target */
+.ll-icon-button {
+  width: 48px; height: 48px; border: 0; border-radius: 50%; background: #F2F3F7; color: var(--ll-ink);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none;
+}
+.ll-icon-button svg { width: 22px; height: 22px; }
+
+/* Lit letters and numbers: colour and an unbroken underline */
+.ll-lit { color: var(--ll-berry); text-decoration: underline; text-decoration-thickness: .1em; text-underline-offset: .14em; text-decoration-skip-ink: none; }
+.ll-lit-number { color: var(--ll-sky); }
+
+@media (prefers-reduced-motion: reduce) { .ll-block { transition: none; } }

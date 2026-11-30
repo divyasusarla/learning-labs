@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Labs checks</title>
+<link rel="stylesheet" href="../shared/tokens.css?v=dev">
+<style>
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  .lede { margin: 0 0 16px; color: var(--ll-ink-soft); }
+  #summary { font-size: 19px; font-weight: 700; padding: 12px 16px; border-radius: 14px; background: #F2F3F7; margin-bottom: 12px; }
+  #summary.pass { background: #DDF1E1; } #summary.fail { background: #FBE3E8; }
+  #run { height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ll-ink); color: #FFFFFF; font: 600 16px var(--ll-ui); cursor: pointer; }
+  #run:disabled { opacity: .5; cursor: default; }
+  ol { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  li { background: #F7F8FB; border-radius: 12px; padding: 8px 12px; font-size: 15px; }
+  li .detail { font-size: 13px; color: var(--ll-ink-soft); margin-top: 2px; white-space: pre-wrap; }
+  li.fail { background: #FBE3E8; } li.pass .mark { color: var(--ll-meadow); } li.fail .mark { color: #A3263F; }
+  .mark { font-weight: 700; margin-right: 6px; }
+  .frame { position: sticky; top: 16px; align-self: start; }
+  iframe { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 1px var(--ll-line); }
+  .frame p { font-size: 13px; color: var(--ll-ink-soft); }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Learning Labs checks</h1>
+    <p class="lede">Runs the unit tests, then plays every Number Path level and opens every screen in test mode, with the voice muted. Nothing is saved.</p>
+    <div id="summary">Not run yet</div>
+    <button id="run">Run all checks</button>
+    <ol id="results"></ol>
+  </section>
+  <section class="frame">
+    <iframe id="game" title="Page under test"></iframe>
+    <p>Pages run here while the checks play them. These checks can't hear the voice.</p>
+  </section>
+</main>
+<script type="module">
+import { tests as learningTests } from './unit/learning.test.js';
+import { tests as numberTests } from './unit/number.test.js';
+import { LEVELS, levelItems } from '../number-path/engine.js?v=dev';
+import { SCRIPT_IDS } from '../number-path/script.js?v=dev';
+import { KEYS } from '../shared/store.js?v=dev';
+
+const frame = document.getElementById('game'), list = document.getElementById('results');
+const summary = document.getElementById('summary'), runBtn = document.getElementById('run');
+let passed = 0, failed = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, ms = 4000, what = 'condition') {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { try { const v = fn(); if (v) return v; } catch (e) {} await sleep(25); }
+  throw new Error(`Timed out waiting for ${what}`);
+}
+function report(name, ok, detail) {
+  ok ? passed++ : failed++;
+  const li = document.createElement('li'); li.className = ok ? 'pass' : 'fail';
+  li.innerHTML = `<span class="mark">${ok ? '✓' : '✗'}</span>`;
+  li.append(document.createTextNode(name));
+  if (detail) { const d = document.createElement('div'); d.className = 'detail'; d.textContent = detail; li.append(d); }
+  list.append(li);
+  summary.textContent = `${passed} passed, ${failed} failed so far…`;
+}
+async function check(name, fn) {
+  try { report(name, true, (await fn()) || ''); } catch (e) { report(name, false, e.message); }
+}
+const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
+const doc = () => frame.contentDocument;
+
+// Opens a page in the frame. Waits for the old page to be gone first: on slower engines (WebKit) the previous page can
+// still answer for a moment, and a check would read the wrong one.
+async function blank() {
+  frame.src = 'about:blank';
+  await waitFor(() => { try { return frame.contentDocument.URL === 'about:blank' && !frame.contentWindow.np && !frame.contentWindow.gu; } catch (e) { return true; } }, 4000, 'the previous page to close');
+}
+async function openPage(path, ready) {
+  await blank();
+  frame.src = path;
+  return waitFor(() => { const w = frame.contentWindow; return w.location.href !== 'about:blank' && w.document.readyState === 'complete' && ready(w) && w; }, 8000, `${path} to load`);
+}
+// think: seconds between a right answer and the next round (0 for speed; longer to look at the answer card)
+const game = (query, think = 0) => openPage(`../number-path/?test&mute&think=${think}${query ? '&' + query : ''}`, w => w.np);
+const grownUps = query => openPage(`../grown-ups/?test${query ? '&' + query : ''}`, w => w.gu);
+const clipsUsed = new Set();
+const noteClips = w => w.np.spoken.forEach(s => s.clip && clipsUsed.add(s.clip));
+// Pages may only load files from this site: no fonts, scripts or pictures from anywhere else (no tracking)
+const outside = w => w.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(w.location.origin));
+
+async function runAll() {
+  runBtn.disabled = true; list.innerHTML = ''; passed = failed = 0;
+
+  // ---- unit tests
+  for (const [name, fn] of [...learningTests, ...numberTests]) await check(`Unit: ${name}`, fn);
+
+  // ---- home
+  await check('Home: both games, the grown-ups link, the fonts, and nothing from other sites', async () => {
+    const w = await openPage('../', w => w.document.querySelector('.games'));
+    const links = [...doc().querySelectorAll('a')].map(a => a.getAttribute('href'));
+    expect(links.includes('number-path/'), 'Number Path link');
+    expect(links.some(h => /word-path-lab\/$/.test(h)), 'Word Path link');
+    expect(links.includes('grown-ups/'), 'Grown-ups link');
+    await w.document.fonts.ready;
+    expect(w.document.fonts.check('700 30px Andika'), 'Andika loaded'); expect(w.document.fonts.check('600 16px Lexend'), 'Lexend loaded');
+    const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
+  });
+
+  // ---- Number Path
+  await check('Path: 13 levels in 3 stages; finished levels are ticked and the next one is marked', async () => {
+    const w = await game('done=2');
+    expect(doc().querySelectorAll('.np-stage').length === 3, 'stages');
+    expect(doc().querySelectorAll('.np-level-block').length === LEVELS.length, 'level blocks');
+    expect(doc().querySelectorAll('.np-level-done').length === 2, 'two ticked');
+    expect(doc().querySelector('.np-level.is-next .np-level-block').textContent.trim() === '3', 'level 3 is next');
+    expect(doc().querySelector('.np-play-next').textContent.includes(LEVELS[2].title), 'the play button names the next level');
+    const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
+  });
+
+  for (const L of LEVELS) await check(`Level ${L.n} (${L.title}): plays through with right answers to level complete`, async () => {
+    const w = await game(`level=${L.n}`), np = w.np;
+    await waitFor(() => np.state().screen === 'play' && np.spoken.length, 3000, 'the level to start');
+    expect(np.spoken[0].t === `${L.title}.`, `first says "${np.spoken[0].t}"`);
+    const total = np.state().rounds.length;
+    expect(total === Math.min(8, levelItems(L).length), `${total} rounds`);
+    const seen = [];
+    for (let i = 0; i < total; i++) {
+      await waitFor(() => np.state().round === i && !np.state().rs.right, 3000, `round ${i + 1}`);
+      const r = np.round(); seen.push(r.key);
+      expect(r.choices.includes(r.answer), `round ${i + 1}: the answer isn't a choice`);
+      if (r.type !== 'compare') {
+        const blocks = [...doc().querySelectorAll('.np-block')].map(b => Number(b.textContent));
+        expect(JSON.stringify(blocks) === JSON.stringify(r.choices), `round ${i + 1}: blocks ${blocks} vs ${r.choices}`);
+      } else expect(doc().querySelectorAll('.np-side').length === 2, 'two groups to choose from');
+      np.right();
+      await waitFor(() => np.state().round > i || np.state().screen === 'done', 3000, 'the next round');
+    }
+    await waitFor(() => np.state().screen === 'done', 3000, 'level complete');
+    expect(doc().querySelector('.np-done h1').textContent === 'You did it!', 'level complete says You did it!');
+    expect(np.state().done.includes(L.id), 'marked finished');
+    expect(new Set(seen).size === seen.length, 'an item came twice');
+    expect(Object.values(np.state().mastery).every(a => a.length === 1), 'one attempt recorded per round');
+    noteClips(w);
+    return `${total} rounds: ${seen.slice(0, 4).join(', ')}…`;
+  });
+
+  await check('Help ladder: the first miss takes a block away and helps; the second shows the answer; only the first try counts', async () => {
+    const w = await game(`level=${LEVELS.find(L => L.id === 's2-find').n}`, 30), np = w.np;
+    await waitFor(() => np.state().screen === 'play', 2000, 'the level');
+    const r = np.round();
+    np.wrong();
+    await waitFor(() => np.state().rs.hint, 1000, 'the hint');
+    const rs = np.state().rs;
+    expect(rs.gone.length === 1 && rs.wrong.length === 1, `after one miss: ${rs.wrong.length} wrong, ${rs.gone.length} taken away`);
+    await waitFor(() => doc().querySelector('.np-strip'), 1000, 'the number path');
+    expect(doc().querySelectorAll('.np-block.is-gone').length === 1, 'one block faded away');
+    await waitFor(() => np.spoken.some(s => s.t === 'Let\'s count up.'), 1000, '"Let\'s count up."');
+    np.wrong();
+    await waitFor(() => np.state().rs.shown, 1000, 'the answer shown');
+    expect(doc().querySelector('.np-block.is-shown').textContent.trim() === String(r.answer), 'the answer block glows');
+    await waitFor(() => np.spoken.some(s => s.t === 'Here it is.'), 1000, '"Here it is."');
+    np.right();
+    await waitFor(() => np.state().rs.right && doc().querySelector('.np-card'), 1000, 'right, with the answer card');
+    expect(doc().querySelector('.np-card').textContent.replace(/\s+/g, '') === `${r.n}${['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][r.n]}`,
+      `card says "${doc().querySelector('.np-card').textContent}"`);
+    const atts = np.state().mastery[r.key];
+    expect(atts.length === 1 && atts[0].ok === false, `attempts recorded: ${JSON.stringify(atts)}`);
+    noteClips(w);
+  });
+
+  await check('Practice rounds: a round missed on the first try comes back once at the end, with a gentle line', async () => {
+    const L = LEVELS.find(x => x.id === 's1-find'), w = await game(`level=${L.n}`), np = w.np;
+    await waitFor(() => np.state().screen === 'play', 2000, 'the level');
+    const total = np.state().rounds.length, missedKey = np.round().key;
+    np.wrong(); await waitFor(() => np.state().rs.hint, 1000, 'hint'); np.right();
+    for (let i = 1; i < total; i++) { await waitFor(() => np.state().round === i && !np.state().rs.right, 3000, `round ${i + 1}`); np.right(); }
+    await waitFor(() => np.state().round === total, 3000, 'the practice round');
+    expect(np.state().practice && np.round().practice && np.round().key === missedKey, `practice round for ${missedKey}`);
+    expect(np.state().rounds.length === total + 1, 'one practice round');
+    expect(doc().querySelector('.np-bar-title').textContent === 'Practice', 'titled Practice');
+    await waitFor(() => np.spoken.some(s => s.t === 'Now let\'s practise the tricky ones.'), 1000, 'the practice line');
+    np.right();
+    await waitFor(() => np.state().screen === 'done', 3000, 'level complete');
+    noteClips(w);
+  });
+
+  await check('No practice round when every first try was right', async () => {
+    const w = await game(`level=1`), np = w.np;
+    const total = np.state().rounds.length;
+    for (let i = 0; i < total; i++) { await waitFor(() => np.state().round === i && !np.state().rs.right, 3000, `round ${i + 1}`); np.right(); }
+    await waitFor(() => np.state().screen === 'done', 3000, 'level complete');
+    expect(!np.state().practice, 'no practice');
+  });
+
+  await check('Easing: after three first tries missed in a row, the next round has two blocks', async () => {
+    const w = await game(`level=${LEVELS.find(L => L.id === 's2-find').n}`), np = w.np;
+    for (let i = 0; i < 3; i++) {
+      await waitFor(() => np.state().round === i && !np.state().rs.right, 3000, `round ${i + 1}`);
+      np.wrong(); await waitFor(() => np.state().rs.hint, 1000, 'hint'); np.right();
+    }
+    await waitFor(() => np.state().round === 3, 3000, 'round 4');
+    expect(np.round().choices.length === 2 && np.round().eased, `round 4 has ${np.round().choices.length} blocks`);
+    expect(doc().querySelectorAll('.np-block').length === 2, 'two blocks on screen');
+  });
+
+  await check('Tap to count: each thing tapped lights up and says the next number', async () => {
+    const w = await game('level=1'), np = w.np;
+    await waitFor(() => np.state().screen === 'play', 2000, 'the level');
+    const things = [...doc().querySelectorAll('.np-thing')];
+    expect(things.length === np.round().n, `${things.length} things for ${np.round().n}`);
+    np.spoken.length = 0;
+    for (const t of things) { t.click(); await sleep(120); }   // a child's pace: each number is said before the next tap
+    await waitFor(() => np.spoken.length >= things.length, 2000, 'the counting');
+    expect(np.spoken.map(s => s.t).join(' ') === ['one', 'two', 'three', 'four', 'five'].slice(0, things.length).join(' '), `said ${np.spoken.map(s => s.t).join(' ')}`);
+    expect(doc().querySelectorAll('.np-thing.is-lit').length === things.length, 'all lit');
+    things[0].click(); await sleep(50);
+    expect(np.spoken.length === things.length, 'tapping one again doesn\'t count it twice');
+  });
+
+  await check('More or fewer: a miss lines the groups up and marks the extra ones; the other group is then right', async () => {
+    const w = await game(`level=${LEVELS.find(L => L.id === 's1-compare').n}`, 30), np = w.np;
+    await waitFor(() => np.state().screen === 'play', 2000, 'the level');
+    const r = np.round(), wrongSide = r.answer === 'left' ? 'right' : 'left';
+    np.tap(wrongSide);
+    await waitFor(() => doc().querySelector('.np-compare.is-lined'), 1000, 'lined up');
+    const extra = doc().querySelectorAll('.np-item.is-extra').length;
+    expect(extra === Math.abs(r.left - r.right), `${extra} marked extra for ${r.left} and ${r.right}`);
+    expect(doc().querySelectorAll('.np-side.is-wrong').length === 1, 'the tapped group steps back');
+    np.right();
+    await waitFor(() => doc().querySelector('.np-side.is-right'), 1000, 'right');
+  });
+
+  await check('Number bonds: a miss counts the rest inside the whole; numerals get dots to count', async () => {
+    for (const id of ['s2-bond', 's3-bond']) {
+      const w = await game(`level=${LEVELS.find(L => L.id === id).n}`), np = w.np;
+      await waitFor(() => np.state().screen === 'play', 2000, 'the level');
+      const r = np.round();
+      np.wrong();
+      await waitFor(() => np.spoken.some(s => s.t === 'Count the rest.'), 1000, '"Count the rest."');
+      await waitFor(() => doc().querySelectorAll('.np-whole .np-item.is-lit').length === r.answer, 2000, `${r.answer} lit in the whole`);
+      expect(doc().querySelectorAll('.np-whole .np-item.is-dim').length === r.part, `${id}: the known part steps back`);
+    }
+  });
+
+  await check('Sound check: shown before the first level of a visit; "I can hear it" starts the level', async () => {
+    const w = await game('soundcheck'), np = w.np;
+    doc().querySelector('.np-play-next').click();
+    await waitFor(() => doc().querySelector('[aria-label="Sound check"]'), 1000, 'the sound card');
+    expect(np.state().screen === 'path', 'the level waits');
+    doc().querySelector('.np-sound-test').click();
+    await waitFor(() => np.spoken.map(s => s.t).join(' ') === 'one two three', 1000, 'the test sound');
+    doc().querySelector('.np-sound-ok').click();
+    await waitFor(() => np.state().screen === 'play', 1000, 'the level');
+    np.path(); await sleep(50); doc().querySelector('.np-play-next').click(); await sleep(100);
+    expect(!doc().querySelector('[aria-label="Sound check"]'), 'only once per visit');
+  });
+
+  await check('Every clip played in these checks is in the recording script', async () => {
+    const missing = [...clipsUsed].filter(c => !SCRIPT_IDS.has(c));
+    expect(clipsUsed.size > 20, `only ${clipsUsed.size} clips seen`);
+    expect(!missing.length, `not in script.js: ${missing.join(', ')}`);
+    return `${clipsUsed.size} different clips`;
+  });
+
+  await check('Test mode never reads or writes saved progress; a normal visit does read it', async () => {
+    const before = { ...localStorage };
+    localStorage.setItem(KEYS.numberDone, JSON.stringify({ done: ['s1-count', 's1-find'] }));
+    try {
+      const w = await game('');
+      expect(w.np.state().done.length === 0, 'test mode read saved progress');
+      w.np.start(0); await waitFor(() => w.np.state().screen === 'play', 2000, 'level');
+      w.np.right(); await sleep(100);
+      expect((localStorage.getItem(KEYS.numberMastery) ?? undefined) === before[KEYS.numberMastery], 'test mode wrote mastery');
+      expect(JSON.parse(localStorage.getItem(KEYS.numberDone)).done.length === 2, 'test mode changed progress');
+      // A normal visit (no ?test): the saved levels show as finished
+      await openPage('../number-path/', w2 => w2.document.querySelector('.np-level-block'));
+      expect(doc().querySelectorAll('.np-level-done').length === 2, 'saved progress shown');
+      expect(doc().querySelectorAll('.np-level-block:disabled').length === LEVELS.length - 3, 'levels after the next one are locked');
+    } finally {
+      for (const k of Object.values(KEYS)) { if (before[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, before[k]); }
+    }
+  });
+
+  // ---- Grown-ups
+  await check('Grown-ups: a wrong answer gives a new sum; the right one opens settings', async () => {
+    const w = await grownUps(''), gu = w.gu;
+    expect(doc().querySelector('h1').textContent === 'Grown-ups only', 'the gate');
+    const first = gu.state().gate.q;
+    gu.key('1'); gu.key('ok'); await sleep(50);
+    expect(gu.state().gate.wrong && doc().body.textContent.includes('Not quite.'), 'wrong answer');
+    expect(gu.state().gate.q !== first, 'a new sum');
+    for (const d of gu.answer()) gu.key(d);
+    gu.key('ok'); await sleep(50);
+    expect(gu.state().open && doc().body.textContent.includes('Band'), 'settings open');
+  });
+  await check('Grown-ups: band, voice speed and session length can be chosen; starting Number Path again asks first', async () => {
+    const was = localStorage.getItem(KEYS.settings);
+    const w = await grownUps('open'), gu = w.gu;
+    const pick = text => [...doc().querySelectorAll('.gu-choice')].find(b => b.textContent === text).click();
+    pick('Grade 1'); await sleep(50);
+    expect(gu.state().settings.band === 'g1', 'band');
+    expect(doc().body.textContent.includes('Kindergarten band so far'), 'a note that only K is built');
+    pick('Slower'); pick('No limit'); await sleep(50);
+    expect(gu.state().settings.rate === 0.85 && gu.state().settings.session === 0, 'speed and session');
+    [...doc().querySelectorAll('button')].find(b => b.textContent === 'Start Number Path again').click(); await sleep(50);
+    expect(doc().body.textContent.includes('This clears its progress'), 'asks first');
+    expect(localStorage.getItem(KEYS.settings) === was, 'test mode saved a setting');
+    const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
+  });
+
+  // ---- layouts
+  const SIZES = [['wide', 1180, 820], ['tablet-portrait', 820, 1180], ['phone', 390, 844], ['phone-landscape', 844, 390]];
+  for (const [name, wd, ht] of SIZES) await check(`Layout ${name} (${wd}×${ht}): every screen fits, with big enough buttons`, async () => {
+    frame.style.width = `${wd}px`; frame.style.height = `${ht}px`; frame.style.aspectRatio = 'auto';
+    try {
+      const issues = [];
+      const pages = [['home', () => openPage('../', w => w.document.querySelector('.games'))], ['grown-ups', () => grownUps('open')],
+        ['path', () => game('done=3')], ['done', () => game('screen=done&level=1')]];
+      for (const L of LEVELS) pages.push([`level ${L.n}`, () => game(`level=${L.n}`)], [`level ${L.n} help`, async () => {
+        const w = await game(`level=${L.n}`); await waitFor(() => w.np.round(), 2000, 'round'); w.np.wrong(); await sleep(150); return w;
+      }]);
+      for (const [label, open] of pages) {
+        await open();
+        const still = doc().createElement('style'); still.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }';
+        doc().head.append(still);
+        await sleep(80);
+        const root = doc().querySelector('.np');
+        if (root && !root.classList.contains(`layout-${name}`)) issues.push(`${label}: layout ${root.className}`);
+        const de = doc().documentElement;
+        if (de.scrollWidth > wd + 1) issues.push(`${label}: scrolls sideways (${de.scrollWidth}px wide)`);
+        const playing = /^level/.test(label);
+        if (playing && de.scrollHeight > ht + 2) issues.push(`${label}: scrolls down (${de.scrollHeight}px tall)`);
+        const out = [...doc().querySelectorAll('main *')].find(el => el.getBoundingClientRect().right > wd + 1);
+        if (out) issues.push(`${label}: something sticks out on the right (${out.tagName.toLowerCase()}.${out.className?.baseVal ?? out.className})`);
+        const small = [...doc().querySelectorAll('main button, main a')].filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.width < 44 || r.height < 44); });
+        if (small.length) issues.push(`${label}: ${small.length} buttons smaller than 44px (${small[0].className})`);
+        const blocks = [...doc().querySelectorAll('.np-block:not(.is-gone)')].filter(b => { const r = b.getBoundingClientRect(); return r.width < 60 || r.height < 60; });
+        if (blocks.length) issues.push(`${label}: answer blocks smaller than 60px`);
+        const hear = doc().querySelector('.np-hear');
+        if (hear) { const r = hear.getBoundingClientRect(); if (r.bottom > ht + 1) issues.push(`${label}: Hear again is below the screen`); }
+      }
+      expect(!issues.length, issues.join('\n'));
+      return `${pages.length} screens`;
+    } finally { frame.style.width = ''; frame.style.height = ''; frame.style.aspectRatio = ''; }
+  });
+
+  summary.className = failed ? 'fail' : 'pass';
+  summary.textContent = failed ? `${failed} failed, ${passed} passed` : `All ${passed} checks passed`;
+  runBtn.disabled = false;
+  window.testResult = { passed, failed };
+}
+
+runBtn.onclick = runAll;
+if (new URLSearchParams(location.search).has('run')) runAll();
+</script>
+</body>
+</html>
