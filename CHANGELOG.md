@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Word Path: look-alike letters and words (b / d, map / nap) share a round only once the child knows both.**
+
 - **Word Path moved in** (`word-path/`), with its whole history. Same game, same recordings, same saved progress:
   both addresses are on divyasusarla.github.io, so children's levels, stickers and mastery carry over. The home
   page opens it from here. Word Path's checks, unit tests and audio tool tests now run in Learning Labs' checks
