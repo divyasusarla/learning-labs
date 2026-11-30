@@ -20,6 +20,7 @@ the fonts (`vendor/README.md`).
 | `index.html` | The Learning Labs home |
 | `word-path/` | Word Path, with its own docs, recordings, tools, checks and past versions |
 | `number-path/` | `content.js` (levels, things to count), `engine.js` (rules, pure functions), `app.js` (screens), `script.js` (everything it says, for recording) |
+| `tools/` | `serve.py` (local server), `record.html?game=number-path` (the recorder; Word Path keeps its own for now) |
 | `grown-ups/` | Behind a sum: band, voice speed, session length, Number Path's progress |
 | `shared/` | `learning.js` (mastery, practice, the gate, bands), `audio.js` (recordings and the device voice), `store.js` (saving), `pictures.js`, `icons.js`, `tokens.css` (the look) |
 | `tests/` | Unit tests (`tests/unit/`, run in Node and the browser) and browser checks (`tests/index.html`) |
@@ -48,6 +49,7 @@ BROWSER=webkit node tests/run-checks.mjs
 - `NUMBER_GAME_RESEARCH.md`: Number Path's literature review, Singapore maths, and the grade bands
 - `DECISIONS.md`: choices someone would otherwise have to reconstruct
 - `COPY.md`: every word the games say or show, for review
+- `number-path/RECORDING.md`: how to record Number Path
 
 Pictures and icons are drawn for this project. Fonts: Andika and Lexend (SIL Open Font License). No material from
 commercial programmes.
