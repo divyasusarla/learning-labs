@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Citation audit** of `PRINCIPLES.md` and `NUMBER_GAME_RESEARCH.md` (`CITATION_AUDIT.md`): 34 sources checked
+  against publisher records, abstracts and open full texts. 17 corrected or made more precise, including one
+  review we'd described backwards (Bouck et al.) and a finding that wasn't in its paper (Outhwaite et al.); DOIs
+  throughout; six questions left for someone with library access.
+
 - **Word Path moved in** (`word-path/`), with its whole history. Same game, same recordings, same saved progress:
   both addresses are on divyasusarla.github.io, so children's levels, stickers and mastery carry over. The home
   page opens it from here. Word Path's checks, unit tests and audio tool tests now run in Learning Labs' checks
