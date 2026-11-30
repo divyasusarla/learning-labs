@@ -118,3 +118,9 @@ Why Word Path is built the way it is. Each entry: the decision, why, what else w
 - **Decision:** a "Sound on?" card for grown-ups before the first level of each session, with a test sound and tips. The game doesn't use Safari's option to play through silent mode.
 - **Why:** a website can't detect that an iPad or iPhone is muted, so in testing the game simply seemed broken. Playing through silent mode would surprise families who muted the device on purpose (your call, 2026-10-04).
 - **Revisit:** if testers find the card a nuisance (it shows once per page load).
+
+### 24. Look-alikes meet only once both are known (2026-11-29)
+- **Decision:** letters children mix up (b / d, p / q, m / n, e / i, and capital I / small l among letter names) share a round only once the child has mastered both. Words one such letter apart (map / nap, pin / pen, bug / dug: eight pairs in today's words) wait until both letters' sounds are mastered. After that, the mix-up comes back on purpose, as before.
+- **Why:** decided with the bands (decision 7 in the planning notes). Seeing b beside d while still learning either invites confusion; contrasting them helps once each is secure. Testers also found map / nap confusing (2026-11).
+- **Considered:** the earlier rule (#17), which added the mix-up as soon as both letters were taught.
+- **Revisit:** if the report shows children mastering one of a pair and stalling on the other, the contrast may need to come earlier for that pair.

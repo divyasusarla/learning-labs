@@ -1,6 +1,6 @@
 // Word Path game rules, kept free of screen code so they can be unit-tested (tests/unit/).
 // app.js draws the screens and plays the audio; everything it decides comes from here.
-import { LEVELS, STAGES, GRAPHEMES, NAME_SAY, PICS, PICTURE_FLAGS, WORDS, FRY, phonemes, soundSimilarity, confusedWith, heartPartsAt, wordStage, soundStage } from './content.js?v=dev';
+import { LEVELS, STAGES, GRAPHEMES, NAME_SAY, PICS, PICTURE_FLAGS, WORDS, FRY, phonemes, soundSimilarity, confusedWith, CONFUSIONS, heartPartsAt, wordStage, soundStage } from './content.js?v=dev';
 
 // Every level from content.js, plus the screen kind (pop / match / sort) and mode the game uses
 export const LV = LEVELS.map(l => ({ ...l,
@@ -168,9 +168,9 @@ export const OPTION_WORDS = PICTURE_WORDS.filter(w => PICTURE_FLAGS[w]?.[0] !== 
 // When the answer's picture is one children may not recognise (nap: a sleeping face), a picture that rhymes with
 // it (map) is never a wrong option: the two would be too easy to mix up (testing, 2026-10-03).
 export const rhymes = (a, b) => { const A = phonemes(a), B = phonemes(b); return A.length > 1 && B.length > 1 && A.slice(1).join(' ') === B.slice(1).join(' '); };
-export function nearOptions(w, stage, rng = Math.random) {
+export function nearOptions(w, stage, rng = Math.random, mastery = {}) {
   const unclear = PICTURE_FLAGS[w]?.[0] === 'high';
-  return OPTION_WORDS.filter(x => x !== w && !(unclear && rhymes(w, x)))
+  return OPTION_WORDS.filter(x => x !== w && !(unclear && rhymes(w, x)) && !wordsHeldApart(w, x, mastery))
     .map(x => [x, soundSimilarity(w, x) + rng() * 0.6]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([x]) => x);
 }
 // ---- Choosing what a play practises (coverage and cumulative review) ------------------------------
@@ -215,34 +215,56 @@ export function pickReview(L, n, mastery = {}, rng = Math.random, rule = MASTERY
 }
 
 const keyFor = (L, x) => L.kind === 'pop' ? `${{ sound: 'sound', name: 'name', word: 'word' }[L.mode]}:${x}` : `${L.mode}:${x}`;
-// A letter's usual mix-up (b for d), if it's been taught by this level (here or in an earlier level of the same kind)
-export const mixUpFor = (L, t) => L.kind === 'pop' && L.mode !== 'word'
-  ? confusedWith(t).find(x => L.pool.includes(x) || reviewItems(L).includes(x)) ?? null : null;
-// One round for a target: tiles for pop levels (always including the letter's usual mix-up once it's taught),
+// ---- Look-alikes (decided 2026-11-29, LEARNING_DESIGN.md) ----------------------------------------
+// Letters children mix up (b / d, p / q, m / n, e / i, and capital I / small l among letter names) share a round
+// only once the child knows both: each on its own first, then the contrast. Words one such letter apart (pin / pen,
+// bad / dad) likewise, once both letters' sounds are known. Before this, the mix-up was added as soon as both letters
+// were taught, which put b and d side by side while a child was still learning either.
+const NAME_LOOKALIKES = [['i', 'l']];
+const lookAlikesFor = L => L.mode === 'name' ? [...CONFUSIONS, ...NAME_LOOKALIKES] : CONFUSIONS;
+const isPair = (pairs, a, b) => pairs.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+const knows = (mastery, key) => isMastered(mastery[key]);
+export function heldApart(L, a, b, mastery = {}) {
+  return isPair(lookAlikesFor(L), a, b) && !(knows(mastery, keyFor(L, a)) && knows(mastery, keyFor(L, b)));
+}
+export function wordsHeldApart(a, b, mastery = {}) {
+  const A = phonemes(a), B = phonemes(b);
+  if (A.length !== B.length) return false;
+  const diff = A.map((x, i) => [x, B[i]]).filter(([x, y]) => x !== y);
+  if (diff.length !== 1 || !confusedWith(diff[0][0]).includes(diff[0][1])) return false;
+  return !(knows(mastery, `sound:${diff[0][0]}`) && knows(mastery, `sound:${diff[0][1]}`));
+}
+// A letter's usual mix-up (b for d), once it's taught by this level (here or in an earlier level of the same kind)
+// and the child knows both
+export const mixUpFor = (L, t, mastery = {}) => L.kind === 'pop' && L.mode !== 'word'
+  ? lookAlikesFor(L).filter(p => p.includes(t)).map(p => p[0] === t ? p[1] : p[0])
+      .find(x => (L.pool.includes(x) || reviewItems(L).includes(x)) && !heldApart(L, t, x, mastery)) ?? null : null;
+// One round for a target: tiles for pop levels (with the letter's usual mix-up once the child knows both),
 // a picture and two near misses for blend/read
-export function makeRound(L, t, flags = {}, rng = Math.random) {
+export function makeRound(L, t, flags = {}, rng = Math.random, mastery = {}) {
   if (L.kind === 'pop' && L.mode === 'word' && !L.pool.includes(t) && WORDS[t]) {
     // a decodable word in Word pop: the other bubbles are words that sound most like it, so it has to be read
     const tiles = L.tiles || 4;
-    const near = readableBy(L.stage).filter(x => x !== t).map(x => [x, soundSimilarity(t, x) + rng() * 0.6])
+    const near = readableBy(L.stage).filter(x => x !== t && !wordsHeldApart(t, x, mastery)).map(x => [x, soundSimilarity(t, x) + rng() * 0.6])
       .sort((a, b) => b[1] - a[1]).slice(0, tiles - 1).map(([x]) => x);
     return { target: t, ...flags, options: shuffle([t, ...near], rng).map(label => ({ label, bob: (rng() * 1.5).toFixed(2), dur: (2.6 + rng()).toFixed(2) })) };
   }
   if (L.kind === 'pop') {
-    const tiles = Math.min(L.tiles || 4, L.pool.length), mix = mixUpFor(L, t);
+    const tiles = Math.min(L.tiles || 4, L.pool.length), mix = mixUpFor(L, t, mastery);
     // every bubble makes a different sound: never two spellings of one sound in a round (c / k / ck, a_e / ai),
     // whether or not one of them is the answer (testing, 2026-10-03)
     const sound = x => L.mode === 'sound' ? GRAPHEMES[x]?.clip ?? x : x, used = new Set([sound(t), ...(mix ? [sound(mix)] : [])]);
     const others = [];
     for (const x of shuffle(L.pool.filter(x => x !== t && x !== mix), rng)) {
       if (others.length >= tiles - 1 - (mix ? 1 : 0)) break;
-      if (!used.has(sound(x))) { others.push(x); used.add(sound(x)); }
+      if (used.has(sound(x)) || [t, ...(mix ? [mix] : []), ...others].some(y => heldApart(L, x, y, mastery))) continue;
+      others.push(x); used.add(sound(x));
     }
     return { target: t, ...flags,
       options: shuffle([t, ...(mix ? [mix] : []), ...others], rng)
         .map(label => ({ label, bob: (rng() * 1.5).toFixed(2), dur: (2.6 + rng()).toFixed(2) })) };
   }
-  return { target: { w: t }, ...flags, options: shuffle([{ w: t }, ...nearOptions(t, L.stage, rng).map(x => ({ w: x }))], rng) };
+  return { target: { w: t }, ...flags, options: shuffle([{ w: t }, ...nearOptions(t, L.stage, rng, mastery).map(x => ({ w: x }))], rng) };
 }
 const targetOf = r => r.target?.w ?? r.target;
 
@@ -261,7 +283,7 @@ export function buildRounds(L, count, rng = Math.random, mastery = {}) {
   const nOwn = Math.min(own.length, count - nReview), nBonus = count - nReview - nOwn;
   const picks = [...pickTargets(own, x => keyFor(L, x), nOwn, mastery, rng).map(t => ({ t, review: false })),
     ...pickReview(L, nReview, mastery, rng).map(t => ({ t, review: true }))];
-  const rounds = shuffle(picks, rng).map(({ t, review }) => makeRound(L, t, { review }, rng));
+  const rounds = shuffle(picks, rng).map(({ t, review }) => makeRound(L, t, { review }, rng, mastery));
   for (let i = 0; i < nBonus; i++) rounds.push(bonusRound(L, [], targetOf(rounds[rounds.length - 1]), mastery, rng));
   return rounds;
 }
@@ -274,7 +296,7 @@ export function bonusTarget(L, missed, prev, mastery = {}, rng = Math.random) {
   const ordered = pickTargets(own, x => keyFor(L, x), own.length, mastery, rng).filter(x => x !== prev);
   return ordered[0] ?? own[0];
 }
-export const bonusRound = (L, missed, prev, mastery = {}, rng = Math.random) => makeRound(L, bonusTarget(L, missed, prev, mastery, rng), { bonus: true }, rng);
+export const bonusRound = (L, missed, prev, mastery = {}, rng = Math.random) => makeRound(L, bonusTarget(L, missed, prev, mastery, rng), { bonus: true }, rng, mastery);
 // Is this option the right answer for the round?
 export function isRight(L, r, option) {
   if (L.kind === 'sort') return option === r.bin;

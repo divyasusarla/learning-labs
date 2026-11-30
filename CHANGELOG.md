@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Word Path: look-alike letters and words (b / d, map / nap) share a round only once the child knows both.**
 - **Citation audit** of `PRINCIPLES.md` and `NUMBER_GAME_RESEARCH.md` (`CITATION_AUDIT.md`): 34 sources checked
   against publisher records, abstracts and open full texts. 17 corrected or made more precise, including one
   review we'd described backwards (Bouck et al.) and a finding that wasn't in its paper (Outhwaite et al.); DOIs
