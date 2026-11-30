@@ -55,4 +55,4 @@ Choices someone would otherwise have to reconstruct. Newest first. Word Path's o
 - **No stickers yet.** PRINCIPLES.md keeps rewards light; Number Path has none until testing says children miss
   them (Word Path's research item R9).
 - **Numbers and words are their own recordings** (`num-7`, `word-apples`), lines are recorded by their exact text,
-  never with a number inside: about 83 clips for the whole band.
+  never with a number inside: 81 clips for the whole band.

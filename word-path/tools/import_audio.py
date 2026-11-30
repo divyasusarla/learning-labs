@@ -173,13 +173,14 @@ def main(zpath, drop_first=0.0):
 
     if unchanged: print(f'Skipped {len(unchanged)} takes already imported unchanged.')
     sounds = [c for c in present if c in kinds]
-    print(f'Imported {len(imported)} recordings; {len(sounds)} of {len(kinds)} letter sounds and {len(present) - len(sounds)} words and lines now recorded.')
+    if kinds: print(f'Imported {len(imported)} recordings; {len(sounds)} of {len(kinds)} letter sounds and {len(present) - len(sounds)} words and lines now recorded.')
+    else: print(f'Imported {len(imported)} recordings; {len(present)} clips now recorded.')   # a game with no letter sounds (Number Path)
     for cid in present:
         dur, note = check(AUDIO / f'{cid}.wav', kind_of(cid, kinds))
         if note: print(f'  check {cid}: {dur:.2f}s, {note}' if dur is not None else f'  check {cid}: {note}')
     missing = [k for k in kinds if k not in present]
     if missing: print('Letter sounds not recorded yet:', ', '.join(missing))
-    if skipped: print('Skipped (not a known sound):', ', '.join(skipped))
+    if skipped: print('Skipped (not a known clip):', ', '.join(skipped))
 
 if __name__ == '__main__':
     args = sys.argv[1:]

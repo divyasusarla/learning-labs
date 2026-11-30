@@ -4,9 +4,9 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 
 ## Next
 
-- [ ] **Review the copy** (COPY.md), then record Number Path's 83 clips (numbers 0–20, 9 words, about 50 lines)
-- [ ] A recorder page for Number Path (Word Path's `tools/record.html`, pointed at `number-path/script.js`)
-      and the audio importer
+- [ ] **Review the copy** (COPY.md), then record Number Path's 81 clips (numbers 0–20, 9 words, about 50 lines)
+- [x] A recorder page for Number Path (`tools/record.html?game=number-path`) and its importer
+- [ ] Word Path switches to the shared recorder and its own copy goes
 - [x] **Move Word Path in** (`word-path/`), keeping its history
 - [ ] Old word-path-lab links forward here (a pull request in word-path-lab, after the move is live)
 - [ ] A way back to the Learning Labs home from Word Path's path (Number Path has one)

@@ -5,7 +5,8 @@ recorded or shipped (the gentle, calm tone: PRINCIPLES.md, "How the games talk t
 
 **Status, 2026-11-29: first draft, waiting for review.** Lines marked *Word Path* are reused word for word from
 Word Path, where they've already been reviewed and recorded. Everything else is new. Nothing has been recorded yet,
-so changing a line now costs nothing: the device voice says whatever is written.
+so changing a line now costs nothing: the device voice says whatever is written. Recording guide:
+`number-path/RECORDING.md`.
 
 ## Spoken: questions
 
@@ -71,3 +72,5 @@ so changing a line now costs nothing: the device voice says whatever is written.
 2. Number bond question: "Seven is four and how many more?" or "Seven is four and what?" or "Four and how many make seven?"
 3. "You found the missing parts." for both bond games, or something closer to the maths ("You made seven.")?
 4. The things to count: apples, fish, leaves, flowers, ladybugs. Any to swap?
+5. Sentences joined from pieces ("Seven" "is" "four" "and" "three"): listen after the first batch of recordings.
+   If they sound choppy, the most common ones could be recorded whole.

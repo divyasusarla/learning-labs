@@ -6,6 +6,10 @@
   both addresses are on divyasusarla.github.io, so children's levels, stickers and mastery carry over. The home
   page opens it from here. Word Path's checks, unit tests and audio tool tests now run in Learning Labs' checks
   (Chrome and the Safari engine).
+- **A recorder for Number Path:** `tools/record.html?game=number-path` lists its 81 clips (numbers 0 to 20, 9 words,
+  about 50 lines) in a batch per stage, with how to say each one, and downloads them as one zip.
+  `number-path/tools/import_audio.py` brings the zip in, using Word Path's importer and clean-up. See
+  `number-path/RECORDING.md`.
 - **Checks are silent on a computer:** the runner turns the volume to zero, so a local run never plays sound
   while someone is testing.
 
