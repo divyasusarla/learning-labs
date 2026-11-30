@@ -79,7 +79,9 @@ A short **number sense intervention** for kindergartners from low-income communi
 - **Maths anxiety starts early.** In 154 first and second graders, maths anxiety went with lower achievement for children with stronger working memory (Ramirez et al., 2013). There's no direct test of timed drills causing it in young children, but there's no need for timers to learn these skills either. **No timers, no speed scores.**
 - **Praise the process.** Kindergartners given person praise ("you're good at this") showed more helpless responses after a later mistake than those praised for their process (Kamins & Dweck, 1999).
 
-## Grade bands
+## Grade bands (decided 2026-11-29)
+
+**How bands work, the same as Word Path:** a grown-up picks the band (K, 1 or 2) in Settings, behind the grown-up gate, with no placement test for now. When a band's levels are finished and most of its items are known, the game suggests the next band and the grown-up decides. Boundaries follow the Common Core maths standards for K–2. Inside every band, each skill moves from objects to pictures to numerals (concrete, pictorial, abstract), stepping forward as the child shows mastery.
 
 One number game with three bands inside, like Word Path. Number skills build continuously, so one sequence keeps placement, progress and the report together; each band can still feel like its own world. Band content follows the learning trajectories above and the Common Core maths standards (free to use; check the official text before citing exact wording).
 
@@ -89,7 +91,7 @@ One number game with three bands inside, like Word Path. Number skills build con
 | **Grade 1** | Adding and subtracting within 20 with strategies (make ten, doubles, number bonds); simple word problems with bar models; tens and ones; counting to 120; comparing two-digit numbers | Make a ten to add 8 + 5; how many tens and ones?; jump along the path in tens |
 | **Grade 2** | Adding and subtracting within 100; place value to 1000; quick recall within 20; skip counting | Add 37 + 25 with tens and ones; skip count by 5s |
 
-**The prototype builds the K band only.**
+**The prototype builds the K band only, with four game types:** Count it, Find the number, More or fewer, and Number bonds. Quick look (subitizing) and Where does it live? (the number path) follow, once the timing question below is settled.
 
 ## Possible game types (K band), mapped to Word Path's mechanics
 

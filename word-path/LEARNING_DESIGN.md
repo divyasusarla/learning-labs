@@ -33,20 +33,33 @@ Each principle has a source, what the game does today, and the related backlog i
 | 11 | **Pure sounds**: letter sounds are said without an added "uh" (/m/, not "muh"), so blending works | Common practice in structured literacy; NRP (2000) on phonemic awareness | ✅ Human recordings of all 43 sounds | #9 re-records |
 | 12 | **Motivation without distraction**: rewards should mark effort and progress, not compete with the learning | General instructional design | ✅ Stickers per level; little on-screen clutter | #22 group mode |
 
-## Developmental bands (proposal)
+## Developmental bands (decided 2026-11-29)
 
-Grade labels are rough: children move through these at different ages. **Placement should follow what a child can do** (once mastery tracking exists), not their grade. The bands follow **Ehri's phases of word reading** (2005).
+Three bands, one per grade from kindergarten to grade 2. The labels are a guide, not a rule: children move through them at different ages, and a grown-up chooses where a child starts. The bands follow **Ehri's phases of word reading** (2005) and the **US reading foundations standards for K–2** (Common Core, RF.K–2), and they keep Word Path's teaching order inside each band.
 
-| Band | Ehri phase | Skills | Today's stages | To add |
+### How bands work
+
+- **A grown-up picks the band** (K, 1 or 2) in Settings, behind the grown-up gate. No placement test for now. The map shows that band's stages; earlier bands stay open for review.
+- **Moving up:** when a band's levels are finished and most of its items are known, the level complete screen suggests the next band for a grown-up to switch on. The game never moves a child up by itself. *(Wording to be reviewed before it's built.)*
+- **The same design for the number game**, so a family or teacher uses both the same way.
+
+### The bands
+
+| Band | Ehri phase | What children learn | From today's game | To add |
 |---|---|---|---|---|
-| **A: Getting started** (≈ K) | Pre-alphabetic → partial alphabetic | Rhyme, syllables, first sounds; all letter names and their most common sounds; blending and segmenting 2–3 sound words; first high-frequency words | 1–4 | Syllables and first/last sound games (#26), segmenting (#23), simple spelling (#24) |
-| **B: Reading words** (≈ grade 1) | Full alphabetic | Digraphs (sh ch th ng ck wh); consonant blends (st, fr, -nd…); magic e; common vowel teams; ending -s; decodable sentences | 5–7 | **Consonant blends** (a gap today), -s endings, sentences (#32) |
-| **C: Reading fluently** (≈ grade 2) | Consolidated alphabetic | Remaining vowel teams and diphthongs (ou, oy, au, ew); r-controlled vowels (ir, ur); endings -ed and -ing (with doubling and dropping e); two-syllable and compound words; common prefixes and suffixes | — | All of it |
+| **K: Letters and sounds** | Pre-alphabetic → partial alphabetic | Hearing sounds (rhyme, first and last sounds, syllables); every letter's sound and name; blending and reading three-letter words (cat, sun); K heart words | Stages 1–4 (levels 1–23). Word pop limited to K heart words | Early sound awareness games (#26); simple segmenting (#23) |
+| **Grade 1: Reading words** | Full alphabetic | sh, ch, th, ng, ck, wh; consonant blends (st, fr, -nd); magic e; common vowel teams; -s endings; grade 1 heart words; first decodable sentences | Stages 5–7 (levels 24–38) | **Consonant blends** (#14b, today's biggest gap); spelling (#24); sentences (#32) |
+| **Grade 2: Longer words** | Consolidated alphabetic | More vowel patterns (igh, ou, oy, ew, aw, ir, ur); endings -ed and -ing with doubling and dropping e; two-syllable and compound words; common prefixes and suffixes (un-, re-, -ful, -ly); grade 2 heart words | None | All of it: content, pictures and recordings |
 
-**Gaps this exposes:**
-- **Consonant blends** (st, sp, fr, cl, -nd, -mp) aren't taught as a step, although some words (snake, star, spoon, tree) use them. They belong early in band B, or late in band A.
-- **Band C doesn't exist yet.**
-- **Segmenting and spelling** are missing throughout.
+### Heart words by band
+
+- **K:** the standards' examples (the, of, to, you, she, my, is, are, do, does) and the most common words after them, about 25–50 words in all: today's Word pop 1 and 2. Later, a grown-up can add a school's own list.
+- **Grade 1 and 2:** the rest of Fry's first 300, by frequency and by the sounds taught, as Word pop does now (`tools/hearts.html`).
+
+### Why this split
+
+- Today's game runs straight from kindergarten letters into grade 1 patterns. A kindergartner reached level 20 in testing and found it too hard (2026-11): the K band ends with the letters and three-letter words, and its Word pop stays with K heart words.
+- Consonant blends sit at the start of grade 1, where the standards and Ehri's full alphabetic phase put them.
 
 ## Where content comes from
 
