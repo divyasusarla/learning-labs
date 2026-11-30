@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning Labs checks</title>
+<link rel="stylesheet" href="../vendor/fredoka/fredoka.css">
 <link rel="stylesheet" href="../shared/tokens.css?v=dev">
 <style>
   main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
@@ -12,15 +13,15 @@
   .lede { margin: 0 0 16px; color: var(--ll-ink-soft); }
   #summary { font-size: 19px; font-weight: 700; padding: 12px 16px; border-radius: 14px; background: #F2F3F7; margin-bottom: 12px; }
   #summary.pass { background: #DDF1E1; } #summary.fail { background: #FBE3E8; }
-  #run { height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ll-ink); color: #FFFFFF; font: 600 16px var(--ll-ui); cursor: pointer; }
+  #run { height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ll-ink); color: #FFFFFF; font: 600 16px var(--ll-font); cursor: pointer; }
   #run:disabled { opacity: .5; cursor: default; }
   ol { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
   li { background: #F7F8FB; border-radius: 12px; padding: 8px 12px; font-size: 15px; }
   li .detail { font-size: 13px; color: var(--ll-ink-soft); margin-top: 2px; white-space: pre-wrap; }
-  li.fail { background: #FBE3E8; } li.pass .mark { color: var(--ll-meadow); } li.fail .mark { color: #A3263F; }
+  li.fail { background: #FBE3E8; } li.pass .mark { color: var(--ll-mint-dark); } li.fail .mark { color: #A3263F; }
   .mark { font-weight: 700; margin-right: 6px; }
   .frame { position: sticky; top: 16px; align-self: start; }
-  iframe { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 1px var(--ll-line); }
+  iframe { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 1px var(--ll-sand); }
   .frame p { font-size: 13px; color: var(--ll-ink-soft); }
 </style>
 </head>
@@ -102,7 +103,8 @@ async function runAll() {
     expect(links.includes('word-path/'), 'Word Path link');
     expect(links.includes('grown-ups/'), 'Grown-ups link');
     await w.document.fonts.ready;
-    expect(w.document.fonts.check('700 30px Andika'), 'Andika loaded'); expect(w.document.fonts.check('600 16px Lexend'), 'Lexend loaded');
+    expect(w.document.fonts.check('700 30px Fredoka'), 'Fredoka loaded');
+    expect(doc().querySelector('.game-word') && doc().querySelector('.game-number'), 'a card for each game');
     const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
   });
 
@@ -116,13 +118,23 @@ async function runAll() {
   });
 
   // ---- Number Path
-  await check('Path: 13 levels in 3 stages; finished levels are ticked and the next one is marked', async () => {
+  await check('Path: Word Path\'s map, one stage at a time; 13 levels in 3 stages; finished levels ticked, the next one marked', async () => {
     const w = await game('done=2');
-    expect(doc().querySelectorAll('.np-stage').length === 3, 'stages');
-    expect(doc().querySelectorAll('.np-level-block').length === LEVELS.length, 'level blocks');
-    expect(doc().querySelectorAll('.np-level-done').length === 2, 'two ticked');
-    expect(doc().querySelector('.np-level.is-next .np-level-block').textContent.trim() === '3', 'level 3 is next');
-    expect(doc().querySelector('.np-play-next').textContent.includes(LEVELS[2].title), 'the play button names the next level');
+    let total = 0;
+    for (let k = 0; k < 3; k++) {
+      w.np.mapStage(k); await sleep(60);
+      const stops = doc().querySelectorAll('.np-stop');
+      expect(stops.length === LEVELS.filter(L => L.stage === k + 1).length, `stage ${k + 1}: ${stops.length} stops`);
+      expect(doc().querySelector('.np-map path'), 'a path joins the stops');
+      total += stops.length;
+    }
+    expect(total === LEVELS.length, `${total} levels on the map`);
+    w.np.path(); await sleep(60);
+    expect(doc().querySelector('.np-stage-name').textContent.startsWith('Stage 1'), 'opens on the stage of the next level');
+    expect(doc().querySelectorAll('.np-stop-button.is-done').length === 2, 'two ticked');
+    expect(doc().querySelector('.np-stop.is-next .np-stop-button span').textContent.trim() === '3', 'level 3 is next');
+    expect(doc().querySelector('.np-hero-title').textContent.includes(LEVELS[2].title), 'Next up names the next level');
+    expect(doc().querySelector('.np-play-next'), 'a Play button');
     const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
   });
 
@@ -282,9 +294,9 @@ async function runAll() {
       expect((localStorage.getItem(KEYS.numberMastery) ?? undefined) === before[KEYS.numberMastery], 'test mode wrote mastery');
       expect(JSON.parse(localStorage.getItem(KEYS.numberDone)).done.length === 2, 'test mode changed progress');
       // A normal visit (no ?test): the saved levels show as finished
-      await openPage('../number-path/', w2 => w2.document.querySelector('.np-level-block'));
-      expect(doc().querySelectorAll('.np-level-done').length === 2, 'saved progress shown');
-      expect(doc().querySelectorAll('.np-level-block:disabled').length === LEVELS.length - 3, 'levels after the next one are locked');
+      await openPage('../number-path/', w2 => w2.document.querySelector('.np-stop-button'));
+      expect(doc().querySelectorAll('.np-stop-button.is-done').length === 2, 'saved progress shown');
+      expect(doc().querySelectorAll('.np-stop-button:disabled').length === 1, 'the level after the next one is locked');
     } finally {
       for (const k of Object.values(KEYS)) { if (before[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, before[k]); }
     }

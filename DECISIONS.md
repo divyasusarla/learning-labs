@@ -2,6 +2,25 @@
 
 Choices someone would otherwise have to reconstruct. Newest first. Word Path's own decisions are in `word-path/DECISIONS.md`.
 
+## 2026-11-29: One look for Learning Labs: Word Path's
+
+- **Word Path's original look is the look for every game:** cream pages, Fredoka, round bubbles in five bright
+  colours that fly in, bob and pop with sparkles, white cards with a sand edge, the winding map with a "Next up"
+  card, a yellow Play button and a red Hear again. A restyle to the calmer "blocks and pictures" sheet was tried and
+  dropped: it took the warmth out, and a child who tried both preferred the original (round bubbles over squares,
+  and Fredoka's a, which is single-storey like the one children learn to write).
+- **Each game keeps its own identity inside that look:** a signature colour (Word Path purple, Number Path sea
+  blue), its own mark (a sparkle, "123"), and its own field colour (sky blue, soft green). Bubbles show letters or
+  numerals.
+- **Number Path uses Word Path's map** (one stage at a time, the winding path, numbered stops) and its play
+  screen (bubbles in the play field, Hear again bottom left). `stagePos` and `stagePath` moved into
+  `shared/learning.js` and the bubble colours into `shared/look.js`, so both games draw them the same way.
+- **Colour sits on the bubble, not the letter:** colouring the letters themselves (design sheet A) was considered;
+  with colours rotating, a colour would never belong to a letter, and fixed colours risk children reading the colour
+  instead of the letter.
+- **Known gap:** capital I and small l look alike in Fredoka among letter names; Andika is kept in `vendor/fonts/`
+  for a targeted fix.
+
 ## 2026-11-29: Word Path moves into Learning Labs
 
 - **History kept.** Word Path's 132 commits were rewritten so every file sits under `word-path/` and merged in, so
@@ -29,8 +48,7 @@ Choices someone would otherwise have to reconstruct. Newest first. Word Path's o
   in, it switches to these and the copies go away.
 - **Saved data uses `learning-labs.*` keys,** never Word Path's `wordpath-lab.*` or the class version's
   `wordpath.*`: all three sites share the divyasusarla.github.io origin.
-- **Design sheet D ("Blocks and pictures")** is the visual base: wooden blocks for what a child taps, painted
-  pictures for what they look at, Andika for what they read, Lexend for headings and grown-up text.
+- ~~Design sheet D ("Blocks and pictures") is the visual base~~: replaced the same day by Word Path's look (above).
 
 ## 2026-11-29: Number Path, Kindergarten band
 

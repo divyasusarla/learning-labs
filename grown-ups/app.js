@@ -4,7 +4,6 @@ import { html, render, Component } from '../vendor/preact-htm.module.js';
 import { gateQuestion, gateOk, BANDS, SESSION_CHOICES } from '../shared/learning.js?v=dev';
 import { KEYS, load, save, forget, loadSettings } from '../shared/store.js?v=dev';
 import { progressFor, itemText } from '../number-path/engine.js?v=dev';
-import { icon } from '../shared/icons.js?v=dev';
 
 const Q = new URLSearchParams(location.search), TEST = Q.has('test');
 const RATES = [{ v: 0.85, name: 'Slower' }, { v: 1, name: 'Usual' }];
@@ -101,8 +100,8 @@ class GrownUps extends Component {
   render(_, s) {
     return html`<div class="gu">
       <header class="gu-top">
-        <a class="ll-icon-button" href="../" aria-label="Back to Learning Labs">${icon('back')}</a>
-        <div class="gu-title">${s.open ? 'Grown-ups' : ''}</div>
+        <a class="ll-icon-button" href="../" aria-label="Back to Learning Labs"><i class="icon-arrow-left" aria-hidden="true"></i></a>
+        <div class="gu-title">Grown-ups</div>
       </header>
       <main>${s.open ? this.settingsView() : this.gateView()}</main>
       ${TEST && html`<div class="gu-test" aria-hidden="true">Test mode: nothing is saved</div>`}

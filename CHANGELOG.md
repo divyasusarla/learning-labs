@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **One look for Learning Labs: Word Path's.** Number Path now has Word Path's map (one stage at a time, the winding
+  path), its round bubbles that bob and pop, the red Hear again and the "Next up" card, in its own colours (sea blue
+  and soft green, a "123" mark). The home page and the grown-ups page are in the same look, each game's card in its
+  colour. Fredoka throughout.
+
 - **Word Path: look-alike letters and words (b / d, map / nap) share a round only once the child knows both.**
 
 - **Word Path moved in** (`word-path/`), with its whole history. Same game, same recordings, same saved progress:

@@ -9,7 +9,9 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 - [ ] Word Path switches to the shared recorder and its own copy goes
 - [x] **Move Word Path in** (`word-path/`), keeping its history
 - [ ] Old word-path-lab links forward here (a pull request in word-path-lab, after the move is live)
-- [ ] A way back to the Learning Labs home from Word Path's path (Number Path has one)
+- [ ] A way back to the Learning Labs home from Word Path's path (Number Path has one): ask first, since it changes Word Path's header
+- [ ] Map scenes (mockups shown 2026-11-29): Word Path clouds, hills and drifting letters; Number Path a meadow with flowers in counting groups, dice dots and a sun
+- [ ] Capital I and small l among letter names look alike in Fredoka: a targeted fix (Andika is kept in vendor/fonts)
 - [ ] Word Path switches to `shared/` (sound, rules, design tokens) and the band picker (K band: Word Pop limited
       to the K heart words), one change at a time
 - [ ] Word Path quick wins from November testing: practice rounds, look-alike pairs only once learned, the

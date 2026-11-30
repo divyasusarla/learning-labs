@@ -13,7 +13,7 @@ Both names are working names.
 ## How it's built
 
 A plain static site published by GitHub Pages from `main`. No build step: Preact and htm are vendored, and so are
-the fonts (`vendor/README.md`).
+the font and icons (`vendor/README.md`).
 
 | Folder | What's in it |
 |---|---|
@@ -22,7 +22,7 @@ the fonts (`vendor/README.md`).
 | `number-path/` | `content.js` (levels, things to count), `engine.js` (rules, pure functions), `app.js` (screens), `script.js` (everything it says, for recording) |
 | `tools/` | `serve.py` (local server), `record.html?game=number-path` (the recorder; Word Path keeps its own for now) |
 | `grown-ups/` | Behind a sum: band, voice speed, session length, Number Path's progress |
-| `shared/` | `learning.js` (mastery, practice, the gate, bands), `audio.js` (recordings and the device voice), `store.js` (saving), `pictures.js`, `icons.js`, `tokens.css` (the look) |
+| `shared/` | `learning.js` (mastery, practice, the gate, bands), `audio.js` (recordings and the device voice), `store.js` (saving), `look.js` (bubble colours), `pictures.js`, `tokens.css` (the look: Word Path's) |
 | `tests/` | Unit tests (`tests/unit/`, run in Node and the browser) and browser checks (`tests/index.html`) |
 
 ## Working on it
@@ -51,5 +51,5 @@ BROWSER=webkit node tests/run-checks.mjs
 - `COPY.md`: every word the games say or show, for review
 - `number-path/RECORDING.md`: how to record Number Path
 
-Pictures and icons are drawn for this project. Fonts: Andika and Lexend (SIL Open Font License). No material from
+Pictures are drawn for this project. Font: Fredoka (SIL Open Font License); icons: Lucide (ISC). No material from
 commercial programmes.

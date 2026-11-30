@@ -4,11 +4,11 @@ import { html, render, Component } from '../vendor/preact-htm.module.js';
 import { LEVELS, STAGES, THINGS, range, buildRounds, practiceRounds, easeRound, isRight, levelIntro, promptParts, rightParts,
   hintFor, modelParts, finishParts, pathParts, PRACTICE_LINE, SOUND_TEST, unlocked, nextLevel, num } from './engine.js?v=dev';
 import { NUMBER_WORDS } from './content.js?v=dev';
-import { recordAttempt, shouldEase, MODEL_AFTER, shouldPractiseAgain, sessionOver, layoutFor } from '../shared/learning.js?v=dev';
+import { recordAttempt, shouldEase, MODEL_AFTER, shouldPractiseAgain, sessionOver, layoutFor, stagePos, stagePath } from '../shared/learning.js?v=dev';
+import { PAL, LOCKED_STOP } from '../shared/look.js?v=dev';
 import { Speaker } from '../shared/audio.js?v=dev';
 import { addSprite, picHref } from '../shared/pictures.js?v=dev';
 import { KEYS, load, save, loadSettings } from '../shared/store.js?v=dev';
-import { icon } from '../shared/icons.js?v=dev';
 
 // Gameplay settings
 const CONFIG = {
@@ -31,6 +31,7 @@ const T = TEST ? {
 
 const freshRound = () => ({ answered: false, right: false, misses: 0, wrong: [], gone: [], shown: false, hint: null, tapped: [] });
 const chunk = (a, n) => a.reduce((rows, x, i) => (i % n ? rows[rows.length - 1].push(x) : rows.push([x]), rows), []);
+const ic = (name, style = '') => html`<i class=${`icon-${name}`} style=${style} aria-hidden="true"></i>`;
 const pic = (name, cls = '') => html`<svg class="np-pic ${cls}" viewBox="0 0 40 40" aria-hidden="true"><use href=${picHref(name)} /></svg>`;
 
 class NumberPath extends Component {
@@ -42,7 +43,7 @@ class NumberPath extends Component {
     this.state = {
       screen: 'path', lvl: 0, rounds: [], round: 0, rs: freshRound(), cue: -1, tries: [], missed: [], practice: false,
       done, mastery: TEST ? {} : load(KEYS.numberMastery, {}), settings, layout: layoutFor(innerWidth, innerHeight),
-      soundCheck: null, finish: null
+      soundCheck: null, finish: null, mapStage: null
     };
     this.spoken = [];
     this.run = 0; this.timer = null; this.startedAt = null;
@@ -72,7 +73,7 @@ class NumberPath extends Component {
       start: i => this.start(i), tap: v => this.choose(v), right: () => this.choose(this.r().answer), tapThing: i => this.tapThing(i),
       // A wrong answer still on screen (not already tapped or taken away)
       wrong: () => { const r = this.r(), rs = this.state.rs, w = r.choices.find(c => c !== r.answer && !rs.wrong.includes(c) && !rs.gone.includes(c)); this.choose(w); return w; },
-      path: () => this.toPath(), soundOk: () => this.soundOk(), next: () => this.next()
+      path: () => this.toPath(), soundOk: () => this.soundOk(), next: () => this.next(), mapStage: k => this.setState({ mapStage: k })
     };
   }
 
@@ -162,7 +163,12 @@ class NumberPath extends Component {
     const rest = sessionOver(this.startedAt, Date.now(), TEST && T.session != null ? T.session : s.settings.session);
     this.setState({ done, screen: 'done', finish: { again, rest } }, () => this.say(finishParts(L, { rest, again })));
   }
-  toPath() { this.stop(); this.setState({ screen: 'path', rs: freshRound(), cue: -1 }); }
+  toPath() { this.stop(); this.setState({ screen: 'path', rs: freshRound(), cue: -1, mapStage: null }); }
+  mapStage() {
+    if (this.state.mapStage != null) return this.state.mapStage;
+    const next = nextLevel(this.state.done);
+    return STAGES.findIndex(st => st.n === (next < 0 ? LEVELS[LEVELS.length - 1] : LEVELS[next]).stage);
+  }
 
   // ---- sound check (once per page load, before the first level) ------------------------------------
   soundTest() { this.say(SOUND_TEST); }
@@ -188,7 +194,7 @@ class NumberPath extends Component {
   findScene(r, rs, cue) {
     const to = r.n > 10 ? 20 : 10;
     return html`<div class="np-scene np-find">
-      <button class="np-listen" onClick=${() => this.ask()} aria-label="Hear the number again">${icon('sound', 52)}</button>
+      <button class="np-listen" onClick=${() => this.ask()} aria-label="Hear the number again">${ic('ear')}</button>
       ${rs.hint?.show === 'path' && html`<div class="np-strip" aria-hidden="true">
         ${range(rs.hint.from, to).map(n => html`<span class="np-step ${cue >= n ? 'is-lit' : ''} ${cue === n ? 'is-here' : ''}">${n}</span>`)}</div>`}
     </div>`;
@@ -241,10 +247,21 @@ class NumberPath extends Component {
     if (r.type === 'bond') return this.bondScene(r, rs, cue);
     return this.make10Scene(r, rs, cue);
   }
-  blocks(r, rs) {
-    return html`<div class="np-blocks" style=${`--n:${r.choices.length}`}>${r.choices.map(c => {
-      const cls = rs.right && c === r.answer ? 'is-right' : rs.wrong.includes(c) ? 'is-wrong' : rs.gone.includes(c) ? 'is-gone' : rs.shown && c === r.answer ? 'is-shown' : '';
-      return html`<button class="ll-block np-block ${cls}" onClick=${() => this.choose(c)} aria-label=${String(c)}>${c}</button>`;
+  // Answer bubbles, the same as Word Path's: five colours, a white rim, flying in and bobbing; a right answer pops
+  // with sparkles, a wrong one shakes and greys out, a taken-away one fades, a shown one glows
+  bubbles(r, rs) {
+    return html`<div class="np-bubbles" style=${`--n:${r.choices.length}`}>${r.choices.map((c, i) => {
+      const right = rs.right && c === r.answer, bad = rs.wrong.includes(c), gone = rs.gone.includes(c), shown = rs.shown && c === r.answer;
+      const col = PAL[(i + this.state.round) % PAL.length];
+      const anim = right ? 'wpPop .6s cubic-bezier(.34,1.56,.64,1) forwards' : bad ? 'wpShake .5s ease-in-out'
+        : shown ? 'wpGlow 1s ease-in-out infinite alternate' : `wpBob ${(2.6 + (i % 3) * 0.45).toFixed(2)}s ease-in-out ${(i * 0.37).toFixed(2)}s infinite alternate`;
+      const cls = right ? 'is-right' : bad ? 'is-wrong' : gone ? 'is-gone' : shown ? 'is-shown' : '';
+      return html`<div class="np-bubble-wrap" key=${`${this.state.round}-${i}`} style=${`animation-delay:${(i * 0.14).toFixed(2)}s;pointer-events:${gone ? 'none' : 'auto'}`}>
+        ${right && html`<span class="np-ring" style=${`border-color:${col.bg}`}></span>`}
+        ${right && range(0, 7).map(k => { const a = k / 8 * Math.PI * 2; return html`<span class="np-spark" style=${`background:${PAL[k % 5].bg};--dx:${Math.round(Math.cos(a) * 110)}px;--dy:${Math.round(Math.sin(a) * 110)}px`}></span>`; })}
+        <button class=${`ll-bubble np-block ${cls}`} onClick=${() => this.choose(c)} aria-label=${String(c)}
+          style=${`background:${bad ? '#E6E1EE' : col.bg};color:${bad ? '#9A93AE' : col.fg};box-shadow:0 9px 0 ${bad ? '#CFC8DB' : col.sh}${shown ? ', 0 0 0 10px #FFC23C' : ''};opacity:${gone ? 0.12 : 1};animation:${anim}`}>${c}</button>
+      </div>`;
     })}</div>`;
   }
   // The card under a right answer: the number, its word and what it means, together (show and say together)
@@ -255,76 +272,108 @@ class NumberPath extends Component {
     else if (r.type === 'find') parts = [n(r.n), w(NUMBER_WORDS[r.n])];
     else if (r.type === 'make10') parts = [n(r.shown), w('and'), n(r.answer), w('make'), n(10)];
     else parts = rightParts(L, r).filter(p => typeof p !== 'number').map(p => typeof p === 'string' ? w(p) : p.clip?.startsWith('num-') ? n(parseInt(p.clip.slice(4), 10)) : w(p.t));
-    return html`<div class="ll-card np-card" aria-live="polite">${parts}</div>`;
+    return html`<div class="np-card" aria-live="polite">${parts}</div>`;
   }
 
+  // The path: Word Path's map, one stage at a time, with the next level in a "Next up" card
   pathView() {
-    const { done } = this.state, next = nextLevel(done);
+    const { done, layout } = this.state, next = nextLevel(done), ms = this.mapStage(), st = STAGES[ms];
+    const down = layout === 'phone' || layout === 'tablet-portrait', phone = layout === 'phone';
+    const levels = LEVELS.filter(L => L.stage === st.n), pos = stagePos(levels.length, down, phone);
+    const stops = levels.map((L, k) => {
+      const i = L.n - 1, open = this.unlocked(i), isDone = done.includes(L.id), cur = i === next, col = open ? PAL[i % 5] : LOCKED_STOP;
+      return { L, i, open, isDone, cur, col, x: pos[k][0], y: pos[k][1],
+        size: phone ? (cur ? 92 : 76) : layout === 'phone-landscape' ? (cur ? 84 : 70) : (cur ? 112 : 92),
+        badge: isDone ? ['check', '#17977F'] : !open ? ['lock', '#9A93AE'] : cur ? ['play', '#17639F'] : null };
+    });
     return html`<main class="np-pathview">
       <header class="np-top">
-        <a class="ll-icon-button" href="../" aria-label="Learning Labs home">${icon('home')}</a>
-        <h1>Number Path</h1>
-        <button class="ll-icon-button" onClick=${() => this.say(pathParts(next))} aria-label="Hear what's next">${icon('sound')}</button>
+        <div class="np-top-left">
+          <a class="ll-icon-button" href="../" aria-label="Learning Labs home">${ic('house')}</a>
+          <span class="np-logo" aria-hidden="true">123</span>
+          <h1 class="np-title">Number Path</h1>
+        </div>
+        <a class="ll-icon-button" href="../grown-ups/" aria-label="Grown-ups">${ic('settings')}</a>
       </header>
-      <div class="np-stages">
-        ${STAGES.map(st => html`<section class="np-stage">
-          <h2>${st.title}</h2>
-          <div class="np-levels">${LEVELS.filter(L => L.stage === st.n).map(L => {
-            const i = L.n - 1, open = this.unlocked(i), isDone = done.includes(L.id), isNext = i === next;
-            return html`<div class="np-level ${isNext ? 'is-next' : ''}">
-              <button class="ll-block np-level-block ${isDone ? 'is-done' : ''}" disabled=${!open} onClick=${() => this.start(i)}
-                aria-label=${`${L.title}${isDone ? ', finished' : open ? '' : ', locked'}`}>${open ? L.n : icon('lock', 26)}</button>
-              <span class="np-level-name">${L.title}</span>
-              ${isDone && html`<span class="np-level-done" aria-hidden="true">${icon('check', 16)}</span>`}
-            </div>`;
-          })}</div>
-        </section>`)}
+      <section class="np-hero">
+        <div class="np-hero-text">
+          <div class="np-hero-label">Next up</div>
+          <div class="np-hero-title">${next < 0 ? 'You finished every level!' : `Level ${next + 1}: ${LEVELS[next].title}`}</div>
+        </div>
+        <div class="np-hero-buttons">
+          <button class="np-hero-hear" onClick=${() => this.say(pathParts(next))} aria-label="Hear it">${ic('volume-2')}</button>
+          ${next >= 0 && html`<button class="ll-button np-play-next" onClick=${() => this.start(next)}>${ic('play')}Play</button>`}
+        </div>
+      </section>
+      <div class="np-stage-row">
+        <button class="ll-icon-button" onClick=${() => this.setState({ mapStage: ms - 1 })} disabled=${ms <= 0} aria-label="Previous stage">${ic('chevron-left')}</button>
+        <div class="np-stage-name-box">
+          <div class="np-stage-name">Stage ${st.n} <span>of ${STAGES.length}</span></div>
+          <div class="np-stage-sub">${st.title} <span>· ${levels.filter(L => done.includes(L.id)).length}/${levels.length} done</span></div>
+        </div>
+        <button class="ll-icon-button" onClick=${() => this.setState({ mapStage: ms + 1 })} disabled=${ms >= STAGES.length - 1} aria-label="Next stage">${ic('chevron-right')}</button>
       </div>
-      ${next >= 0 && html`<button class="ll-button np-play-next" onClick=${() => this.start(next)}>${icon('play')} ${LEVELS[next].title}</button>`}
+      <div class=${`np-map ${down ? 'is-down' : ''}`}>
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path d=${stagePath(pos, down)} fill="none" stroke="#fff" stroke-width=${phone ? 18 : 22} stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          <path d=${stagePath(pos, down)} fill="none" stroke="#B5E6C8" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+        </svg>
+        ${stops.map(n => html`<div class=${`np-stop ${n.cur ? 'is-next' : ''}`} key=${n.L.id} style=${`left:${n.x}%;top:${n.y}%;--size:${n.size}px`}>
+          <button class=${`np-stop-button ${n.isDone ? 'is-done' : ''}`} disabled=${!n.open} onClick=${() => this.start(n.i)}
+            aria-label=${`Level ${n.L.n}: ${n.L.title}${n.isDone ? ', finished' : n.open ? '' : ', locked'}`}
+            style=${`background:${n.col.bg};color:${n.col.fg};box-shadow:0 7px 0 ${n.col.sh}`}>
+            <span>${n.L.n}</span>
+            ${n.badge && html`<span class="np-stop-badge">${ic(n.badge[0], `color:${n.badge[1]}`)}</span>`}
+          </button>
+          <span class="np-stop-name" style=${n.open ? '' : 'opacity:.6'}>${n.L.title}</span>
+        </div>`)}
+      </div>
     </main>`;
   }
   playView() {
-    const { rounds, round, rs, cue } = this.state, L = this.L(), r = this.r();
+    const { rounds, round, rs, cue, tries } = this.state, L = this.L(), r = this.r();
     if (!r) return null;
     return html`<main class="np-play np-type-${r.type}">
       <header class="np-bar">
-        <button class="ll-icon-button" onClick=${() => this.toPath()} aria-label="Back to the path">${icon('back')}</button>
-        <div class="np-bar-title">${r.practice ? 'Practice' : L.title}</div>
+        <div class="np-bar-left">
+          <button class="ll-icon-button" onClick=${() => this.toPath()} aria-label="Back to the path">${ic('arrow-left')}</button>
+          <div class="np-bar-title">${r.practice ? 'Practice' : `Level ${L.n} · ${L.title}`}</div>
+        </div>
+        <div class="np-stars" aria-hidden="true">${rounds.map((_, k) => ic('star', `color:${k < round || (k === round && rs.right) ? '#FFC23C' : '#E6E1EE'}`))}</div>
         <div class="np-bar-count">${round + 1} of ${rounds.length}</div>
       </header>
-      <div class="np-board">
+      <div class="np-field">
         <div class="np-look">${this.scene(r, rs, cue)}</div>
-        <div class="np-answer">
-          ${r.type !== 'compare' && this.blocks(r, rs)}
-          <div class="np-card-slot">${rs.right && this.card(L, r)}</div>
-          <button class="ll-button np-hear" onClick=${() => this.ask()}>${icon('sound')} Hear again</button>
-        </div>
+        ${r.type !== 'compare' && this.bubbles(r, rs)}
+        <div class="np-card-slot">${rs.right && this.card(L, r)}</div>
+      </div>
+      <div class="np-bottom">
+        <button class="ll-hear np-hear" onClick=${() => this.ask()} aria-label="Hear again">${ic('volume-2')}<span class="ll-hear-label">Hear again</span></button>
       </div>
     </main>`;
   }
   doneView() {
-    const { finish, lvl, done } = this.state, L = LEVELS[lvl], next = nextLevel(done);
+    const { finish, lvl, done } = this.state, L = LEVELS[lvl], next = nextLevel(done), col = PAL[lvl % 5];
     const lines = finishParts(L, finish || {}).filter(p => typeof p === 'string');
     return html`<main class="np-done">
-      <div class="np-done-card">
-        <svg class="np-hills" viewBox="0 0 320 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <circle cx="262" cy="34" r="20" fill="url(#llg-sun)" />
-          <path d="M0 84c50-30 110-30 170 0s110 20 150 0v36H0z" fill="#8FCB7E" /><path d="M0 102c60-20 140-10 190 8s90 8 130 0v10H0z" fill="#5DB06B" />
-        </svg>
-        <h1>${lines[0]}</h1>
-        ${lines.slice(1).map(t => html`<p>${t}</p>`)}
-      </div>
-      <div class="np-done-buttons">
-        ${finish?.again ? html`<button class="ll-button" onClick=${() => this.start(lvl)}>${icon('again')} Play again</button>`
-          : next >= 0 && html`<button class="ll-button" onClick=${() => this.start(next)}>${icon('next')} Next level</button>`}
-        <button class="np-quiet" onClick=${() => this.toPath()}>Back to the path</button>
+      <div class="ll-card np-done-card">
+        <div class="np-done-disc" style=${`background:${col.bg};color:${col.fg};box-shadow:0 10px 0 ${col.sh}`}>${ic('star')}</div>
+        <div class="np-done-body">
+          <h1>${lines[0]}</h1>
+          ${lines.slice(1).map((t, k) => html`<p class=${k === 0 ? 'np-done-praise' : 'np-done-note'}>${t}</p>`)}
+          <div class="np-done-buttons">
+            ${finish?.again ? html`<button class="ll-button" onClick=${() => this.start(lvl)}>${ic('rotate-ccw')}Play again</button>`
+              : next >= 0 && html`<button class="ll-button" onClick=${() => this.start(next)}>${ic('play')}Next level</button>`}
+            <button class="ll-soft np-quiet" onClick=${() => this.toPath()}>${ic('map')}Map</button>
+          </div>
+        </div>
       </div>
     </main>`;
   }
   soundCard() {
     const sc = this.state.soundCheck;
     return html`<div class="np-backdrop"><div class="np-dialog" role="dialog" aria-label="Sound check">
-      <div class="np-dialog-icon">${icon('sound', 34)}</div>
+      <div class="np-dialog-icon">${ic('volume-2')}</div>
       <h2>Sound on?</h2>
       <p>Number Path is a sound game. Check you can hear it before you start.</p>
       ${sc.help && html`<div class="np-help"><h3>If you can't hear it</h3><ul>
@@ -333,8 +382,8 @@ class NumberPath extends Component {
         <li><b>iPhone:</b> flip the switch on the side so no orange shows, or turn off Silent in Control Center.</li>
         <li>Check that headphones or a Bluetooth speaker aren't connected.</li></ul></div>`}
       <div class="np-dialog-buttons">
-        <button class="np-quiet np-sound-test" onClick=${() => this.soundTest()}>${icon('sound')} ${sc.help ? 'Play it again' : 'Play a test sound'}</button>
-        <button class="ll-button np-sound-ok" onClick=${() => this.soundOk()}>${icon('check')} I can hear it</button>
+        <button class="ll-soft np-sound-test" onClick=${() => this.soundTest()}>${ic('volume-2')}${sc.help ? 'Play it again' : 'Play a test sound'}</button>
+        <button class="np-sound-ok" onClick=${() => this.soundOk()}>${ic('check')}I can hear it</button>
       </div>
       ${!sc.help && html`<button class="np-link" onClick=${() => this.soundHelp()}>I can't hear it</button>`}
     </div></div>`;
