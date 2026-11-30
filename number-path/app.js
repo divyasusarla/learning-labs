@@ -6,6 +6,7 @@ import { LEVELS, STAGES, THINGS, range, buildRounds, practiceRounds, easeRound, 
 import { NUMBER_WORDS } from './content.js?v=dev';
 import { recordAttempt, shouldEase, MODEL_AFTER, shouldPractiseAgain, sessionOver, layoutFor, stagePos, stagePath } from '../shared/learning.js?v=dev';
 import { PAL, LOCKED_STOP } from '../shared/look.js?v=dev';
+import { numberScene, tidyScene } from '../shared/scenes.js?v=dev';
 import { Speaker } from '../shared/audio.js?v=dev';
 import { addSprite, picHref } from '../shared/pictures.js?v=dev';
 import { KEYS, load, save, loadSettings } from '../shared/store.js?v=dev';
@@ -57,6 +58,7 @@ class NumberPath extends Component {
 
   componentDidMount() {
     addSprite();
+    tidyScene();
     this.onResize = () => this.setState({ layout: layoutFor(innerWidth, innerHeight) });
     addEventListener('resize', this.onResize);
     this.detach = this.speaker.attach();
@@ -66,6 +68,7 @@ class NumberPath extends Component {
     else if (T.level) this.start(T.level - 1);
   }
   componentWillUnmount() { this.stop(); removeEventListener('resize', this.onResize); this.detach?.(); }
+  componentDidUpdate() { if (this.state.screen === 'path') tidyScene(); }
 
   initTest() {
     window.np = {
@@ -314,6 +317,7 @@ class NumberPath extends Component {
         <button class="ll-icon-button" onClick=${() => this.setState({ mapStage: ms + 1 })} disabled=${ms >= STAGES.length - 1} aria-label="Next stage">${ic('chevron-right')}</button>
       </div>
       <div class=${`np-map ${down ? 'is-down' : ''}`}>
+        <div dangerouslySetInnerHTML=${{ __html: numberScene({ down, small: layout === 'phone-landscape' }) }}></div>
         <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
           <path d=${stagePath(pos, down)} fill="none" stroke="#fff" stroke-width=${phone ? 18 : 22} stroke-linecap="round" vector-effect="non-scaling-stroke" />
           <path d=${stagePath(pos, down)} fill="none" stroke="#B5E6C8" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" vector-effect="non-scaling-stroke" />

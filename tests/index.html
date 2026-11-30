@@ -402,6 +402,27 @@ async function runAll() {
     } finally { frame.style.width = ''; frame.style.height = ''; frame.style.aspectRatio = ''; }
   });
 
+  // ---- map scenes (shared/scenes.js): decoration never touches a stop, on any stage, at any size
+  for (const [name, wd, ht] of SIZES) await check(`Map scenes (${name}): on every stage of both games, no scene piece touches a stop or its label`, async () => {
+    frame.style.width = `${wd}px`; frame.style.height = `${ht}px`; frame.style.aspectRatio = 'auto';
+    try {
+      const issues = [], shown = [];
+      const look = label => {
+        const stops = [...doc().querySelectorAll('.map-stop, .np-stop')].map(e => e.getBoundingClientRect());
+        const pieces = [...doc().querySelectorAll('.ll-scene > :not(.ll-hills)')].filter(e => getComputedStyle(e).visibility !== 'hidden');
+        if (!doc().querySelector('.ll-scene .ll-hills')) issues.push(`${label}: no scene`);
+        for (const p of pieces) { const a = p.getBoundingClientRect(); if (stops.some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)) issues.push(`${label}: a ${p.tagName.toLowerCase()} touches a stop`); }
+        shown.push(pieces.length);
+      };
+      await openPage('../word-path/?test&mute', w => w.wp);
+      for (let k = 0; k < 7; k++) { await sleep(120); look(`Word Path stage ${k + 1}`); doc().querySelector('[aria-label="Next stage"]')?.click(); }
+      const w = await game('');
+      for (let k = 0; k < 3; k++) { w.np.mapStage(k); await sleep(120); look(`Number Path stage ${k + 1}`); }
+      expect(!issues.length, issues.join('\n'));
+      return `pieces shown per map: ${shown.join(', ')}`;
+    } finally { frame.style.width = ''; frame.style.height = ''; frame.style.aspectRatio = ''; }
+  });
+
   summary.className = failed ? 'fail' : 'pass';
   summary.textContent = failed ? `${failed} failed, ${passed} passed` : `All ${passed} checks passed`;
   runBtn.disabled = false;

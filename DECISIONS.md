@@ -18,6 +18,10 @@ Choices someone would otherwise have to reconstruct. Newest first. Word Path's o
 - **Colour sits on the bubble, not the letter:** colouring the letters themselves (design sheet A) was considered;
   with colours rotating, a colour would never belong to a letter, and fixed colours risk children reading the colour
   instead of the letter.
+- **Scenes on the maps** (approved from mockups): Word Path clouds, hills and the stage's letters; Number Path a
+  meadow with counting flowers and dice. `tidyScene` hides any piece that would touch a stop or its label, so the
+  stops stay clear on every stage and screen size (a check covers all four sizes).
+- **Word Path got a Learning Labs home button**, approved; on phones it takes the place of the sparkle logo.
 - **Known gap:** capital I and small l look alike in Fredoka among letter names; Andika is kept in `vendor/fonts/`
   for a targeted fix.
 
