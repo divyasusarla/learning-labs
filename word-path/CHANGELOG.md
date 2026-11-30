@@ -5,6 +5,12 @@ Each version is tagged in git, and the tags are listed under the repo's Tags on 
 ## Unreleased
 - **Grade bands decided** for both games (docs): K, grade 1 and grade 2, following the K–2 standards; a grown-up picks the band, and the game suggests moving up when one is mastered. Reading: K is today's stages 1–4 with Word pop cut to K heart words; grade 1 is stages 5–7 plus consonant blends; grade 2 is new. Number game: the prototype builds the K band (Count it, Find the number, More or fewer, Number bonds). See LEARNING_DESIGN.md and `learning-labs/NUMBER_GAME_RESEARCH.md`.
 - **Learning Labs research (docs only):** `learning-labs/PRINCIPLES.md`, the shared principles for Word Path and the number game (developmental sequence, cognitive load, practice, hints, feedback language, and what Learning Labs never does), and `learning-labs/NUMBER_GAME_RESEARCH.md`, a first-pass literature review for the number game (why early number matters, the number core, learning trajectories, number paths, digital practice, a focus on Singapore maths, maths anxiety, grade bands, K-band game ideas).
+- Bug fixes from testing (2026-11):
+  - **"Yes" and the next question no longer play over each other** (levels 3 and 4 when answering quickly, or pressing Hear again twice): a new line now stops a recording that's still playing. A check confirms at most one recording plays at a time (three overlapped before the fix).
+  - **Sound after leaving the app and coming back:** the game stops talking when it's put away, and the first tap after returning starts a fresh sound engine, so nobody has to reload (and lose their place in the level). iPhones and iPads often leave the old one silent.
+  - **Less audio held in memory:** only the current level's words stay loaded with the shared lines and sounds (about 150 clips instead of up to 345 by level 15). Phones can silence a page that holds too much decoded audio; a likely cause of sound stopping partway.
+  - **The word card's underline is unbroken** under letters with tails (p, g, y): it used to break around them, so "pin" looked partly underlined.
+  - **Level 8 "Yes! mmmm":** the sorting question is always asked in full; only the praise shortens in later rounds.
 
 ## v4.1 — 2026-10-04 (fixes during the first group test)
 Fixes from the v4.0 run-through, sent to testers mid-test. Feedback dated before this was on v4.0.
