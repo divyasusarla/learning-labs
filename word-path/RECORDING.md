@@ -29,7 +29,7 @@ The rest of this guide was written for the letter sounds; the steps are the same
 
 ## 2. Open the recorder
 
-**https://divyasusarla.github.io/word-path-lab/tools/record.html**
+**https://divyasusarla.github.io/learning-labs/word-path/tools/record.html**
 
 Press **Start recording** and choose **Allow** when Chrome asks to use the microphone. Pick a batch from the row of buttons at the top; each shows how many are done. Next and back stay inside the batch.
 

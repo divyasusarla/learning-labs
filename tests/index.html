@@ -73,7 +73,7 @@ const doc = () => frame.contentDocument;
 // still answer for a moment, and a check would read the wrong one.
 async function blank() {
   frame.src = 'about:blank';
-  await waitFor(() => { try { return frame.contentDocument.URL === 'about:blank' && !frame.contentWindow.np && !frame.contentWindow.gu; } catch (e) { return true; } }, 4000, 'the previous page to close');
+  await waitFor(() => { try { return frame.contentDocument.URL === 'about:blank' && !frame.contentWindow.np && !frame.contentWindow.gu && !frame.contentWindow.wp; } catch (e) { return true; } }, 4000, 'the previous page to close');
 }
 async function openPage(path, ready) {
   await blank();
@@ -99,11 +99,20 @@ async function runAll() {
     const w = await openPage('../', w => w.document.querySelector('.games'));
     const links = [...doc().querySelectorAll('a')].map(a => a.getAttribute('href'));
     expect(links.includes('number-path/'), 'Number Path link');
-    expect(links.some(h => /word-path-lab\/$/.test(h)), 'Word Path link');
+    expect(links.includes('word-path/'), 'Word Path link');
     expect(links.includes('grown-ups/'), 'Grown-ups link');
     await w.document.fonts.ready;
     expect(w.document.fonts.check('700 30px Andika'), 'Andika loaded'); expect(w.document.fonts.check('600 16px Lexend'), 'Lexend loaded');
     const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
+  });
+
+  await check('Word Path opens from its new home, with its checks page and versions', async () => {
+    const w = await openPage('../word-path/?test&mute', w => w.wp);
+    expect(w.wp.state().screen, 'Word Path loaded');
+    const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
+    for (const path of ['../word-path/tests/', '../word-path/versions/', '../word-path/tools/record.html']) {
+      const r = await fetch(path); expect(r.ok, `${path}: ${r.status}`);
+    }
   });
 
   // ---- Number Path

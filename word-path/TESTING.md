@@ -16,8 +16,8 @@ Two kinds, both run on every pull request:
 
 Open **`tests/`** in a browser and press **Run all checks**:
 
-- Local: http://127.0.0.1:8765/tests/ (start the local server first with `python3 tools/serve.py`)
-- Live: https://divyasusarla.github.io/word-path-lab/tests/
+- Local: http://127.0.0.1:8770/word-path/tests/ (start the local server first with `python3 tools/serve.py` from the learning-labs folder)
+- Live: https://divyasusarla.github.io/learning-labs/word-path/tests/
 
 Add `?run` to the address to start the checks straight away. They cover:
 
@@ -60,7 +60,7 @@ You can also set things up straight from the address. Combine options with `&`:
 | `?test&soundcheck&level=1` | Show the Sound on? card before the level (test mode skips it otherwise) |
 | `?test&day=2026-10-04` | Pretend it's another day (for mastery, which needs two different days) |
 
-For example, `https://divyasusarla.github.io/word-path-lab/?test&level=7&rounds=2`
+For example, `https://divyasusarla.github.io/learning-labs/word-path/?test&level=7&rounds=2`
 
 To leave test mode, click **Exit test mode** or remove `?test` from the address.
 
@@ -68,7 +68,7 @@ To leave test mode, click **Exit test mode** or remove `?test` from the address.
 
 **Review pages** (no checks, just for looking): `tools/pictures.html` (every picture and its flags) and `tools/hearts.html` (every sight word's tricky letters, by level). The checks make sure both load.
 
-**Use the play-through checklist page:** https://divyasusarla.github.io/word-path-lab/tools/checklist.html. It has 13 sections (getting started, sound, every kind of level, finishing levels, progress, layout, pictures, playing with a child). Mark each item ✓ or ✗ and add notes; it remembers your marks per device. **Copy my notes** gives you a summary to paste to Claude. The list below is the short version.
+**Use the play-through checklist page:** https://divyasusarla.github.io/learning-labs/word-path/tools/checklist.html. It has 13 sections (getting started, sound, every kind of level, finishing levels, progress, layout, pictures, playing with a child). Mark each item ✓ or ✗ and add notes; it remembers your marks per device. **Copy my notes** gives you a summary to paste to Claude. The list below is the short version.
 
 Use the normal address, without `?test`, with sound on. Test on every device you plan to use:
 

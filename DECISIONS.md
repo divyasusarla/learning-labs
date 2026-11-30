@@ -1,7 +1,23 @@
 # Decisions
 
-Choices someone would otherwise have to reconstruct. Newest first. Word Path's own decisions stay in its repo until
-it moves in.
+Choices someone would otherwise have to reconstruct. Newest first. Word Path's own decisions are in `word-path/DECISIONS.md`.
+
+## 2026-11-29: Word Path moves into Learning Labs
+
+- **History kept.** Word Path's 132 commits were rewritten so every file sits under `word-path/` and merged in, so
+  `git log word-path/engine.js` still shows where each line came from. Its old tags (v2.0 to v4.1) stay in the
+  word-path-lab repo; new Word Path milestones are tagged `word-path-v4.2` and so on.
+- **A pure move first.** Word Path keeps its own vendor files, fonts, look and settings for now. Switching it to
+  `shared/` (sound, rules, design, the band picker) comes as separate changes, each one tested on its own.
+- **Saved progress carries over by itself.** The old and new addresses are both on divyasusarla.github.io, and a
+  browser keeps saved data per site (origin), not per folder. Word Path keeps its `wordpath-lab.*` keys, so a child
+  who opens the new address finds their levels, stickers and mastery where they left them.
+- **Old links forward.** The word-path-lab site is replaced by a small page that forwards every old address (the
+  game, test links, the recorder, the checklist, past versions) to the same place under learning-labs/word-path/,
+  keeping anything after `?` or `#`. It goes live only after the new address is published.
+- **Local checks are silent.** Some checks play real audio on purpose. WebKit has no mute switch, so the runner
+  sets the volume to zero in every page it opens; on 2026-11-29 a WebKit run on the Mac played Word Path's
+  "Find the letter that says…" while Number Path was being tried.
 
 ## 2026-11-29: Learning Labs starts as its own repo, with Number Path first
 

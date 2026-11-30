@@ -5,8 +5,8 @@ competing for attention. No ads, no characters, no background music, no accounts
 
 - **Number Path:** counting, numbers and how many. Kindergarten band: count to 5, 10 and 20, find a number, more or
   fewer, number bonds and making 10, each moving from pictures to dots to numerals.
-- **Word Path:** sounds into words. Still at [its own address](https://divyasusarla.github.io/word-path-lab/) until
-  it moves in here.
+- **Word Path:** sounds into words: 38 levels from letter sounds to Fry's first 300 sight words. It lives in
+  `word-path/` (moved from the word-path-lab repo with its history; see `word-path/README.md`).
 
 Both names are working names.
 
@@ -18,6 +18,7 @@ the fonts (`vendor/README.md`).
 | Folder | What's in it |
 |---|---|
 | `index.html` | The Learning Labs home |
+| `word-path/` | Word Path, with its own docs, recordings, tools, checks and past versions |
 | `number-path/` | `content.js` (levels, things to count), `engine.js` (rules, pure functions), `app.js` (screens), `script.js` (everything it says, for recording) |
 | `grown-ups/` | Behind a sum: band, voice speed, session length, Number Path's progress |
 | `shared/` | `learning.js` (mastery, practice, the gate, bands), `audio.js` (recordings and the device voice), `store.js` (saving), `pictures.js`, `icons.js`, `tokens.css` (the look) |
@@ -30,7 +31,8 @@ python3 tools/serve.py
 ```
 
 Then open http://127.0.0.1:8770/. Number Path's test mode: http://127.0.0.1:8770/number-path/?test (see TESTING.md).
-Before every push, run the checks: http://127.0.0.1:8770/tests/?run, or headless in both engines:
+Before every push, run the checks: http://127.0.0.1:8770/tests/?run and http://127.0.0.1:8770/word-path/tests/?run,
+or headless in both engines (both pages, sound muted):
 
 ```bash
 node tests/unit/run.mjs
