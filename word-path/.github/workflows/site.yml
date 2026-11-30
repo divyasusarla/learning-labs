@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Unit tests (game rules and content check), with coverage of engine.js and content.js
         run: |
           # c8 can't map the ?v=dev cache-busting suffix to files, so strip it in this throwaway checkout
@@ -34,7 +34,7 @@ jobs:
       - name: Audio tool tests (import_audio.py with made-up recordings)
         run: python3 -m unittest discover -s tests/audio -v
       - name: Install Playwright (uses the runner's installed Chrome)
-        run: npm install --no-save --no-package-lock playwright@1.48.2
+        run: npm install --no-save --no-package-lock playwright@1.65.1
       - name: Serve the site
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
@@ -54,10 +54,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install Playwright with WebKit
         run: |
-          npm install --no-save --no-package-lock playwright@1.48.2
+          npm install --no-save --no-package-lock playwright@1.65.1
           npx playwright install --with-deps webkit
       - name: Serve the site
         run: |
