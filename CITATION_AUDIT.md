@@ -1,7 +1,8 @@
 # Citation audit
 
-Every claim in `PRINCIPLES.md` and `NUMBER_GAME_RESEARCH.md` checked against its source, 2026-11-29.
-`word-path/LEARNING_DESIGN.md` (about 30 citations) is next.
+Every claim checked against its source, 2026-11-29:
+- **Part 1:** `PRINCIPLES.md` and `NUMBER_GAME_RESEARCH.md` (Learning Labs and Number Path).
+- **Part 2:** `word-path/LEARNING_DESIGN.md` (Word Path), at the end.
 
 **How it was checked.** Only open sources:
 - publisher records (Crossref) for authors, year, journal, volume, pages and DOI
@@ -112,3 +113,86 @@ Still to source, not a checking question:
 ## Before citing publicly
 
 A second reader with research training should spot-check about ten of these, starting with the ones that changed.
+
+---
+
+# Part 2: Word Path (`word-path/LEARNING_DESIGN.md`)
+
+Same method as part 1: publisher records (Crossref), abstracts (OpenAlex, Semantic Scholar), and open full texts or pages:
+- Frontiers (Xie et al.)
+- the What Works Clearinghouse's practice guide page
+- the Education Endowment Foundation's trial page
+
+The NFER report page sits behind a bot check, so it wasn't read; the EEF page carries the same findings.
+
+**Results.** 24 sources were cited before:
+- 14 confirmed as written
+- 10 corrected or made more precise (one replaced by the paper it should have named)
+
+Also:
+- 3 sources added (Ahmed et al. 2020, Cordeiro et al. 2022, Vanden Bempt et al. 2021)
+- 3 claims removed or reworded because no source supports them
+
+Separately, 3 details still need the full paper.
+
+## What changed, and why
+
+1. **"Wong et al. (2022)" was a mix-up of two papers.** The title we gave belongs to Cordeiro et al. (2022), which is about other skills. The sight-word study the claim describes is Wong & Fienup (2022): applying the mastery criterion word by word gave faster learning with similar retention. Both are now cited, each for what it found.
+2. **Kim et al. (2023) was misdescribed.** The "3" was 3 practice opportunities per word in a session, with the criterion applied word by word, not "three correct in a row". "Still known two weeks later" isn't in the abstract. The full authors are now cited: Kim, Fienup, Draus & Wong.
+3. **Meyer et al. (2021) said something different.** We said popular apps scored low "especially for scaffolding and feedback". The study found scores low across all four pillars, and lower engagement in free apps because of distracting extras. That last finding now also supports principle 12.
+4. **Xie et al. (2018) didn't test adult involvement.** We cited it as a moderator. The paper tested age, subject, comparison, test format and setting. Its authors *recommend* adult support, and the document now says that.
+5. **"GraphoGame recommends 15 minutes, 3 times a week" has no source we could find.** It's removed. What can be supported: in a Flemish GraphoGame study, children of about 5½ kept up a median of 15 minutes per session over three months. That figure is from the study's OSF project page, so it's marked as secondary.
+6. **The GraphoGame trial report is from 2018, not 2021,** by Worth et al. for the EEF. The findings were stated correctly. For balance, a later analysis by the game's developers (Ahmed et al., 2020) is added: it looked at the 95 children who played furthest and measured phonics knowledge, and it reported gains.
+7. **"Most high-frequency words are largely decodable" was attributed to Ehri (2014), which doesn't say it.** It's now supported by Word Path's own marking of Fry's first 300: 249 words (83%) have at most one tricky part, and 69% of their letters follow regular patterns.
+8. **Principle 9 cited the foundational reading practice guide "on monitoring progress".** The guide has no such recommendation; its four are academic language, sounds linked to letters, decoding and writing words, and connected text. The item-level mastery studies replace it.
+
+Other updates:
+- **Deci et al.:** the same nuance as in part 1. Positive feedback helps less for children than for adults.
+- **Silverman et al. (2025):** all four authors named; the comprehension figures added.
+- **GraphoGame "smaller trials":** the sentence had no source. It's now limited to what Vanden Bempt et al. (2021) found.
+- **Principle 3** described the old look-alike rule; it's updated to the rule decided on 2026-11-29.
+- **References:** DOIs throughout, sorted alphabetically.
+
+## Source by source
+
+| Source | Result | How checked |
+|---|---|---|
+| Ahmed et al. (2020) | new, for balance on GraphoGame | Abstract |
+| Castles, Rastle & Nation (2018) | ✓ | Crossref |
+| Cepeda et al. (2006) | ✓ (part 1) | Abstract |
+| Cordeiro et al. (2022) | new (see 1) | Abstract |
+| Deci, Koestner & Ryan (1999) | ✎ nuance | Abstract (part 1) |
+| DfES (2007), *Letters and Sounds* | ✓ | Known publication |
+| Ehri (2005) | ✓ phases | Abstract |
+| Ehri (2014) | ✓ orthographic mapping; ✎ see 7 | Abstract |
+| Ehri et al. (2001) | ✓ PA with letters works better; d = 0.53 on reading | Abstract |
+| Foorman et al. (2016) | ✓ recommendations 2–4 as cited; ✎ see 8 | WWC page |
+| Fry (1980) | ✓ 34(3), 284–289 | Reference lists |
+| Gough & Tunmer (1986) | ✓ | Crossref |
+| Graham & Santangelo (2014) | ✓ spelling instruction improved reading (0.44) and PA (0.51) | Abstract (via publisher summaries) |
+| Hattie & Timperley (2007) | ✓ | Part 1 |
+| Hirsh-Pasek et al. (2015) | ✓ four pillars | Abstract |
+| Kim, Fienup, Draus & Wong (2023) | ✎ see 2; ? one detail | Abstract |
+| Kim, Gilbert, Yu & Gale (2021) | ✓ | Abstract (part 1) |
+| Meyer et al. (2021) | ✎ see 3 | Abstract |
+| National Reading Panel (2000) | ✓ | Known report |
+| Roediger & Karpicke (2006) | ✓ testing effect (with university students) | Abstract |
+| Scarborough (2001) | ✓ | Known chapter |
+| Seabrook, Brown & Solity (2005) | ✓ Experiment 3 in classrooms; ? one detail | Abstract |
+| Silverman et al. (2025) | ✓ figures; ✎ authors | Abstract, Crossref |
+| Vanden Bempt et al. (2021) | new: 88 at-risk kindergartners, gains in letter knowledge and decoding | Abstract, Crossref |
+| Wong & Fienup (2022) | new, replaces "Wong et al." (see 1) | Abstract |
+| Worth et al. (2018), EEF/NFER | ✎ year and authors; ✓ findings | EEF page |
+| Xie et al. (2018) | ✓ d = 0.46, 36 studies; ✎ see 4 | Full text (Frontiers) |
+| GraphoGame session length | ✗ the recommendation is removed; secondary figure kept (see 5) | Search, OSF |
+
+Still without a research source, marked as such in the document:
+- the look-alike letter pairs (classroom guidance)
+- "pure sounds" (structured-literacy practice)
+
+## To check with a library copy (part 2)
+
+7. **Kim, Fienup, Draus & Wong (2023):** What exactly was the mastery criterion in each condition? How long after mastery were words checked?
+8. **Seabrook, Brown & Solity (2005), Experiment 3:** Was the reading teaching phonics? What was the schedule (for example, three short sessions a day against one longer one)?
+9. **Vanden Bempt et al. (2021)** is open access, so no library is needed. Does the paper report the median of 15 minutes per session that its OSF page gives?
+

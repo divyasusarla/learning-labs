@@ -3,6 +3,7 @@
 Each version is tagged in git, and the tags are listed under the repo's Tags on GitHub. Play any version at https://divyasusarla.github.io/word-path-lab/versions/
 
 ## Unreleased
+- **Research citations checked** (`../CITATION_AUDIT.md`, part 2): corrections in LEARNING_DESIGN.md, DOIs throughout, principle 3 updated to the look-alike rule.
 - **Look-alikes wait until both are known:** b and d (and p / q, m / n, e / i, and capital I / small l in letter names)
   share a round only once the child has mastered both; words one such letter apart (map / nap, pin / pen) likewise.
   Until then each is practised on its own. Before, the mix-up was added as soon as both letters were taught.
