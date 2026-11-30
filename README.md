@@ -1,0 +1,51 @@
+# Learning Labs
+
+Small, calm learning games for children aged 5–8: spoken instructions, big wooden blocks to tap, and nothing else
+competing for attention. No ads, no characters, no background music, no accounts, and nothing leaves the device.
+
+- **Number Path:** counting, numbers and how many. Kindergarten band: count to 5, 10 and 20, find a number, more or
+  fewer, number bonds and making 10, each moving from pictures to dots to numerals.
+- **Word Path:** sounds into words. Still at [its own address](https://divyasusarla.github.io/word-path-lab/) until
+  it moves in here.
+
+Both names are working names.
+
+## How it's built
+
+A plain static site published by GitHub Pages from `main`. No build step: Preact and htm are vendored, and so are
+the fonts (`vendor/README.md`).
+
+| Folder | What's in it |
+|---|---|
+| `index.html` | The Learning Labs home |
+| `number-path/` | `content.js` (levels, things to count), `engine.js` (rules, pure functions), `app.js` (screens), `script.js` (everything it says, for recording) |
+| `grown-ups/` | Behind a sum: band, voice speed, session length, Number Path's progress |
+| `shared/` | `learning.js` (mastery, practice, the gate, bands), `audio.js` (recordings and the device voice), `store.js` (saving), `pictures.js`, `icons.js`, `tokens.css` (the look) |
+| `tests/` | Unit tests (`tests/unit/`, run in Node and the browser) and browser checks (`tests/index.html`) |
+
+## Working on it
+
+```bash
+python3 tools/serve.py
+```
+
+Then open http://127.0.0.1:8770/. Number Path's test mode: http://127.0.0.1:8770/number-path/?test (see TESTING.md).
+Before every push, run the checks: http://127.0.0.1:8770/tests/?run, or headless in both engines:
+
+```bash
+node tests/unit/run.mjs
+```
+
+```bash
+BROWSER=webkit node tests/run-checks.mjs
+```
+
+## Why it works the way it does
+
+- `PRINCIPLES.md`: what every Learning Labs game shares, with the research behind it
+- `NUMBER_GAME_RESEARCH.md`: Number Path's literature review, Singapore maths, and the grade bands
+- `DECISIONS.md`: choices someone would otherwise have to reconstruct
+- `COPY.md`: every word the games say or show, for review
+
+Pictures and icons are drawn for this project. Fonts: Andika and Lexend (SIL Open Font License). No material from
+commercial programmes.
