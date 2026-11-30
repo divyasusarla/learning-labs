@@ -93,7 +93,7 @@ class GrownUps extends Component {
       </section>
       <section>
         <h2>Word Path</h2>
-        <p class="gu-hint">Word Path keeps its own settings and report for now. It moves in here soon.</p>
+        <p class="gu-hint">Word Path's settings and report are inside Word Path for now, behind its own grown-ups sum. They move here next.</p>
       </section>
       <p class="gu-privacy">Progress is saved on this device only. Nothing is sent anywhere, and there are no accounts.</p>
     </div>`;

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Word Path moved in** (`word-path/`), with its whole history. Same game, same recordings, same saved progress:
+  both addresses are on divyasusarla.github.io, so children's levels, stickers and mastery carry over. The home
+  page opens it from here. Word Path's checks, unit tests and audio tool tests now run in Learning Labs' checks
+  (Chrome and the Safari engine).
+- **Checks are silent on a computer:** the runner turns the volume to zero, so a local run never plays sound
+  while someone is testing.
+
 ## Unreleased: Learning Labs 0.1 (2026-11-29)
 
 First version of the Learning Labs site, with Number Path's Kindergarten band.
