@@ -3,6 +3,9 @@
 Each version is tagged in git, and the tags are listed under the repo's Tags on GitHub. Play any version at https://divyasusarla.github.io/word-path-lab/versions/
 
 ## Unreleased
+- **Look-alikes wait until both are known:** b and d (and p / q, m / n, e / i, and capital I / small l in letter names)
+  share a round only once the child has mastered both; words one such letter apart (map / nap, pin / pen) likewise.
+  Until then each is practised on its own. Before, the mix-up was added as soon as both letters were taught.
 - **Grade bands decided** for both games (docs): K, grade 1 and grade 2, following the K–2 standards; a grown-up picks the band, and the game suggests moving up when one is mastered. Reading: K is today's stages 1–4 with Word pop cut to K heart words; grade 1 is stages 5–7 plus consonant blends; grade 2 is new. Number game: the prototype builds the K band (Count it, Find the number, More or fewer, Number bonds). See LEARNING_DESIGN.md and `learning-labs/NUMBER_GAME_RESEARCH.md`.
 - **Learning Labs research (docs only):** `learning-labs/PRINCIPLES.md`, the shared principles for Word Path and the number game (developmental sequence, cognitive load, practice, hints, feedback language, and what Learning Labs never does), and `learning-labs/NUMBER_GAME_RESEARCH.md`, a first-pass literature review for the number game (why early number matters, the number core, learning trajectories, number paths, digital practice, a focus on Singapore maths, maths anxiety, grade bands, K-band game ideas).
 - Bug fixes from testing (2026-11):

@@ -6,7 +6,7 @@ import { LV, layoutFor, stagePos, buildRounds, isRight, nearOptions, cycle, shuf
   MASTERY_RULE, itemKey, recordAttempt, isMastered, levelItems, masteredIn, today,
   modelAfter, modelParts, praiseParts, shouldPractiseAgain, pickTargets, reviewItems, reviewCount,
   bonusTarget, bonusRound, PICTURE_WORDS, FULL_PRAISE_ROUNDS,
-  sayId, wordId, slug, rhymes, ownItems, sortPair, sortLetters, SORT_PICS, binPicture, binsOf, hintFor, shouldEase, easeRound, EASE_AFTER, codecOffset, KEEP_LEAD, mixUpFor, OPTION_WORDS, spell, revealFor, gateQuestion, gateOk, progressReport, itemLabel, PRACTICE_RULE, missParts, finishParts, heroParts, TRY_AGAIN, BONUS, LOCKED,
+  sayId, wordId, slug, rhymes, ownItems, sortPair, sortLetters, SORT_PICS, binPicture, binsOf, hintFor, shouldEase, easeRound, EASE_AFTER, codecOffset, KEEP_LEAD, mixUpFor, heldApart, wordsHeldApart, OPTION_WORDS, spell, revealFor, gateQuestion, gateOk, progressReport, itemLabel, PRACTICE_RULE, missParts, finishParts, heroParts, TRY_AGAIN, BONUS, LOCKED,
   SESSION_CHOICES, sessionOver } from '../../engine.js?v=dev';
 import { LEVELS, STAGES, GRAPHEMES, PICS, PICTURE_FLAGS, WORDS, FRY, CONFUSIONS, confusedWith, wordStage, heartParts, heartSounds, heartStage, sightStage, isHeart, heartPartsAt, EARLY_SIGHT, soundStage, heartTokens, SIGHT_CAP, coverage, decodableBy, phonemes, soundSimilarity } from '../../content.js?v=dev';
 import { SOUND_IDS } from '../../sounds.js?v=dev';
@@ -18,6 +18,8 @@ const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw n
 const seeded = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const level = type => LV.find(l => l.type === type);
 const clone = x => JSON.parse(JSON.stringify(x));
+const knownAll = (st, key) => ['2026-11-01', '2026-11-01', '2026-11-02'].reduce((a, d) => recordAttempt(a, key, true, d), st);
+const keyOf = (L, x) => `${{ sound: 'sound', name: 'name', word: 'word' }[L.mode]}:${x}`;
 const none = Array(LV.length).fill(false);
 
 export const tests = [
@@ -287,19 +289,35 @@ export const tests = [
   }],
 
   // ---- letter mix-ups (#17)
-  ['mix-ups: once both are taught, a letter\'s usual mix-up is always among its tiles', () => {
+  ['look-alikes: before the child knows both, b and d (and the other pairs) never share a round', () => {
+    let rounds = 0;
+    for (const L of LV.filter(l => l.kind === 'pop' && l.mode !== 'word')) for (let k = 0; k < 6; k++) for (const r of buildRounds(L, 8, seeded(L.n * 31 + k))) {
+      const labels = r.options.map(o => o.label);
+      for (const a of labels) for (const b of labels) ok(!heldApart(L, a, b), `level ${L.n}: ${a} and ${b} together before both are known (${labels.join(' ')})`);
+      eq(new Set(labels).size, labels.length, `level ${L.n} duplicate tiles`); rounds++;
+    }
+    ok(rounds > 100, 'checked enough rounds');
+    const N = LV.find(l => l.mode === 'name' && l.pool.includes('i') && l.pool.includes('l'));
+    if (N) ok(heldApart(N, 'i', 'l') && !heldApart(level('sound'), 'i', 'l'), 'capital I and small l are look-alikes among letter names only');
+  }],
+  ['look-alikes: once the child knows both, the mix-up is always among the tiles', () => {
     let seen = 0;
     for (const L of LV.filter(l => l.kind === 'pop' && l.mode !== 'word')) {
       const taught = new Set(LV.filter(l => l.type === L.type && l.n <= L.n).flatMap(l => l.pool));
-      for (const r of buildRounds(L, 8, seeded(L.n))) {
-        const mix = confusedWith(r.target).find(x => taught.has(x)), labels = r.options.map(o => o.label);
-        eq(mixUpFor(L, r.target), mix ?? null, `level ${L.n}: mix-up for ${r.target}`);
-        if (mix) { ok(labels.includes(mix), `level ${L.n}: ${r.target} without ${mix}: ${labels.join(' ')}`); seen++; }
-        eq(new Set(labels).size, labels.length, `level ${L.n} duplicate tiles`);
+      const all = [...taught].reduce((st, x) => knownAll(st, keyOf(L, x)), {});
+      for (const r of buildRounds(L, 8, seeded(L.n), all)) {
+        const mix = mixUpFor(L, r.target, all), labels = r.options.map(o => o.label);
+        if (mix) { ok(taught.has(mix), `level ${L.n}: ${mix} offered before it's taught`); ok(labels.includes(mix), `level ${L.n}: ${r.target} without ${mix}: ${labels.join(' ')}`); seen++; }
       }
-      for (const t of L.pool) for (const x of confusedWith(t)) if (!taught.has(x)) eq(mixUpFor(L, t), null, `level ${L.n}: ${x} offered before it's taught`);
+      for (const t of L.pool) eq(mixUpFor(L, t), null, `level ${L.n}: ${t}'s mix-up offered before both are known`);
     }
-    ok(seen > 0, 'no level ever offered a mix-up');
+    ok(seen > 0, 'no level ever offered a mix-up once both were known');
+  }],
+  ['look-alikes: words one look-alike letter apart (pin / pen) wait until both sounds are known', () => {
+    ok(wordsHeldApart('pin', 'pen') && wordsHeldApart('bug', 'dug') && wordsHeldApart('map', 'nap') && !wordsHeldApart('pin', 'pan') && !wordsHeldApart('pin', 'pig'), 'which pairs');
+    const both = knownAll(knownAll({}, 'sound:e'), 'sound:i');
+    ok(!wordsHeldApart('pin', 'pen', both), 'once e and i are both known, pin and pen can meet');
+    for (const w of PICTURE_WORDS) for (const x of nearOptions(w, 7, seeded(w.length))) ok(!wordsHeldApart(w, x), `"${w}" shown with "${x}" before both sounds are known`);
   }],
   ['mix-ups: words one confusable sound apart count as closer (pin / pen)', () => {
     ok(soundSimilarity('pin', 'pen') > soundSimilarity('pin', 'pan'), 'pin/pen vs pin/pan');
