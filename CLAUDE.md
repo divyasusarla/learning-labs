@@ -25,6 +25,7 @@
   it. Keep `window.np` / `window.gu` and test panels behind the TEST flag.
 - Mastery: first tries only, `MASTERY_RULE` (3 of the last 4 right, on 2 days). Number Path keys: `count:6`,
   `find:7`, `compare:2-5`, `bond:7:4`, `make10:6`; the numerals version adds `:n`.
+- Look: Word Path's, for every game (DECISIONS.md, 2026-11-29): cream pages, Fredoka, round bubbles in five colours that bob, the winding map. Each game has its own signature colour (Word Path purple, Number Path sea blue) and field colour. Shared styles in `shared/tokens.css`, colours in `shared/look.js`, map layout in `shared/learning.js`. Never tone down colour or motion without before/after screenshots and the user's yes.
 - Layout: `layoutFor(width, height)` puts `layout-<name>` on the game root (wide, tablet-portrait, phone,
   phone-landscape). The layout checks cover all four; add any new screen to them.
 - No outside servers at runtime: third-party files live in `vendor/` (vendor/README.md). Don't add CDN links.

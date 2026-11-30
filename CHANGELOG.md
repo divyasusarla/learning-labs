@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **One look for Learning Labs: Word Path's.** Number Path now has Word Path's map (one stage at a time, the winding
+  path), its round bubbles that bob and pop, the red Hear again and the "Next up" card, in its own colours (sea blue
+  and soft green, a "123" mark). The home page and the grown-ups page are in the same look, each game's card in its
+  colour. Fredoka throughout.
+- **Scenes on the maps:** Word Path's sky has clouds, hills and a few of the stage's own letters; Number Path's
+  meadow has a sun, flowers in groups of 2, 3 and 4 to count, and dice faces. They sit behind the path, and any
+  piece that would touch a stop is hidden, so small screens show fewer.
+- **Word Path has a home button** back to Learning Labs (on phones it takes the logo's place).
+
 - **Word Path: look-alike letters and words (b / d, map / nap) share a round only once the child knows both.**
 - **Citation audit** of `PRINCIPLES.md` and `NUMBER_GAME_RESEARCH.md` (`CITATION_AUDIT.md`): 34 sources checked
   against publisher records, abstracts and open full texts. 17 corrected or made more precise, including one

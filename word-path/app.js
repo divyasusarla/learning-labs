@@ -8,6 +8,7 @@ import { LV, shuffle, layoutFor, stagePos, stagePath, gsnd, nsnd, showG, prompt 
   sayId, missParts, finishParts, heroParts, levelLine, TRY_AGAIN, BONUS, LOCKED, gateQuestion, gateOk,
   SESSION_CHOICES, sessionOver, progressReport, revealFor, codecOffset, hintFor, shouldEase, easeRound, binsOf, binPicture } from './engine.js?v=dev';
 import { SCRIPT, levelSpeech } from './script.js?v=dev';
+import { wordScene, tidyScene } from '../shared/scenes.js?v=dev';
 
 // Gameplay settings (were the editor props in Claude Design)
 const CONFIG = {
@@ -99,8 +100,12 @@ class App extends Component {
     this.setState({ audio });
   }
 
+  // The map's scene: hide any piece that would touch a stop (shared/scenes.js)
+  componentDidUpdate() { if (this.state.screen === 'map') tidyScene(); }
+
   componentDidMount() {
     this.onResize = () => this.setState({ vw: window.innerWidth, vh: window.innerHeight });
+    if (this.state.screen === 'map') tidyScene();
     window.addEventListener('resize', this.onResize);
     if (TEST) this.initTest();
     this.loadManifest();
@@ -580,6 +585,7 @@ class App extends Component {
       heroPlay: () => this.start(nextIdx),
       heroHear: () => this.speak(heroParts(nextIdx)),
       nodes, mapPath: stagePath(pos, down), layout, mapDown: down,
+      mapScene: wordScene({ down, small: layout === 'phone-landscape', letters: st.sounds.split(' ').map(showG) }),
       stageTitle: st.title, stageSounds: st.sounds.split(' ').map(showG).join(' '), stageNum: ms + 1, stageCount: STAGES.length,
       stageDoneCount: idxs.filter(i => done[i]).length, stageLevelCount: idxs.length,
       canPrev: ms > 0, canNext: ms < STAGES.length - 1,
@@ -696,10 +702,13 @@ class App extends Component {
     return html`
 <div class=${`app layout-${v.layout}`} style="background:#FFF7EA;color:#2A2350;font-family:'Fredoka',system-ui,sans-serif">
   ${!v.isPlay && html`<header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 28px">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0">
+    <a class="hv-tint hdr-btn hdr-round" href="../" aria-label="Learning Labs home" style=${roundBtn + ';text-decoration:none;flex-shrink:0'}><i class="icon-house" style="font-size:22px;line-height:1"></i></a>
     <button onClick=${v.goMap} style="display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;color:#2A2350">
       <span class="hdr-logo" style="width:52px;height:52px;border-radius:50%;background:#FFC23C;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #DB9A0A"><i class="icon-sparkles" style="font-size:28px;line-height:1;color:#2A2350"></i></span>
       <span class="hdr-text" style="font-weight:700;font-size:30px">Word Path</span>
     </button>
+    </div>
     <div style="display:flex;gap:10px;align-items:center">
       <button class="hv-tint hdr-btn" onClick=${v.goMap} style=${pill}><i class="icon-map" style="font-size:22px;line-height:1"></i><span class="map-label">Map</span></button>
       <button class="hv-tint hdr-btn" onClick=${v.goStickers} style=${pill}><i class="icon-sticker" style="font-size:22px;line-height:1;color:#F2544A"></i><span>${v.stickerCount}/${v.stickerTotal}</span></button>
@@ -731,6 +740,7 @@ class App extends Component {
           <button class="stage-btn" onClick=${v.nextStage} disabled=${!v.canNext} aria-label="Next stage" style=${`width:52px;height:52px;flex-shrink:0;border:0;border-radius:50%;background:#fff;color:#2A2350;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #E8DCC8;opacity:${v.canNext ? 1 : 0.3}`}><i class="icon-chevron-right" style="font-size:26px;line-height:1"></i></button>
         </div>
         <div class="map-box">
+          <div dangerouslySetInnerHTML=${{ __html: v.mapScene }}></div>
           <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
             <path d=${v.mapPath} fill="none" stroke="#fff" stroke-width=${v.layout === 'phone' ? 18 : 22} stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
             <path d=${v.mapPath} fill="none" stroke="#B7E1FF" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>

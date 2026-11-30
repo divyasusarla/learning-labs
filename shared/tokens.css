@@ -1,78 +1,73 @@
-/* Learning Labs shared design: "Blocks and pictures" (design canvas, sheet D, chosen 2026-11-29).
-   Wooden blocks for everything a child taps; painted pictures for everything a child looks at; white pages.
-   Andika for anything a child reads (letters, numbers, words); Lexend for headings and grown-up text.
-   One light theme on purpose: the games are one visual world, the same in every room. */
-
-@font-face { font-family: 'Andika'; font-weight: 400; font-display: swap; src: url('../vendor/fonts/andika-400-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Andika'; font-weight: 700; font-display: swap; src: url('../vendor/fonts/andika-700-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Lexend'; font-weight: 400 700; font-display: swap; src: url('../vendor/fonts/lexend-latin.woff2') format('woff2'); }
+/* Learning Labs shared look: Word Path's (decided 2026-11-29, after a child preferred it to the calmer "blocks and
+   pictures" sheet). Cream pages, Fredoka, round bubbles in five bright colours that bob gently, white cards with a
+   sand edge, a purple "Next up" card, a yellow Play button and a red Hear again button.
+   Fonts and icons come from ../vendor (fredoka/, lucide/); link those stylesheets before this one. */
 
 :root {
   color-scheme: light;
-  /* colour */
-  --ll-page: #FFFFFF;
-  --ll-ink: #1D2340;          /* text */
-  --ll-ink-soft: #565C76;     /* secondary text (passes 4.5:1 on white) */
-  --ll-line: #E6E8EF;
-  --ll-block: #F1D3AE;        /* things a child taps */
-  --ll-block-edge: #C99464;
-  --ll-berry: #E1567A;        /* letters lit */
-  --ll-berry-soft: #FDEBF0;
-  --ll-sky: #2F7FBF;          /* numbers lit */
-  --ll-sky-soft: #E3F2FB;
-  --ll-meadow: #4E9E5C;       /* a right answer */
-  --ll-morning: #EAF6FC;      /* picture cards */
-  --ll-sun: #FFC845;
-  /* type */
-  --ll-read: 'Andika', 'Atkinson Hyperlegible', system-ui, sans-serif;
-  --ll-ui: 'Lexend', 'Atkinson Hyperlegible', system-ui, sans-serif;
-  /* shape */
-  --ll-radius: 18px;
-  --ll-block-radius: 16px;
+  --ll-page: #FFF7EA;          /* cream */
+  --ll-ink: #2A2350;
+  --ll-ink-soft: #5C5677;
+  --ll-sand: #E8DCC8;          /* the edge under white cards and buttons */
+  --ll-lavender: #F3EEFF;      /* quiet buttons */
+  --ll-purple: #7B61FF; --ll-purple-dark: #5940D6;
+  --ll-sun: #FFC23C;    --ll-sun-dark: #DB9A0A;
+  --ll-mint: #2EC4A6;   --ll-mint-dark: #17977F;
+  --ll-coral: #F2544A;  --ll-coral-dark: #C83A31;
+  --ll-sky: #4DB3FF;    --ll-sky-dark: #2188D6;
+  --ll-field: #D9F0FF;         /* the play field and the map */
+  --ll-font: 'Fredoka', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--ll-page); color: var(--ll-ink); font: 16px/1.5 var(--ll-ui); -webkit-tap-highlight-color: transparent; }
+body { background: var(--ll-page); color: var(--ll-ink); font: 16px/1.5 var(--ll-font); -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; }
-button:focus-visible, a:focus-visible { outline: 4px solid var(--ll-sky); outline-offset: 3px; }
+button:focus-visible, a:focus-visible { outline: 4px solid var(--ll-purple); outline-offset: 3px; }
+[class^="icon-"], [class*=" icon-"] { line-height: 1; }
 
-/* A wooden block: letters, numbers, answers. Its edge is the "side" of the block. */
-.ll-block {
-  border: 0; border-radius: var(--ll-block-radius); background: var(--ll-block);
-  border-bottom: 10px solid var(--ll-block-edge);
-  font-family: var(--ll-read); font-weight: 700; color: var(--ll-ink); cursor: pointer;
-  display: flex; align-items: center; justify-content: center; line-height: 1;
-  transition: transform .25s cubic-bezier(.34,1.56,.64,1), opacity .3s;
-}
-.ll-block:active { transform: translateY(3px); }
-/* Right answer: the block lifts a little and settles, with a green edge. No sparkles. */
-.ll-block.is-right { outline: 3px solid var(--ll-meadow); outline-offset: -3px; transform: translateY(-6px); box-shadow: 0 12px 0 rgba(29,35,64,.08); }
-/* Tapped and wrong: the block steps back */
-.ll-block.is-wrong { opacity: .35; cursor: default; }
-/* Taken away by a hint */
-.ll-block.is-gone { opacity: .12; pointer-events: none; }
-/* Shown after two misses: the answer glows softly */
-.ll-block.is-shown { outline: 4px solid var(--ll-sun); outline-offset: 2px; }
+/* White cards with a sand edge */
+.ll-card { background: #FFFFFF; border-radius: 36px; box-shadow: 0 8px 0 var(--ll-sand); }
 
-/* A card for pictures and the word or number that goes with them */
-.ll-card { border-radius: var(--ll-radius); background: var(--ll-morning); padding: 14px 18px; }
-
-/* The one big action at the bottom of a screen */
+/* The big yellow button (Play, Next level) */
 .ll-button {
-  min-height: 56px; border: 0; border-radius: 999px; background: var(--ll-ink); color: #FFFFFF;
-  font: 600 17px var(--ll-ui); padding: 0 26px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+  min-height: 64px; border: 0; border-radius: 999px; background: var(--ll-sun); color: var(--ll-ink); box-shadow: 0 5px 0 var(--ll-sun-dark);
+  font: 700 22px var(--ll-font); padding: 0 28px 0 22px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; text-decoration: none;
 }
-.ll-button svg { width: 22px; height: 22px; }
-/* A round icon button (back, close): 44px target */
+.ll-button i { font-size: 24px; }
+.ll-button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ll-sun-dark); }
+/* Quiet lavender button */
+.ll-soft {
+  min-height: 56px; border: 0; border-radius: 999px; background: var(--ll-lavender); color: var(--ll-ink);
+  font: 600 18px var(--ll-font); padding: 0 22px 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-decoration: none;
+}
+.ll-soft i { font-size: 22px; }
+/* Round white icon button (back, home, stage arrows) */
 .ll-icon-button {
-  width: 48px; height: 48px; border: 0; border-radius: 50%; background: #F2F3F7; color: var(--ll-ink);
-  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none;
+  width: 52px; height: 52px; flex: none; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--ll-ink); box-shadow: 0 4px 0 var(--ll-sand);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none;
 }
-.ll-icon-button svg { width: 22px; height: 22px; }
+.ll-icon-button i { font-size: 24px; }
+.ll-icon-button:disabled { opacity: .3; cursor: default; }
 
-/* Lit letters and numbers: colour and an unbroken underline */
-.ll-lit { color: var(--ll-berry); text-decoration: underline; text-decoration-thickness: .1em; text-underline-offset: .14em; text-decoration-skip-ink: none; }
-.ll-lit-number { color: var(--ll-sky); }
+/* The red Hear again button, a circle with its label underneath */
+.ll-hear { position: relative; width: 112px; height: 112px; border: 0; border-radius: 50%; background: var(--ll-coral); color: #FFFFFF; box-shadow: 0 7px 0 var(--ll-coral-dark);
+  cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none; }
+.ll-hear i { font-size: 50px; }
+.ll-hear .ll-hear-label { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 18px; font-weight: 600; color: var(--ll-ink); }
+.ll-hear:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--ll-coral-dark); }
 
-@media (prefers-reduced-motion: reduce) { .ll-block { transition: none; } }
+/* Answer bubbles: colours come from the game (PAL), white rim, a coloured edge underneath */
+.ll-bubble { border-radius: 50%; border: 7px solid #FFFFFF; font-family: var(--ll-font); font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1; }
+
+/* Motion, the same as Word Path's: fly in, bob, pop with sparkles on a right answer, shake on a miss */
+@keyframes wpIn { 0% { transform: translateY(340px) scale(.6); opacity: 0 } 70% { opacity: 1 } 100% { transform: translateY(0) scale(1); opacity: 1 } }
+@keyframes wpBob { from { transform: translateY(-10px) } to { transform: translateY(10px) } }
+@keyframes wpPop { 0% { transform: scale(1) } 35% { transform: scale(1.3) } 100% { transform: scale(0); opacity: 0 } }
+@keyframes wpRing { 0% { transform: scale(.6); opacity: 1 } 100% { transform: scale(1.9); opacity: 0 } }
+@keyframes wpSpark { 0% { transform: translate(0,0) scale(1); opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0 } }
+@keyframes wpShake { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-14px) } 40% { transform: translateX(12px) } 60% { transform: translateX(-8px) } 80% { transform: translateX(5px) } }
+@keyframes wpGlow { from { transform: scale(1) } to { transform: scale(1.06) } }
+@keyframes wpSticker { 0% { transform: scale(0) rotate(-30deg) } 60% { transform: scale(1.15) rotate(8deg) } 100% { transform: scale(1) rotate(-4deg) } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }

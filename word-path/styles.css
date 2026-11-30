@@ -29,6 +29,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
 
 /* header: logo text and the Map label go on phones */
 .layout-phone .hdr-text, .layout-phone .map-label { display: none; }
+.layout-phone .hdr-logo { display: none !important; }  /* the Learning Labs home button takes its place on phones */
 .layout-phone > header { padding: 12px 16px !important; }
 
 /* map screen */

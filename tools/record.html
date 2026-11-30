@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning Labs recorder</title>
 <meta name="robots" content="noindex">
+<link rel="stylesheet" href="../vendor/fredoka/fredoka.css">
 <link rel="stylesheet" href="../shared/tokens.css?v=dev">
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: #F7F8FB; color: #1D2340; font-family: var(--ll-ui); }
+  body { margin: 0; background: #F7F8FB; color: #1D2340; font-family: var(--ll-font); }
   button { font-family: inherit; cursor: pointer; }
   button:focus-visible { outline: 4px solid #2F7FBF; outline-offset: 3px; }
   header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; }
@@ -30,7 +31,7 @@
   .group { font-size: 15px; font-weight: 600; color: #1F5F94; }
   .group small { display: block; font-weight: 400; color: #565C76; font-size: 15px; margin-top: 2px; }
   .sound { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-  .big { font-family: var(--ll-read); font-size: 120px; font-weight: 700; line-height: 1; min-width: 120px; }
+  .big { font-family: var(--ll-font); font-size: 120px; font-weight: 700; line-height: 1; min-width: 120px; }
   .big.word { font-size: 88px; }
   .big.line { font-size: 40px; line-height: 1.2; max-width: 100%; }
   .batches { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 16px; max-width: 1200px; margin: 0 auto; }

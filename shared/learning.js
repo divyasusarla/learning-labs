@@ -94,3 +94,21 @@ export function readyToMoveUp(levelsDone, levelCount, knownItems, itemCount) {
 // ---- Layout -------------------------------------------------------------------------------------
 // Which layout fits the screen: wide (laptop, tablet landscape), tablet portrait, phone, phone landscape
 export const layoutFor = (w, h) => w < 600 && h >= w ? 'phone' : h < 500 && w > h ? 'phone-landscape' : h > w && w < 1000 ? 'tablet-portrait' : 'wide';
+
+// ---- The map (the same winding path as Word Path's, taken from its engine.js) ------------------------------
+// Where each level sits on a stage's map, in % of the map box: a zigzag across (wide) or down (phone, tablet portrait)
+export const stagePos = (n, down, phone) => Array.from({ length: n }, (_, i) => {
+  const t = n === 1 ? 0.5 : i / (n - 1);
+  return down ? [i % 2 ? (phone ? 42 : 40) : (phone ? 22 : 20), 9 + t * 82] : [12 + t * 76, i % 2 ? 66 : 34];
+});
+// Smooth path through the stops, in a 1000 x 1000 drawing space stretched to fit the map
+export const stagePath = (pts, down) => {
+  const P = pts.map(([x, y]) => [x * 10, y * 10]);
+  if (P.length < 2) return '';
+  let d = `M${P[0][0]} ${P[0][1]}`;
+  for (let i = 0; i < P.length - 1; i++) {
+    const [x0, y0] = P[i], [x1, y1] = P[i + 1], mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    d += down ? ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}` : ` C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`;
+  }
+  return d;
+};

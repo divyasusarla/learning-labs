@@ -2,7 +2,7 @@
 // Each test is [name, fn]; fn throws on failure. Run in Node by tests/unit/run.mjs and in the browser by tests/.
 import { shuffle, seeded, MASTERY_RULE, today, recordAttempt, isMastered, isLearned, pickTargets, practiceTargets,
   EASE_AFTER, shouldEase, MODEL_AFTER, shouldPractiseAgain, gateQuestion, gateOk, SESSION_CHOICES, sessionOver,
-  BANDS, MOVE_UP_SHARE, readyToMoveUp, layoutFor } from '../../shared/learning.js?v=dev';
+  BANDS, MOVE_UP_SHARE, readyToMoveUp, layoutFor, stagePos, stagePath } from '../../shared/learning.js?v=dev';
 import { slug, sayId, codecOffset, KEEP_LEAD, bestVoice, piece } from '../../shared/audio.js?v=dev';
 import { KEYS, DEFAULT_SETTINGS, load, save } from '../../shared/store.js?v=dev';
 
@@ -103,6 +103,15 @@ export const tests = [
     eq(layoutFor(1280, 800), 'wide', 'laptop'); eq(layoutFor(1180, 820), 'wide', 'iPad landscape');
     eq(layoutFor(820, 1180), 'tablet-portrait', 'iPad portrait'); eq(layoutFor(390, 844), 'phone', 'iPhone');
     eq(layoutFor(844, 390), 'phone-landscape', 'iPhone landscape');
+  }],
+
+  ['the map: stops zigzag across a wide screen and down a phone, joined by one smooth path', () => {
+    const across = stagePos(5, false, false), down = stagePos(5, true, true);
+    eq(across.length, 5, 'one stop per level'); ok(across.every(([x, y], i) => i === 0 || x > across[i - 1][0]), 'left to right');
+    ok(down.every(([x, y], i) => i === 0 || y > down[i - 1][1]), 'top to bottom');
+    ok(across.every(([x, y]) => x > 0 && x < 100 && y > 0 && y < 100) && down.every(([x, y]) => x > 0 && x < 100 && y > 0 && y < 100), 'inside the map');
+    ok(stagePath(across, false).startsWith('M120 340') && (stagePath(across, false).match(/C/g) || []).length === 4, 'a curve between each pair of stops');
+    eq(stagePath([[50, 50]], false), '', 'one stop, no path');
   }],
 
   // ---- sound
