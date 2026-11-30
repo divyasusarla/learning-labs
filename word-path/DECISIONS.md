@@ -118,3 +118,9 @@ Why Word Path is built the way it is. Each entry: the decision, why, what else w
 - **Decision:** a "Sound on?" card for grown-ups before the first level of each session, with a test sound and tips. The game doesn't use Safari's option to play through silent mode.
 - **Why:** a website can't detect that an iPad or iPhone is muted, so in testing the game simply seemed broken. Playing through silent mode would surprise families who muted the device on purpose (your call, 2026-10-04).
 - **Revisit:** if testers find the card a nuisance (it shows once per page load).
+
+### 24. Learning Labs' look: blocks and pictures, and stillness while a child decides (2026-11-29)
+- **Decision:** Word Path uses Learning Labs' design sheet D, the same as Number Path: wooden blocks in one colour for everything a child taps, Andika for anything a child reads, Lexend for the rest, soft blue picture cards, white pages, one dark main button. Blocks fade in once and keep still; a right answer lifts with a green edge; no bobbing, rings or sparkles.
+- **Why:** the two games are one visual world, chosen from three directions on the design canvas. Andika has single-storey a and g and distinct I, l and 1, which matter for early readers. Stillness follows the shared principle "nothing that isn't the lesson" (PRINCIPLES.md 4): motion at the moment of deciding competes with the letters.
+- **Considered:** keeping Word Path's five bright bubble colours (cheerful, but colour then carries no meaning and competes with the lit letters); keeping the bobbing (lively, but it never stops).
+- **Revisit:** if testing shows children miss the old liveliness, a gentle reward after a level (not during a round) is the place for it.

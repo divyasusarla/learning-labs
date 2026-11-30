@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Word Path in the Learning Labs look** (blocks and pictures): one wooden-block colour, Andika and Lexend, calm
+  motion, a home button. See `word-path/CHANGELOG.md`.
+
 - **Word Path moved in** (`word-path/`), with its whole history. Same game, same recordings, same saved progress:
   both addresses are on divyasusarla.github.io, so children's levels, stickers and mastery carry over. The home
   page opens it from here. Word Path's checks, unit tests and audio tool tests now run in Learning Labs' checks

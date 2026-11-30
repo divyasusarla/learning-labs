@@ -44,10 +44,10 @@ if (TEST) {
   if (T.think !== null) CONFIG.thinkTime = T.think;
 }
 
-const PAL = [
-  { bg:'#F2544A', sh:'#C83A31', fg:'#fff' }, { bg:'#FFC23C', sh:'#DB9A0A', fg:'#2A2350' },
-  { bg:'#2EC4A6', sh:'#17977F', fg:'#2A2350' }, { bg:'#7B61FF', sh:'#5940D6', fg:'#fff' }, { bg:'#4DB3FF', sh:'#2188D6', fg:'#2A2350' }
-];
+// Design sheet D ("Blocks and pictures", Learning Labs): everything a child taps is a wooden block, one colour, so
+// nothing competes with the letters. (Word Path used five bright colours before 2026-11-29.)
+const BLOCK = { bg:'#F1D3AE', sh:'#C99464', fg:'#1D2340' };
+const PAL = [BLOCK, BLOCK, BLOCK, BLOCK, BLOCK];
 // Own storage keys so the lab never touches progress saved by the class version (same github.io origin)
 const KEY = 'wordpath-lab.v3';  // v3: finished level ids. v2 (true/false by position) is migrated once
 const KEY_V2 = 'wordpath-lab.v2';
@@ -485,33 +485,31 @@ class App extends Component {
     const cols = layout === 'phone' || layout === 'tablet-portrait' ? 2 : n;
     const rows = Math.ceil(n / cols), avail = Math.min(vw, 1160) - (layout === 'phone' ? 32 : layout === 'phone-landscape' ? 32 + 108 : 56);
     const size = Math.round(Math.max(96, Math.min(L.mode === 'word' ? 230 : 200, avail / cols - 28, (vh - (layout === 'phone' ? 260 : layout === 'phone-landscape' ? 110 : 300)) / rows - 28)));
-    const field = { position:'relative', flex:1, minHeight: layout === 'phone-landscape' ? 0 : 320, display:'grid', gridTemplateColumns:`repeat(${cols}, ${size}px)`, alignContent:'center', justifyContent:'space-evenly', justifyItems:'center', gap:24, padding:'24px 16px', overflow:'hidden', borderRadius: layout === 'phone' ? 32 : 40, background:'#D9F0FF' };
+    const field = { position:'relative', flex:1, minHeight: layout === 'phone-landscape' ? 0 : 320, display:'grid', gridTemplateColumns:`repeat(${cols}, ${size}px)`, alignContent:'center', justifyContent:'space-evenly', justifyItems:'center', gap:24, padding:'24px 16px', overflow:'hidden', borderRadius: layout === 'phone' ? 32 : 40, background:'#EAF6FC' };
     return h('div', { style: field },
       r.options.map((o, i) => {
         const right = solved && o.label === r.target, bad = wrong.includes(i), gone = this.state.hidden.includes(i), c = PAL[(i + round) % PAL.length];
         const shown = this.state.modelled && !solved && o.label === r.target;
-        const anim = right ? 'wpPop .6s cubic-bezier(.34,1.56,.64,1) forwards'
-          : bad ? 'wpShake .5s ease-in-out'
-          : shown ? 'wpGlow 1s ease-in-out infinite alternate'
-          : `wpBob ${o.dur}s ease-in-out ${o.bob}s infinite alternate`;
-        const sparks = right ? [0,1,2,3,4,5,6,7].map(k => {
-          const a = k / 8 * Math.PI * 2;
-          return h('span', { key:'s' + k, style: { position:'absolute', left:'50%', top:'50%', width:18, height:18, margin:-9, borderRadius:'50%', background: PAL[k % 5].bg, '--dx': `${Math.round(Math.cos(a) * 130)}px`, '--dy': `${Math.round(Math.sin(a) * 130)}px`, animation:'wpSpark .7s cubic-bezier(.22,1,.36,1) forwards' } });
-        }) : [];
-        return h('div', { key: `${round}-${i}`, style: { position:'relative', width:size, height:size, animation:`wpIn 1.1s cubic-bezier(.22,1,.36,1) ${(i * 0.14).toFixed(2)}s both`, pointerEvents: gone ? 'none' : 'auto' } },
-          right && h('span', { style: { position:'absolute', inset:0, borderRadius:'50%', border:`8px solid ${c.bg}`, animation:'wpRing .6s ease-out forwards' } }),
+        // Calm (design sheet D, PRINCIPLES.md 4): blocks fade in once and then keep still while the child decides.
+        // A right answer lifts a little with a green edge; a wrong one steps back; no bobbing, rings or sparkles.
+        const anim = bad ? 'none' : shown ? 'wpGlow 1s ease-in-out infinite alternate' : 'none';
+        return h('div', { key: `${round}-${i}`, style: { position:'relative', width:size, height:size, animation:`wpFade .45s ease-out ${(i * 0.08).toFixed(2)}s both`, pointerEvents: gone ? 'none' : 'auto' } },
           L.mode === 'word' && !right && heartPartsAt(o.label, L.stage).some(p => p.tricky) && h('span', { className: 'heart-badge', 'aria-hidden': 'true', style: { opacity: bad || gone ? 0.3 : 1 } }, '♥'),
-          ...sparks,
           h('button', {
             key: bad ? 'bad' : 'ok',
             onClick: () => this.pickPop(i),
             'aria-label': o.label,
+            className: 'wp-block' + (right ? ' is-right' : ''),
             style: {
-              width:'100%', height:'100%', borderRadius:'50%', border:'7px solid #fff', cursor: bad ? 'default' : 'pointer',
-              opacity: gone ? 0.12 : 1, transition: 'opacity .4s',  // taken away by the hint ladder
-              background: bad ? '#E6E1EE' : c.bg, color: bad ? '#9A93AE' : c.fg, boxShadow:`0 9px 0 ${bad ? '#CFC8DB' : c.sh}${shown ? ', 0 0 0 10px #FFC23C' : ''}`,
+              width:'100%', height:'100%', boxSizing:'border-box', borderRadius:'18%', border:0, borderBottom:`${Math.max(8, Math.round(size * 0.055))}px solid ${bad ? '#D5D9E3' : c.sh}`,
+              cursor: bad ? 'default' : 'pointer',
+              opacity: gone ? 0.12 : bad ? 0.4 : 1,  // taken away by the hint ladder, or tapped and wrong
+              background: bad ? '#ECEEF3' : c.bg, color: bad ? '#9AA0B4' : c.fg,
+              outline: right ? '4px solid #4E9E5C' : shown ? '8px solid #FFC845' : 'none', outlineOffset: right ? -4 : 2,
+              transform: right ? 'translateY(-8px)' : 'none', boxShadow: right ? '0 14px 0 rgba(29,35,64,.08)' : 'none',
+              transition: 'opacity .4s, transform .25s cubic-bezier(.34,1.56,.64,1)',
               display:'flex', alignItems:'center', justifyContent:'center',
-              fontFamily:"'Fredoka',system-ui,sans-serif", fontWeight:700, fontSize: Math.round(size * (L.mode === 'word' ? (o.label.length > 6 ? 0.17 : 0.23) : (o.label.length > 2 || L.mode === 'name' ? 0.38 : 0.5))),
+              fontFamily:"'Andika','Atkinson Hyperlegible',system-ui,sans-serif", fontWeight:700, fontSize: Math.round(size * (L.mode === 'word' ? (o.label.length > 6 ? 0.17 : 0.23) : (o.label.length > 2 || L.mode === 'name' ? 0.38 : 0.5))),
               animation: anim
             }
           }, L.mode === 'name' ? o.label.toUpperCase() + o.label
@@ -539,8 +537,8 @@ class App extends Component {
         size: phone ? (cur ? 92 : 76) : layout === 'phone-landscape' ? (cur ? 84 : 70) : (cur ? 112 : 92),
         icon: isDone ? 'icon-check' : !open ? 'icon-lock' : cur ? 'icon-play' : '',
         img: open && !isDone && !cur ? l.sticker.src : '',
-        iconColor: isDone ? '#17977F' : open ? '#5940D6' : '#9A93AE',
-        bg: open ? c.bg : '#E6E1EE', sh: open ? c.sh : '#CFC8DB', fg: open ? c.fg : '#9A93AE',
+        iconColor: isDone ? '#3A7A46' : open ? '#1F5F94' : '#9AA0B4', cur,
+        bg: open ? c.bg : '#ECEEF3', sh: open ? c.sh : '#D5D9E3', fg: open ? c.fg : '#9AA0B4',
         opacity: open ? 1 : 0.6, cursor: open ? 'pointer' : 'not-allowed',
         onClick: () => this.start(i)
       };
@@ -550,8 +548,8 @@ class App extends Component {
       const right = solved && o.w === r.target.w, bad = wrong.includes(i) || this.state.hidden.includes(i), c = P[(i * 2 + round) % 5];
       const shown = this.state.modelled && !solved && o.w === r.target.w;
       // Rhyme time shows the word under each picture; blend and read levels don't, since the word is the answer
-      return { pic: picSrc(o.w), word: L.mode === 'rhyme' ? o.w : '', bg: right ? '#2EC4A6' : '#fff', fg: right ? '#fff' : c.sh, sh: right ? '#17977F' : '#E8DCC8',
-        opacity: bad ? 0.35 : 1, transform: right ? 'scale(1.08) rotate(-2deg)' : 'scale(1)', shown, onClick: () => this.pickMatch(i) };
+      return { pic: picSrc(o.w), word: L.mode === 'rhyme' ? o.w : '', bg: '#EAF6FC', fg: '#1D2340', sh: right ? '#4E9E5C' : '#D6E7F1',
+        opacity: bad ? 0.35 : 1, transform: right ? 'translateY(-6px)' : 'none', shown, onClick: () => this.pickMatch(i) };
     }) : [];
 
     const binC = [P[0], P[3]];
@@ -588,7 +586,7 @@ class App extends Component {
       hintPic: isPlay && !solved && this.state.hintPic ? picSrc(this.state.hintPic) : '',
       reveal: isPlay && solved && r ? (rv => rv && { pic: rv.pic ? picSrc(rv.pic) : '', words: rv.words.map(segs => segs.map(x =>
         ({ t: x.t, heart: !!x.heart, on: x.on || this.state.cue === 'all' || (x.k !== null && x.k === this.state.cue) })) ) })(revealFor(L, r)) : null,
-      progress: rounds.map((_, k) => ({ color: k < round || (k === round && solved) ? '#FFC23C' : '#E6E1EE' })),
+      progress: rounds.map((_, k) => ({ color: k < round || (k === round && solved) ? '#FFC845' : '#C9CED9' })),
       replay: () => r && this.speak(this.prompt(L, r, false)),
       soundOut: () => this.soundOut(),
       isPop: isPlay && L.kind === 'pop', isMatch: isPlay && L.kind === 'match', isSort: isPlay && L.kind === 'sort',
@@ -598,7 +596,7 @@ class App extends Component {
       matchOptions, bins,
       sortPic: isPlay && L.kind === 'sort' && r ? picSrc(r.w) : '',
       sortAsk: L.ask === 'has' ? 'Does it have…' : 'Does it start with…',  // the same words as the spoken question
-      sortTransform: solved ? 'scale(1.1) rotate(-4deg)' : 'scale(1)',
+      sortTransform: solved ? 'translateY(-6px)' : 'none',
       doneSticker, doneName: dl.sticker.name,
       doneKnown: (() => {
         const n = masteredIn(dl, this.state.mastery).length, of = levelItems(dl).length;
@@ -619,7 +617,7 @@ class App extends Component {
         items: LV.map((l, i) => [l, i]).filter(([l]) => l.stage === k).map(([l, i]) => {
           const c = P[i % 5];
           return { name: done[i] ? l.sticker.name : `Level ${l.n}`, src: done[i] ? l.sticker.src : '', rot: `${[-5, 4, -2, 6, -4][i % 5]}deg`,
-            bg: done[i] ? c.bg : '#F1EDF6', fg: done[i] ? c.fg : '#B3ACC4', sh: done[i] ? c.sh : '#DCD5E6' };
+            bg: done[i] ? c.bg : '#EEF0F5', fg: done[i] ? c.fg : '#B4B9C8', sh: done[i] ? c.sh : '#DADEE7' };
         })
       })),
       isSettings: this.state.settings,
@@ -645,29 +643,29 @@ class App extends Component {
   coverageNote() {
     const problems = coverage();
     return problems.length
-      ? html`<div style="font-size:12px;color:#B0322A;font-weight:600">Content check: ${problems.length} problem${problems.length > 1 ? 's' : ''} (see tests/)</div>`
-      : html`<div style="font-size:12px;color:#17977F;font-weight:600">Content check: every letter and sound covered, in order</div>`;
+      ? html`<div style="font-size:12px;color:#A3263F;font-weight:600">Content check: ${problems.length} problem${problems.length > 1 ? 's' : ''} (see tests/)</div>`
+      : html`<div style="font-size:12px;color:#3A7A46;font-weight:600">Content check: every letter and sound covered, in order</div>`;
   }
 
   testPanel() {
     const s = this.state;
-    const b = 'height:32px;min-width:32px;padding:0 10px;border:0;border-radius:999px;background:#F3EEFF;color:#2A2350;font-size:14px;font-weight:600;cursor:pointer';
-    const on = 'background:#7B61FF;color:#fff';
+    const b = 'height:32px;min-width:32px;padding:0 10px;border:0;border-radius:999px;background:#F2F3F7;color:#1D2340;font-size:14px;font-weight:600;cursor:pointer';
+    const on = 'background:#2F7FBF;color:#fff';
     const row = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center';
-    const label = 'font-size:12px;font-weight:600;color:#5C5677;width:100%;margin-top:4px';
+    const label = 'font-size:12px;font-weight:600;color:#565C76;width:100%;margin-top:4px';
     const goScreen = screen => { this.stop(); this.setState({ screen, settings:false }); };
-    const toggle = html`<button onClick=${() => this.setState({ panel: !s.panel })} style="height:32px;padding:0 14px;border:0;border-radius:999px;background:#2A2350;color:#FFC23C;font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer">TEST MODE ${s.panel ? '▾' : '▸'}</button>`;
+    const toggle = html`<button onClick=${() => this.setState({ panel: !s.panel })} style="height:32px;padding:0 14px;border:0;border-radius:999px;background:#1D2340;color:#FFC845;font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer">TEST MODE ${s.panel ? '▾' : '▸'}</button>`;
     if (!s.panel) return html`<div style="position:fixed;right:12px;bottom:12px;z-index:20">${toggle}</div>`;
     const doneCount = s.done.filter(Boolean).length;
     return html`
-      <div style="position:fixed;right:12px;bottom:12px;z-index:20;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;border-radius:20px;padding:12px;box-shadow:0 6px 24px rgba(42,35,80,.25);display:flex;flex-direction:column;gap:6px;color:#2A2350;font-size:14px">
+      <div style="position:fixed;right:12px;bottom:12px;z-index:20;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;border-radius:20px;padding:12px;box-shadow:0 6px 24px rgba(29,35,64,.25);display:flex;flex-direction:column;gap:6px;color:#1D2340;font-size:14px">
         <div style="display:flex;justify-content:space-between;align-items:center">${toggle}<a href=${location.pathname} style="font-size:13px">Exit test mode</a></div>
         <div style=${label}>Play a level</div>
-        ${STAGES.map((stg, k) => html`<div style=${row}><span style="font-size:12px;font-weight:600;color:#5C5677;width:24px">S${k + 1}</span>${LV.map((l, i) => [l, i]).filter(([l]) => l.stage === k).map(([l, i]) => html`<button title=${l.title} onClick=${() => this.start(i)} style=${b + (s.screen === 'play' && s.lvl === i ? ';' + on : '')}>${l.n}</button>`)}</div>`)}
+        ${STAGES.map((stg, k) => html`<div style=${row}><span style="font-size:12px;font-weight:600;color:#565C76;width:24px">S${k + 1}</span>${LV.map((l, i) => [l, i]).filter(([l]) => l.stage === k).map(([l, i]) => html`<button title=${l.title} onClick=${() => this.start(i)} style=${b + (s.screen === 'play' && s.lvl === i ? ';' + on : '')}>${l.n}</button>`)}</div>`)}
         ${s.screen === 'play' && html`<div style=${row}>
           <button onClick=${() => this.answer(true)} style=${b}>✓ Answer right</button>
           <button onClick=${() => this.answer(false)} style=${b}>✗ Answer wrong</button>
-          <span style="font-size:12px;color:#5C5677">Round ${s.round + 1}/${s.rounds.length} · mastered here ${masteredIn(LV[s.lvl], s.mastery).length}/${levelItems(LV[s.lvl]).length}</span></div>`}
+          <span style="font-size:12px;color:#565C76">Round ${s.round + 1}/${s.rounds.length} · mastered here ${masteredIn(LV[s.lvl], s.mastery).length}/${levelItems(LV[s.lvl]).length}</span></div>`}
         <div style=${label}>Screens</div>
         <div style=${row}>
           <button onClick=${() => goScreen('map')} style=${b + (s.screen === 'map' ? ';' + on : '')}>Map</button>
@@ -681,28 +679,31 @@ class App extends Component {
         ${this.coverageNote()}
         <div style=${label}>Spoken${T.mute ? ' (muted)' : ''} · 🎙 recording, 🤖 browser voice, ⚠️ recording skipped (sound not running) · ${this.recorded.size} recordings · sound: ${this.actx ? this.actx.state : 'not started'}</div>
         <div style="display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.35;min-height:20px">
-          ${this.spoken.slice(-6).map((x, k, a) => html`<div style=${k === a.length - 1 ? 'font-weight:600' : 'color:#5C5677'}>${x.src ? html`<span title=${x.src === 'recording' ? `Recording: audio/${x.clip}.wav` : x.src === 'fallback' ? `Recording exists but sound wasn't running; browser voice used` : `No recording yet for "${x.clip}"; browser voice`}>${x.src === 'recording' ? '🎙' : x.src === 'fallback' ? '⚠️' : '🤖'} </span>` : ''}“${x.t}”</div>`)}
+          ${this.spoken.slice(-6).map((x, k, a) => html`<div style=${k === a.length - 1 ? 'font-weight:600' : 'color:#565C76'}>${x.src ? html`<span title=${x.src === 'recording' ? `Recording: audio/${x.clip}.wav` : x.src === 'fallback' ? `Recording exists but sound wasn't running; browser voice used` : `No recording yet for "${x.clip}"; browser voice`}>${x.src === 'recording' ? '🎙' : x.src === 'fallback' ? '⚠️' : '🤖'} </span>` : ''}“${x.t}”</div>`)}
         </div>
-        <div style="font-size:12px;color:#5C5677">Nothing is saved in test mode.</div>
+        <div style="font-size:12px;color:#565C76">Nothing is saved in test mode.</div>
       </div>`;
   }
 
   render() {
     const v = this.renderVals();
-    const pill = 'display:flex;align-items:center;gap:8px;height:52px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#2A2350;font-size:19px;font-weight:600;cursor:pointer;box-shadow:0 4px 0 #E8DCC8';
-    const roundBtn = 'display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:0;border-radius:50%;background:#fff;color:#2A2350;cursor:pointer;box-shadow:0 4px 0 #E8DCC8';
-    const softBtn = 'height:80px;padding:0 30px 0 24px;border:0;border-radius:999px;background:#F3EEFF;color:#2A2350;font-size:24px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:12px';
+    const pill = 'display:flex;align-items:center;gap:8px;height:52px;padding:0 20px;border:0;border-radius:999px;background:#F2F3F7;color:#1D2340;font-size:18px;font-weight:600;cursor:pointer;text-decoration:none';
+    const roundBtn = 'display:flex;align-items:center;justify-content:center;width:52px;height:52px;flex-shrink:0;border:0;border-radius:50%;background:#F2F3F7;color:#1D2340;cursor:pointer;text-decoration:none';
+    const softBtn = 'height:80px;padding:0 30px 0 24px;border:0;border-radius:999px;background:#F2F3F7;color:#1D2340;font-size:24px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:12px';
 
     return html`
-<div class=${`app layout-${v.layout}`} style="background:#FFF7EA;color:#2A2350;font-family:'Fredoka',system-ui,sans-serif">
+<div class=${`app layout-${v.layout}`} style="background:#FFFFFF;color:#1D2340;font-family:'Lexend','Atkinson Hyperlegible',system-ui,sans-serif">
   ${!v.isPlay && html`<header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 28px">
-    <button onClick=${v.goMap} style="display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;color:#2A2350">
-      <span class="hdr-logo" style="width:52px;height:52px;border-radius:50%;background:#FFC23C;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #DB9A0A"><i class="icon-sparkles" style="font-size:28px;line-height:1;color:#2A2350"></i></span>
-      <span class="hdr-text" style="font-weight:700;font-size:30px">Word Path</span>
-    </button>
+    <div style="display:flex;align-items:center;gap:12px;min-width:0">
+      <a class="hv-tint hdr-btn hdr-round" href="../" aria-label="Learning Labs home" style=${roundBtn}><i class="icon-house" style="font-size:22px;line-height:1"></i></a>
+      <button onClick=${v.goMap} style="display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;color:#1D2340">
+        <span class="hdr-logo" aria-hidden="true" style="width:46px;height:46px;box-sizing:border-box;border-radius:11px;background:#F1D3AE;border-bottom:6px solid #C99464;display:flex;align-items:center;justify-content:center;font-family:'Andika',system-ui,sans-serif;font-size:30px;font-weight:700;color:#E1567A">a</span>
+        <span class="hdr-text" style="font-weight:700;font-size:26px">Word Path</span>
+      </button>
+    </div>
     <div style="display:flex;gap:10px;align-items:center">
       <button class="hv-tint hdr-btn" onClick=${v.goMap} style=${pill}><i class="icon-map" style="font-size:22px;line-height:1"></i><span class="map-label">Map</span></button>
-      <button class="hv-tint hdr-btn" onClick=${v.goStickers} style=${pill}><i class="icon-sticker" style="font-size:22px;line-height:1;color:#F2544A"></i><span>${v.stickerCount}/${v.stickerTotal}</span></button>
+      <button class="hv-tint hdr-btn" onClick=${v.goStickers} style=${pill}><i class="icon-sticker" style="font-size:22px;line-height:1;color:#E1567A"></i><span>${v.stickerCount}/${v.stickerTotal}</span></button>
       <button class="hv-tint hdr-btn hdr-round" onClick=${v.openSettings} aria-label="Grown-up settings" style=${roundBtn}><i class="icon-settings" style="font-size:22px;line-height:1"></i></button>
     </div>
   </header>`}
@@ -711,37 +712,37 @@ class App extends Component {
 
     ${v.isMap && html`
       <section class="map-screen">
-        <div class="hero" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 16px 20px 32px;background:#7B61FF;border-radius:32px;color:#fff;box-shadow:0 7px 0 #5940D6">
+        <div class="hero" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 16px 20px 32px;background:#FDEBF0;border-radius:28px;color:#1D2340">
           <div style="min-width:0">
-            <div style="font-size:17px;font-weight:500;opacity:.9">Next up</div>
+            <div style="font-size:16px;font-weight:500;color:#565C76">Next up</div>
             <div class="hero-title" style="font-size:36px;font-weight:700;line-height:1.1;text-wrap:balance">${v.heroTitle}</div>
           </div>
           <div style="display:flex;gap:12px;flex-shrink:0">
-            <button class="hv-lift hero-hear" onClick=${v.heroHear} aria-label="Hear it" style="width:76px;height:76px;border:0;border-radius:50%;background:#fff;color:#5940D6;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #4A33B8"><i class="icon-volume-2" style="font-size:34px;line-height:1"></i></button>
+            <button class="hv-lift hero-hear" onClick=${v.heroHear} aria-label="Hear it" style="width:76px;height:76px;border:0;border-radius:50%;background:#fff;color:#1D2340;cursor:pointer;display:flex;align-items:center;justify-content:center"><i class="icon-volume-2" style="font-size:34px;line-height:1"></i></button>
             ${v.hasNext && html`
-              <button class="hv-lift hero-play" onClick=${v.heroPlay} style="height:76px;padding:0 34px 0 26px;border:0;border-radius:999px;background:#FFC23C;color:#2A2350;font-size:30px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 #DB9A0A"><i class="icon-play" style="font-size:30px;line-height:1"></i>Play</button>`}
+              <button class="hv-lift hero-play" onClick=${v.heroPlay} style="height:76px;padding:0 34px 0 26px;border:0;border-radius:999px;background:#1D2340;color:#fff;font-size:28px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px"><i class="icon-play" style="font-size:30px;line-height:1"></i>Play</button>`}
           </div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-          <button class="stage-btn" onClick=${v.prevStage} disabled=${!v.canPrev} aria-label="Previous stage" style=${`width:52px;height:52px;flex-shrink:0;border:0;border-radius:50%;background:#fff;color:#2A2350;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #E8DCC8;opacity:${v.canPrev ? 1 : 0.3}`}><i class="icon-chevron-left" style="font-size:26px;line-height:1"></i></button>
+          <button class="stage-btn" onClick=${v.prevStage} disabled=${!v.canPrev} aria-label="Previous stage" style=${`width:52px;height:52px;flex-shrink:0;border:0;border-radius:50%;background:#F2F3F7;color:#1D2340;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:${v.canPrev ? 1 : 0.3}`}><i class="icon-chevron-left" style="font-size:26px;line-height:1"></i></button>
           <div style="text-align:center">
-            <div class="stage-name" style="font-size:26px;font-weight:700">${v.stageTitle} <span style="font-weight:500;color:#5C5677;font-size:18px">of ${v.stageCount}</span></div>
-            <div class="stage-sub" style="font-size:20px;font-weight:600;color:#5940D6;letter-spacing:.06em">${v.stageSounds}<span class="stage-done" style="font-weight:500;color:#5C5677;font-size:16px;letter-spacing:0"> · ${v.stageDoneCount}/${v.stageLevelCount} done</span></div>
+            <div class="stage-name" style="font-size:26px;font-weight:700">${v.stageTitle} <span style="font-weight:500;color:#565C76;font-size:18px">of ${v.stageCount}</span></div>
+            <div class="stage-sub" style="font-size:20px;font-weight:700;color:#E1567A;letter-spacing:.06em;font-family:'Andika',system-ui,sans-serif">${v.stageSounds}<span class="stage-done" style="font-weight:500;color:#565C76;font-size:16px;letter-spacing:0"> · ${v.stageDoneCount}/${v.stageLevelCount} done</span></div>
           </div>
-          <button class="stage-btn" onClick=${v.nextStage} disabled=${!v.canNext} aria-label="Next stage" style=${`width:52px;height:52px;flex-shrink:0;border:0;border-radius:50%;background:#fff;color:#2A2350;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #E8DCC8;opacity:${v.canNext ? 1 : 0.3}`}><i class="icon-chevron-right" style="font-size:26px;line-height:1"></i></button>
+          <button class="stage-btn" onClick=${v.nextStage} disabled=${!v.canNext} aria-label="Next stage" style=${`width:52px;height:52px;flex-shrink:0;border:0;border-radius:50%;background:#F2F3F7;color:#1D2340;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:${v.canNext ? 1 : 0.3}`}><i class="icon-chevron-right" style="font-size:26px;line-height:1"></i></button>
         </div>
         <div class="map-box">
           <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
             <path d=${v.mapPath} fill="none" stroke="#fff" stroke-width=${v.layout === 'phone' ? 18 : 22} stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
-            <path d=${v.mapPath} fill="none" stroke="#B7E1FF" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+            <path d=${v.mapPath} fill="none" stroke="#CFE9F8" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
           </svg>
           ${v.nodes.map(n => html`
             <div key=${n.num} class="map-stop" style=${v.mapDown
               ? `position:absolute;left:${n.left};top:${n.top};transform:translate(-${n.size / 2}px,-50%);display:flex;flex-direction:row;align-items:center;gap:10px`
               : `position:absolute;left:${n.left};top:${n.top};transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px`}>
-              <button class="hv-grow" onClick=${n.onClick} aria-label=${n.aria} style=${`position:relative;flex-shrink:0;width:${n.size}px;height:${n.size}px;border-radius:50%;border:${n.size > 80 ? 6 : 5}px solid #fff;background:${n.bg};color:${n.fg};box-shadow:0 7px 0 ${n.sh};cursor:${n.cursor};display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:${Math.round(n.size * 0.4)}px;font-weight:700;transition:transform .2s cubic-bezier(.34,1.56,.64,1)`}>
+              <button class="hv-grow" onClick=${n.onClick} aria-label=${n.aria} style=${`position:relative;flex-shrink:0;width:${n.size}px;height:${n.size}px;box-sizing:border-box;border-radius:22%;border:0;border-bottom:${n.size > 80 ? 10 : 8}px solid ${n.sh};outline:${n.cur ? '4px solid #2F7FBF' : 'none'};outline-offset:4px;background:${n.bg};color:${n.fg};cursor:${n.cursor};display:flex;align-items:center;justify-content:center;font-family:'Andika',system-ui,sans-serif;font-size:${Math.round(n.size * 0.4)}px;font-weight:700;transition:transform .2s cubic-bezier(.34,1.56,.64,1)`}>
                 <span>${n.num}</span>
-                <span style=${`position:absolute;right:-10px;bottom:-6px;width:${n.size > 80 ? 40 : 34}px;height:${n.size > 80 ? 40 : 34}px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #E0D6C4`}>${n.img ? html`<img src=${n.img} alt="" style="width:62%;height:62%" />` : html`<i class=${n.icon} style=${`font-size:${n.size > 80 ? 22 : 18}px;line-height:1;color:${n.iconColor}`}></i>`}</span>
+                <span style=${`position:absolute;right:-10px;bottom:-6px;width:${n.size > 80 ? 40 : 34}px;height:${n.size > 80 ? 40 : 34}px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #E6E8EF`}>${n.img ? html`<img src=${n.img} alt="" style="width:62%;height:62%" />` : html`<i class=${n.icon} style=${`font-size:${n.size > 80 ? 22 : 18}px;line-height:1;color:${n.iconColor}`}></i>`}</span>
               </button>
               <span style=${`padding:3px 12px;border-radius:999px;background:#fff;font-size:${v.layout === 'phone' ? 14 : 15}px;font-weight:600;white-space:nowrap;opacity:${n.opacity}`}>${n.title}</span>
             </div>`)}
@@ -752,10 +753,10 @@ class App extends Component {
       <section class="play">
         <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:8px">
           <div style="display:flex;gap:12px;align-items:center;min-width:0">
-            <button onClick=${v.goMap} aria-label="Back to map" style="width:56px;height:56px;flex-shrink:0;border:0;border-radius:50%;background:#fff;color:#2A2350;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #E8DCC8"><i class="icon-arrow-left" style="font-size:26px;line-height:1"></i></button>
+            <button onClick=${v.goMap} aria-label="Back to map" style="width:56px;height:56px;flex-shrink:0;border:0;border-radius:50%;background:#F2F3F7;color:#1D2340;cursor:pointer;display:flex;align-items:center;justify-content:center"><i class="icon-arrow-left" style="font-size:26px;line-height:1"></i></button>
             <div class="play-title" style="font-weight:700;font-size:26px;line-height:1.15">Level ${v.levelNum} · ${v.levelTitle}</div>
           </div>
-          <div class="progress-stars" style="display:flex;gap:6px;padding:10px 14px;background:#fff;border-radius:999px;flex-shrink:0">
+          <div class="progress-stars" style="display:flex;gap:6px;padding:10px 14px;background:#F2F3F7;border-radius:999px;flex-shrink:0">
             ${v.progress.map(p => html`<i class="icon-star" style=${`font-size:24px;line-height:1;color:${p.color}`}></i>`)}
           </div>
           <div class=${v.isBonus ? 'progress-count bonus' : 'progress-count'}>${v.isBonus ? '⭐ Bonus round' : `${v.roundNum} of ${v.roundCount}`}</div>
@@ -767,12 +768,12 @@ class App extends Component {
         ${v.isMatch && html`
           <div class=${v.isRead ? 'is-read' : ''} style="display:flex;flex-direction:column;gap:20px;flex:1;justify-content:center">
             ${v.isRead && html`
-              <div class="read-word" style="align-self:center;padding:8px 40px 16px;background:#fff;border-radius:36px;font-weight:700;line-height:1;box-shadow:0 8px 0 #E8DCC8">${v.readWord}</div>`}
+              <div class="read-word" style="align-self:center;padding:8px 40px 16px;background:#EAF6FC;border-radius:28px;font-weight:700;line-height:1">${v.readWord}</div>`}
             <div class="match-grid">
               ${v.matchOptions.map(o => html`
                 <button class=${`hv-bright match-card${o.shown ? ' shown' : ''}`} onClick=${o.onClick} aria-label="Picture choice" style=${`border:0;border-radius:40px;background:${o.bg};color:${o.fg};opacity:${o.opacity};transform:${o.transform};box-shadow:0 10px 0 ${o.sh};cursor:pointer;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background .2s,opacity .3s`}>
                   <img src=${o.pic} alt="" />
-                  ${o.word && html`<span style="font-size:clamp(28px,5vh,48px);font-weight:700;line-height:1;color:#2A2350">${o.word}</span>`}
+                  ${o.word && html`<span style="font-size:clamp(28px,5vh,48px);font-weight:700;line-height:1;color:#1D2340;font-family:'Andika',system-ui,sans-serif">${o.word}</span>`}
                 </button>`)}
             </div>
           </div>`}
@@ -780,18 +781,18 @@ class App extends Component {
         ${v.isSort && html`
           <div class="sort-grid">
             ${v.bins.map(b => html`
-              <button class=${`hv-bright2 bin${b.shown ? ' shown' : ''}`} onClick=${b.onClick} aria-label=${b.aria} style=${`order:${b.order};display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px;border:0;border-radius:40px;background:${b.bg};color:#fff;box-shadow:0 10px 0 ${b.sh};cursor:pointer;transform:${b.transform};transition:transform .3s cubic-bezier(.34,1.56,.64,1)`}>
+              <button class=${`hv-bright2 bin${b.shown ? ' shown' : ''}`} onClick=${b.onClick} aria-label=${b.aria} style=${`order:${b.order};display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px;border:0;border-radius:32px;background:${b.bg};color:#1D2340;box-shadow:0 10px 0 ${b.sh};cursor:pointer;transform:${b.transform};transition:transform .3s cubic-bezier(.34,1.56,.64,1)`}>
                 <div class="bin-head" style="display:flex;align-items:center;gap:16px">
-                  <span class="bin-label" style="font-weight:700;font-size:100px;line-height:1">${b.label}</span>
-                  <span class="bin-anchor" style="width:96px;height:96px;flex-shrink:0;border-radius:50%;background:#fff;color:#2A2350;display:flex;align-items:center;justify-content:center">${b.anchor && html`<img src=${b.anchor} alt="" style="width:60px;height:60px" />`}</span>
+                  <span class="bin-label" style="font-weight:700;font-size:100px;line-height:1;font-family:'Andika',system-ui,sans-serif">${b.label}</span>
+                  <span class="bin-anchor" style="width:96px;height:96px;flex-shrink:0;border-radius:50%;background:#fff;color:#1D2340;display:flex;align-items:center;justify-content:center">${b.anchor && html`<img src=${b.anchor} alt="" style="width:60px;height:60px" />`}</span>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%">
                   ${b.items.map(it => html`
-                    <span style="width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.92);color:#2A2350;display:flex;align-items:center;justify-content:center"><img src=${it.pic} alt="" style="width:44px;height:44px" /></span>`)}
+                    <span style="width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.92);color:#1D2340;display:flex;align-items:center;justify-content:center"><img src=${it.pic} alt="" style="width:44px;height:44px" /></span>`)}
                 </div>
               </button>`)}
             <div class="sort-center" style="order:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px">
-              <div class="sort-pic" style=${`width:240px;height:240px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 0 #E8DCC8;transform:${v.sortTransform};transition:transform .4s cubic-bezier(.34,1.56,.64,1)`}>
+              <div class="sort-pic" style=${`width:240px;height:240px;border-radius:50%;background:#EAF6FC;display:flex;align-items:center;justify-content:center;transform:${v.sortTransform};transition:transform .4s cubic-bezier(.34,1.56,.64,1)`}>
                 <img src=${v.sortPic} alt="" style="width:150px;height:150px" />
               </div>
               <div class="sort-ask" style="display:flex;gap:14px;align-items:center;font-size:22px;font-weight:600">
@@ -810,7 +811,7 @@ class App extends Component {
         <div class="play-bottom">
           <button class="hear press-red" onClick=${v.replay} aria-label="Hear again"><i class="icon-volume-2"></i><span class="hear-label">Hear again</span></button>
           ${v.isRead && html`
-            <button class="sound-out" onClick=${v.soundOut} style="height:64px;padding:0 26px 0 20px;border:0;border-radius:999px;background:#fff;color:#2A2350;font-size:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 #E8DCC8;margin-bottom:24px"><i class="icon-ear" style="font-size:28px;line-height:1"></i>Sound it out</button>`}
+            <button class="sound-out" onClick=${v.soundOut} style="height:64px;padding:0 26px 0 20px;border:0;border-radius:999px;background:#F2F3F7;color:#1D2340;font-size:20px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;margin-bottom:24px"><i class="icon-ear" style="font-size:28px;line-height:1"></i>Sound it out</button>`}
         </div>
       </section>`}
 
@@ -819,11 +820,11 @@ class App extends Component {
         ${v.doneSticker}
         <div class="done-body">
           <div>
-            <div style="font-size:22px;font-weight:600;color:#5940D6">You did it!</div>
+            <div style="font-size:22px;font-weight:600;color:#1F5F94">You did it!</div>
             <div class="done-title" style="font-size:58px;font-weight:700;line-height:1.05">You earned the ${v.doneName} sticker!</div>
-            ${v.doneStage && html`<div style="font-size:26px;font-weight:700;color:#17977F;margin-top:8px">${v.doneStage}</div>`}
-            ${v.restTime && html`<div class="rest-time" style="font-size:24px;font-weight:700;color:#5940D6;margin-top:10px">Great work today! Time for a break.</div>`}
-            ${v.doneKnown && html`<div class="done-known" style="font-size:20px;font-weight:600;color:#5C5677;margin-top:8px">${v.doneKnown}</div>`}
+            ${v.doneStage && html`<div style="font-size:26px;font-weight:700;color:#3A7A46;margin-top:8px">${v.doneStage}</div>`}
+            ${v.restTime && html`<div class="rest-time" style="font-size:24px;font-weight:700;color:#1F5F94;margin-top:10px">Great work today! Time for a break.</div>`}
+            ${v.doneKnown && html`<div class="done-known" style="font-size:20px;font-weight:600;color:#565C76;margin-top:8px">${v.doneKnown}</div>`}
           </div>
           <div class="done-actions">
             ${v.practiseAgain
@@ -890,33 +891,33 @@ class App extends Component {
             <li>Teaching order modelled on <i>Letters and Sounds</i> (Department for Education and Skills, 2007)</li>
             <li>Sight words from Fry's Instant Word List (1980)</li>
           </ul>
-          <p style="margin:8px 0 0;font-size:16px;color:#5C5677">Word Path isn't affiliated with or endorsed by any reading programme. All word lists and activities are its own.</p>
+          <p style="margin:8px 0 0;font-size:16px;color:#565C76">Word Path isn't affiliated with or endorsed by any reading programme. All word lists and activities are its own.</p>
         </div>
         <div>
           <div style="font-size:24px;font-weight:700;margin-bottom:6px">Credits</div>
           <ul style="margin:0;padding-left:22px">
             <li>Speech sounds recorded by the Word Path author</li>
             <li>Pictures and stickers: Noto Emoji by Google (Apache License 2.0)</li>
-            <li>Font: Fredoka (SIL Open Font License 1.1)</li>
+            <li>Fonts: Andika and Lexend (SIL Open Font License 1.1)</li>
             <li>Icons: Lucide (ISC License)</li>
             <li>Built with Preact (MIT) and htm (Apache License 2.0)</li>
           </ul>
         </div>
-        <p style="margin:0;font-size:16px;color:#5C5677">Progress and settings are saved only on this device. Nothing is sent anywhere.</p>
-        <div><button onClick=${v.goMap} style="height:64px;padding:0 28px 0 22px;border:0;border-radius:999px;background:#FFC23C;color:#2A2350;font-size:22px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 #DB9A0A"><i class="icon-map" style="font-size:24px;line-height:1"></i>Back to the map</button></div>
+        <p style="margin:0;font-size:16px;color:#565C76">Progress and settings are saved only on this device. Nothing is sent anywhere.</p>
+        <div><button onClick=${v.goMap} style="height:64px;padding:0 28px 0 22px;border:0;border-radius:999px;background:#1D2340;color:#fff;font-size:22px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 #E0A92A"><i class="icon-map" style="font-size:24px;line-height:1"></i>Back to the map</button></div>
       </section>`}
 
     ${v.isStickers && html`
       <section class="sticker-book">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
           <div class="sticker-title" style="font-size:44px;font-weight:700">My stickers</div>
-          <div style="padding:8px 20px;border-radius:999px;background:#FFC23C;font-size:clamp(18px,4vw,26px);font-weight:700;white-space:nowrap">${v.stickerCount}/${v.stickerTotal}</div>
+          <div style="padding:8px 20px;border-radius:999px;background:#FFC845;font-size:clamp(18px,4vw,26px);font-weight:700;white-space:nowrap">${v.stickerCount}/${v.stickerTotal}</div>
         </div>
         ${v.stickerGroups.map(g => html`
           <div style="display:flex;flex-direction:column;gap:12px">
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-              <div style="font-size:20px;font-weight:700;color:#5940D6">${g.title}</div>
-              <div style="font-size:15px;font-weight:600;color:#5C5677;white-space:nowrap">${g.doneCount} of ${g.items.length}</div>
+              <div style="font-size:20px;font-weight:700;color:#1F5F94">${g.title}</div>
+              <div style="font-size:15px;font-weight:600;color:#565C76;white-space:nowrap">${g.doneCount} of ${g.items.length}</div>
             </div>
             <div class="sticker-grid">
               ${g.items.map(s => html`
@@ -958,7 +959,7 @@ class App extends Component {
       <div class="settings-card gate-card" role="dialog" aria-label="Grown-ups only">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
           <div style="font-size:clamp(24px,5vw,30px);font-weight:700">Grown-ups only</div>
-          <button onClick=${v.closeGate} aria-label="Close" style="width:48px;height:48px;flex-shrink:0;border:0;border-radius:50%;background:#F3EEFF;color:#2A2350;cursor:pointer;display:flex;align-items:center;justify-content:center"><i class="icon-x" style="font-size:24px;line-height:1"></i></button>
+          <button onClick=${v.closeGate} aria-label="Close" style="width:48px;height:48px;flex-shrink:0;border:0;border-radius:50%;background:#F2F3F7;color:#1D2340;cursor:pointer;display:flex;align-items:center;justify-content:center"><i class="icon-x" style="font-size:24px;line-height:1"></i></button>
         </div>
         <div class="gate-question">What is ${v.gate.q.a} × ${v.gate.q.b}?</div>
         <div class="gate-answer" aria-live="polite">${v.gate.typed || '\u00a0'}</div>
@@ -976,7 +977,7 @@ class App extends Component {
       <div class="settings-card" role="dialog" aria-label="Grown-up settings">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
           <div style="font-size:clamp(24px,5vw,30px);font-weight:700">Grown-up settings</div>
-          <button onClick=${v.closeSettings} aria-label="Close" style="width:48px;height:48px;flex-shrink:0;border:0;border-radius:50%;background:#F3EEFF;color:#2A2350;cursor:pointer;display:flex;align-items:center;justify-content:center"><i class="icon-x" style="font-size:24px;line-height:1"></i></button>
+          <button onClick=${v.closeSettings} aria-label="Close" style="width:48px;height:48px;flex-shrink:0;border:0;border-radius:50%;background:#F2F3F7;color:#1D2340;cursor:pointer;display:flex;align-items:center;justify-content:center"><i class="icon-x" style="font-size:24px;line-height:1"></i></button>
         </div>
         <div class="settings-groups">
           <div class="settings-group">

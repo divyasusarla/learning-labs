@@ -3,6 +3,12 @@
 Each version is tagged in git, and the tags are listed under the repo's Tags on GitHub. Play any version at https://divyasusarla.github.io/word-path-lab/versions/
 
 ## Unreleased
+- **New look: Learning Labs' "Blocks and pictures"** (design sheet D). Every letter, word and answer a child taps is a
+  wooden block in one colour, in Andika, a typeface made for early readers; headings and grown-up text are in Lexend.
+  Pictures sit on soft blue cards; pages are white; the one big button on each screen is dark. A right answer lifts a
+  little with a green edge. Calmer by design: blocks no longer bob or burst into sparkles while a child is deciding.
+  Lit letters (the s in sun) are berry pink. A home button goes back to Learning Labs. On sideways phones the hint
+  picture moved to the free corner above Hear again (it could overlap an answer once the bubbles stopped moving).
 - **Grade bands decided** for both games (docs): K, grade 1 and grade 2, following the K–2 standards; a grown-up picks the band, and the game suggests moving up when one is mastered. Reading: K is today's stages 1–4 with Word pop cut to K heart words; grade 1 is stages 5–7 plus consonant blends; grade 2 is new. Number game: the prototype builds the K band (Count it, Find the number, More or fewer, Number bonds). See LEARNING_DESIGN.md and `learning-labs/NUMBER_GAME_RESEARCH.md`.
 - **Learning Labs research (docs only):** `learning-labs/PRINCIPLES.md`, the shared principles for Word Path and the number game (developmental sequence, cognitive load, practice, hints, feedback language, and what Learning Labs never does), and `learning-labs/NUMBER_GAME_RESEARCH.md`, a first-pass literature review for the number game (why early number matters, the number core, learning trajectories, number paths, digital practice, a focus on Singapore maths, maths anxiety, grade bands, K-band game ideas).
 - Bug fixes from testing (2026-11):

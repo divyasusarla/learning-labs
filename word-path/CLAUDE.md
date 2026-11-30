@@ -4,6 +4,7 @@
 - The class version lives in a separate repo (divyasusarla/word-path, local clone at ~/word-path). Never push to it unless the user explicitly asks.
 - Progress is saved in localStorage under `wordpath-lab.*` keys. Keep them: the old and new addresses share the divyasusarla.github.io origin, so children's progress carried over with the move. Keep them distinct from the class version's `wordpath.*` and Learning Labs' `learning-labs.*` keys.
 - Ported from the Claude Design project "Learning game for sight words" (file `Word Path v2.dc.html`). The repo is now the source of truth.
+- Look: Learning Labs' design sheet D (wooden blocks in one colour, Andika for what a child reads, Lexend for the rest, soft blue picture cards, one dark main button; decision in DECISIONS.md). Fonts come from `../vendor/fonts/`. Keep motion out of the moment a child decides.
 - Gameplay settings (rounds per level, think time, unlock all) are in `CONFIG` at the top of `app.js`.
 - Game rules live in `engine.js` as pure functions (rounds, wrong options, unlocking, speech, progress); `app.js` only draws and plays audio. New rules go in engine.js with a unit test in `tests/unit/engine.test.js` (runs in Node via `node tests/unit/run.mjs` and on the checks page). Pass an `rng` to anything random so tests are repeatable.
 - Sight words are heart words: `HEART_MARKS` in content.js marks each one's tricky letters in [brackets]; letters outside brackets must be taught sounds (the content check enforces it), and that decides its Word pop level. Review page: tools/hearts.html.

@@ -251,7 +251,7 @@ async function runAll() {
     const w = await load('screen=settings');
     [...doc().querySelectorAll('button')].find(b => /About and credits/.test(b.innerText)).click();
     await waitFor(() => w.wp.state().screen === 'about', 1000, 'the about screen');
-    for (const t of ['About Word Path', 'National Reading Panel', 'Foorman', 'Ehri', 'Letters and Sounds', 'Noto Emoji', 'Apache', 'Fredoka', 'SIL Open Font', 'Lucide', 'Preact', 'isn\'t affiliated'])
+    for (const t of ['About Word Path', 'National Reading Panel', 'Foorman', 'Ehri', 'Letters and Sounds', 'Noto Emoji', 'Apache', 'Andika', 'Lexend', 'SIL Open Font', 'Lucide', 'Preact', 'isn\'t affiliated'])
       expect(text().includes(t), `missing "${t}"`);
     expect(!/&[a-z]+;/.test(text()), 'an HTML entity shows as text (htm doesn\'t decode entities: type the character itself)');
   });
@@ -393,7 +393,8 @@ async function runAll() {
     w.wp.wrong();
     await waitFor(() => w.wp.state().modelled, 1000, 'the answer to be shown');
     await waitFor(() => w.wp.spoken().some(t => /Here it is/.test(t)), 2000, '"Here it is"');
-    const glowing = [...doc().querySelectorAll('.play-main button')].filter(b => getComputedStyle(b).boxShadow.includes('255, 194, 60'));
+    // the shown answer glows: a sun-coloured outline (#FFC845) round its block
+    const glowing = [...doc().querySelectorAll('.play-main button')].filter(b => { const cs = getComputedStyle(b); return cs.outlineStyle !== 'none' && cs.outlineColor.includes('255, 200, 69'); });
     expect(glowing.length === 1 && glowing[0].innerText.trim() === w.wp.state().target, 'the answer should be the one highlighted');
     w.wp.right();
     await waitFor(() => w.wp.spoken().some(t => /That's it/.test(t)), 2000, '"That\'s it"');
