@@ -1,0 +1,196 @@
+/* Number Path screens. Shared look (colours, type, blocks, buttons) is in ../shared/tokens.css.
+   Layout: layoutFor(width, height) puts layout-<name> on the root (wide, tablet-portrait, phone, phone-landscape);
+   the per-layout rules are at the bottom. */
+
+.np { min-height: 100vh; min-height: 100dvh; max-width: 1120px; margin: 0 auto; padding: 20px 24px 28px; display: flex; flex-direction: column; }
+.np main { flex: 1; display: flex; flex-direction: column; gap: 18px; }
+.np h1, .np h2, .np h3 { margin: 0; }
+
+/* ---- The path ---- */
+.np-top { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 12px; }
+.np-top h1 { text-align: center; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.np-stages { display: flex; flex-direction: column; gap: 22px; }
+.np-stage h2 { font-size: 16px; font-weight: 600; color: var(--ll-ink-soft); margin-bottom: 10px; }
+.np-levels { display: flex; flex-wrap: wrap; gap: 14px 10px; }
+.np-level { width: 104px; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+.np-level-block { width: 76px; height: 76px; font-size: 38px; }
+.np-level-block:disabled { opacity: .45; cursor: default; }
+.np-level-block:disabled:active { transform: none; }
+.np-level.is-next .np-level-block { outline: 4px solid var(--ll-sky); outline-offset: 3px; }
+.np-level-name { font-size: 13px; line-height: 1.3; text-align: center; color: var(--ll-ink-soft); }
+.np-level-done { position: absolute; top: -6px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--ll-meadow);
+  color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.np-play-next { margin-top: auto; align-self: center; width: min(420px, 100%); }
+
+/* ---- Playing ---- */
+.np-bar { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 12px; }
+.np-bar-title { text-align: center; font-size: 17px; font-weight: 700; }
+.np-bar-count { font-size: 14px; color: var(--ll-ink-soft); min-width: 48px; text-align: right; }
+.np-board { flex: 1; display: grid; gap: 18px; align-content: start; }
+.np-look { border-radius: 22px; background: var(--ll-morning); padding: 18px; min-height: 220px; display: flex; align-items: center; justify-content: center; }
+.np-answer { display: flex; flex-direction: column; gap: 16px; }
+.np-blocks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }
+.np-block { height: 92px; font-size: 50px; }
+.np-card-slot { min-height: 76px; }
+.np-card { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; font-size: 19px; font-weight: 600; }
+.np-card-n { font-family: var(--ll-read); font-size: 42px; font-weight: 700; line-height: 1; color: var(--ll-sky); }
+.np-hear { align-self: center; width: min(360px, 100%); margin-top: auto; }
+
+.np-pic { width: 100%; height: 100%; display: block; }
+.np-scene { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+/* Things to count: tap one to count it */
+.np-things { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.np-row { display: flex; gap: 10px; justify-content: center; }
+.np-thing { width: 66px; height: 66px; padding: 7px; border: 0; border-radius: 16px; background: #FFFFFF; cursor: pointer;
+  transition: transform .2s, background .2s; }
+.np-thing.is-lit { background: var(--ll-sky-soft); outline: 4px solid var(--ll-sky); outline-offset: -4px; transform: translateY(-3px); }
+
+/* Ten frames */
+.np-frame { width: min(440px, 100%); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.np-frames { gap: 10px; }
+.np-frames .np-frame { width: min(380px, 100%); }
+.np-cell { aspect-ratio: 1; border-radius: 10px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.np-cell .np-thing { width: 100%; height: 100%; padding: 3px; background: transparent; border-radius: 8px; }
+.np-cell .np-thing.is-lit { background: var(--ll-sky-soft); }
+.np-cell.is-empty { box-shadow: inset 0 0 0 2px #D8E6EF; }
+.np-cell.is-lit { box-shadow: inset 0 0 0 4px var(--ll-sun); background: #FFF8E1; }
+
+/* Find the number */
+.np-find { gap: 20px; }
+.np-listen { width: 132px; height: 132px; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--ll-ink); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(29,35,64,.06); }
+.np-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.np-step { width: 38px; height: 44px; border-radius: 9px; background: #FFFFFF; display: flex; align-items: center; justify-content: center;
+  font: 700 21px var(--ll-read); color: var(--ll-ink-soft); transition: background .2s, color .2s; }
+.np-step.is-lit { background: var(--ll-sky-soft); color: var(--ll-ink); }
+.np-step.is-here { background: var(--ll-sky); color: #FFFFFF; }
+
+/* More or fewer: the two groups are the answers */
+.np-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.np-side { min-height: 180px; border: 0; border-radius: 18px; background: #FFFFFF; padding: 14px; cursor: pointer; color: var(--ll-ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  border-bottom: 8px solid #D8E6EF; transition: transform .25s cubic-bezier(.34,1.56,.64,1), opacity .3s; }
+.np-side:active { transform: translateY(3px); }
+.np-side.is-right { outline: 3px solid var(--ll-meadow); outline-offset: -3px; transform: translateY(-6px); }
+.np-side.is-wrong { opacity: .35; cursor: default; }
+.np-side .np-item { width: 46px; height: 46px; display: block; }
+.np-side .np-frame { width: min(260px, 100%); }
+.np-big { font: 700 72px/1 var(--ll-read); }
+/* Lined up: one group above the other, one thing per space, so the extra ones stand out */
+.np-compare.is-lined { grid-template-columns: minmax(0, 1fr); }
+.np-compare.is-lined .np-side { min-height: 0; align-items: flex-start; }
+.np-line { display: flex; gap: 6px; }
+.np-line .np-item { width: 34px; height: 34px; }
+.np-item.is-extra { outline: 3px solid var(--ll-sun); outline-offset: 1px; border-radius: 50%; }
+
+/* Number bonds: the whole above, its two parts below */
+.np-bond { gap: 0; }
+.np-node { border-radius: 50%; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.np-whole { width: 176px; height: 176px; }
+.np-part { width: 132px; height: 132px; }
+.np-parts { display: flex; gap: 44px; }
+.np-bond-lines { width: 52%; height: 26px; display: block; }
+.np-bond-lines path { stroke: #B9C7D6; stroke-width: 2.5; fill: none; vector-effect: non-scaling-stroke; }
+.np-node-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 78%; }
+.np-node-items .np-item { width: 26px; height: 26px; display: block; border-radius: 50%; }
+.np-whole .np-node-items .np-item { width: 24px; height: 24px; }
+.np-bond.has-things .np-node-items .np-item { width: 34px; height: 34px; }
+.np-bond.has-things .np-node-items { max-width: 84%; }
+.np-node-n { font: 700 26px/1 var(--ll-read); }
+.np-missing { box-shadow: inset 0 0 0 3px #C9D3E0; }
+.np-missing.is-found { box-shadow: inset 0 0 0 3px var(--ll-meadow); }
+.np-q { color: var(--ll-ink-soft); }
+.np-found { color: var(--ll-sky); }
+.np-item.is-dim { opacity: .28; }
+.np-item.is-lit { outline: 3px solid var(--ll-sun); outline-offset: 0; }
+
+/* ---- Level complete ---- */
+.np-done { align-items: center; justify-content: center; text-align: center; }
+.np-done-card { position: relative; overflow: hidden; width: min(520px, 100%); border-radius: 26px; background: linear-gradient(#CFE9F8, #EAF6FC);
+  padding: 34px 24px 120px; display: flex; flex-direction: column; gap: 8px; }
+.np-done-card h1 { font-size: 34px; font-weight: 700; position: relative; }
+.np-done-card p { margin: 0; font-size: 18px; position: relative; }
+.np-hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 120px; }
+.np-done-buttons { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(420px, 100%); }
+.np-done-buttons .ll-button { width: 100%; }
+.np-quiet { min-height: 52px; border: 0; border-radius: 999px; background: #F2F3F7; color: var(--ll-ink); font: 600 16px var(--ll-ui);
+  padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+
+/* ---- Sound check ---- */
+.np-backdrop { position: fixed; inset: 0; background: rgba(29,35,64,.35); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+.np-dialog { background: #FFFFFF; border-radius: 24px; padding: 24px; width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.np-dialog h2 { font-size: 26px; }
+.np-dialog p { margin: 0; font-size: 17px; }
+.np-dialog-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--ll-sky-soft); color: var(--ll-sky); display: flex; align-items: center; justify-content: center; }
+.np-help { text-align: left; background: #F7F8FB; border-radius: 16px; padding: 12px 16px; font-size: 15px; }
+.np-help h3 { font-size: 15px; margin-bottom: 4px; }
+.np-help ul { margin: 0; padding-left: 18px; }
+.np-dialog-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.np-link { border: 0; background: none; color: var(--ll-ink-soft); text-decoration: underline; font: 15px var(--ll-ui); min-height: 44px; cursor: pointer; }
+
+.np-test { position: fixed; left: 8px; bottom: 8px; font-size: 12px; background: #FFF3CC; border-radius: 8px; padding: 3px 8px; pointer-events: none; }
+
+/* ---- Layouts ---- */
+.layout-wide .np-board { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; align-content: center; }
+.layout-wide .np-look { min-height: 400px; }
+.layout-wide .np-answer { min-height: 360px; justify-content: center; }
+.layout-wide .np-hear { margin-top: 8px; }
+.layout-wide .np-things > .np-row > .np-thing { width: 84px; height: 84px; padding: 9px; }
+.layout-wide .np-side .np-item { width: 54px; height: 54px; }
+
+.layout-tablet-portrait .np-look { min-height: 340px; }
+.layout-tablet-portrait .np-block { height: 100px; font-size: 56px; }
+
+.layout-phone { padding: 14px 14px 20px; }
+.layout-phone .np-look { min-height: 200px; padding: 12px; }
+.layout-phone .np-block { height: 76px; font-size: 42px; }
+.layout-phone .np-thing { width: 52px; height: 52px; padding: 5px; }
+.layout-phone .np-row { gap: 7px; }
+.layout-phone .np-level { width: 86px; }
+.layout-phone .np-level-block { width: 64px; height: 64px; font-size: 32px; }
+.layout-phone .np-whole { width: 150px; height: 150px; }
+.layout-phone .np-part { width: 112px; height: 112px; }
+.layout-phone .np-parts { gap: 28px; }
+.layout-phone .np-side { min-height: 140px; padding: 10px; }
+.layout-phone .np-side .np-item { width: 36px; height: 36px; }
+.layout-phone .np-line .np-item { width: 26px; height: 26px; }
+.layout-phone .np-big { font-size: 60px; }
+.layout-phone .np-bond.has-things .np-node-items .np-item { width: 28px; height: 28px; }
+.layout-phone .np-listen { width: 112px; height: 112px; }
+.layout-phone .np-step { width: 30px; height: 38px; font-size: 18px; }
+
+.layout-phone-landscape { padding: 10px 16px; }
+.layout-phone-landscape .np main { gap: 10px; }
+.layout-phone-landscape .np-board { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 14px; }
+.layout-phone-landscape .np-look { min-height: 0; padding: 10px; }
+.layout-phone-landscape .np-answer { gap: 10px; }
+.layout-phone-landscape .np-block { height: 64px; font-size: 36px; }
+.layout-phone-landscape .np-card-slot { min-height: 52px; }
+.layout-phone-landscape .np-card-n { font-size: 32px; }
+.layout-phone-landscape .np-hear { min-height: 48px; }
+.layout-phone-landscape .np-thing { width: 46px; height: 46px; padding: 4px; }
+.layout-phone-landscape .np-frame { width: min(300px, 100%); gap: 4px; }
+.layout-phone-landscape .np-frames { gap: 6px; }
+.layout-phone-landscape .np-frames .np-frame { width: min(270px, 100%); gap: 4px; }
+.layout-phone-landscape .np-cell { padding: 2px; }
+.layout-phone-landscape .np-cell .np-thing { padding: 2px; }
+.layout-phone-landscape .np-whole { width: 112px; height: 112px; }
+.layout-phone-landscape .np-part { width: 86px; height: 86px; }
+.layout-phone-landscape .np-whole .np-node-items .np-item, .layout-phone-landscape .np-node-items .np-item { width: 17px; height: 17px; }
+.layout-phone-landscape .np-bond-lines { height: 16px; }
+.layout-phone-landscape .np-bond.has-things .np-node-items .np-item { width: 22px; height: 22px; }
+.layout-phone-landscape .np-side { min-height: 0; padding: 8px; }
+.layout-phone-landscape .np-side .np-item { width: 30px; height: 30px; }
+.layout-phone-landscape .np-side .np-frame { width: min(170px, 100%); }
+.layout-phone-landscape .np-line .np-item { width: 22px; height: 22px; }
+.layout-phone-landscape .np-big { font-size: 48px; }
+.layout-phone-landscape .np-listen { width: 90px; height: 90px; }
+.layout-phone-landscape .np-step { width: 28px; height: 34px; font-size: 16px; }
+.layout-phone-landscape .np-levels { gap: 8px; }
+.layout-phone-landscape .np-stages { gap: 12px; }
+.layout-phone-landscape .np-done-card { padding: 18px 18px 70px; }
+.layout-phone-landscape .np-hills { height: 70px; }
+
+@media (prefers-reduced-motion: reduce) { .np-thing, .np-side, .np-step { transition: none; } }
