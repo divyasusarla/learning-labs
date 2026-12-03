@@ -80,6 +80,7 @@ Why Word Path is built the way it is. Each entry: the decision, why, what else w
 ### 16. Short levels: every item once, then bonus rounds from this play's misses (2026-10-03)
 - **Decision:** levels keep 8 rounds. When a level has fewer items, each comes up once, then the rest are labelled bonus rounds and bring back what was missed in this play (else still being learned), never the item just played.
 - **Why:** random repeats made children think a letter had been skipped. Fewer rounds would feel too short. Bringing back a missed item soon is the cheapest form of the spaced, corrective practice in LEARNING_DESIGN.md.
+- **Changed 2026-12-03: practice rounds, as in Number Path.** No filler rounds: a level with fewer items than rounds plays each once (levels 1, 2, 4, 24, 29 and 35 now have 5 to 7 rounds). After the last round, each item missed on its first try comes back once as a practice round, labelled "Practice" and introduced by "Now let's practise the tricky ones." (Number Path's line and recording); nothing missed, no practice. Practice taps count towards what's known, as in Number Path, but not towards "Let's practise this one again." **Why:** the bonus rounds also brought back items that weren't missed (anything still being learned), so a child who got everything right still played "Bonus round" extras; and the two games now work the same way (agreed with the user, 2026-12-03).
 - **Revisit:** with #14 (bands), which may change level sizes.
 
 ### 17. Record words and lines ourselves, keyed by their text (2026-10-03)

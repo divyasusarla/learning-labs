@@ -42,7 +42,7 @@ so changing a line now costs nothing: the device voice says whatever is written.
 | First miss, Number bonds | "Count the rest." *one, two, three* (the missing part lights up inside the whole) · when the whole is missing: "Let's count them." *one … seven* |
 | First miss, Make 10 | "Count the empty spaces." *one, two…* |
 | Second miss | "Here it is." *seven* "Tap it." — *Word Path* |
-| Before practice rounds | "Now let's practise the tricky ones." |
+| Before practice rounds | "Now let's practise the tricky ones." (Word Path says it too, from 2026-12-03) |
 
 ## Spoken: level complete and the path
 
@@ -122,3 +122,5 @@ its promise pills.
    Kindergarten shows stages 1–4, Grade 1 starts at stage 5. Number Path has Kindergarten so far; Grade 1 and 2
    levels are planned." *(Approved 2026-12-03; it used to speak only for Number Path. Number Path's own Settings keep
    "Number Path has the Kindergarten band so far. Grade 1 and 2 levels are planned.")*
+9. **Word Path's practice rounds** use Number Path's words: "Now let's practise the tricky ones." (the same
+   recording) instead of "Bonus round!", and "Practice" on screen instead of "⭐ Bonus round". *(Agreed 2026-12-03.)*

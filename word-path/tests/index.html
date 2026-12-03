@@ -126,6 +126,10 @@ async function playLevel(n) {
     expect(wp.right(), 'could not pick the right answer');
     if (r < s0.rounds - 1) await waitFor(() => wp.state().round === r + 1, 4000, `round ${r + 2}`);
   }
+  // the round missed first time comes back once, as practice
+  await waitFor(() => wp.state().practice || wp.state().screen === 'done', 4000, 'the practice round');
+  expect(wp.state().practice && wp.state().target === targets[0], `"${targets[0]}" (missed) should come back as practice, got ${wp.state().screen} "${wp.state().target}"`);
+  expect(wp.right(), 'could not pick the right answer in practice');
   await waitFor(() => wp.state().screen === 'done', 4000, 'the level complete screen');
   await waitFor(() => wp.spoken().some(t => /You earned the/.test(t)), 2000, 'the sticker message');
   missingIcons().forEach(i => icons.add(i));
@@ -353,8 +357,9 @@ async function runAll() {
     const notes = [];
     for (const L of LEVELS.filter(l => l.type === 'blend' || l.type === 'read')) {
       const w = await load(`level=${L.n}&rounds=8`);
-      const pool = OPTION_WORDS;
-      for (let r = 0; r < 8; r++) {
+      const pool = OPTION_WORDS, n = w.wp.state().rounds;  // a short level plays each word once
+      expect(n > 0, `level ${L.n}: no rounds`);
+      for (let r = 0; r < n; r++) {
         const s = w.wp.state();
         const wrongs = s.options.filter(o => o !== s.target);
         expect(wrongs.length === 2, `level ${L.n}: expected 2 wrong options, got ${wrongs.length}`);
@@ -363,7 +368,7 @@ async function runAll() {
         if (possible) expect(wrongs.some(o => shares(s.target, o)), `level ${L.n}: "${s.target}" got ${wrongs.join(', ')}, which share no first or last sound`);
         if (r === 0) notes.push(`${L.n}: ${s.target} → ${wrongs.join(', ')}`);
         w.wp.right();
-        if (r < 7) await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2} of level ${L.n}`);
+        if (r < n - 1) await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2} of level ${L.n}`);
       }
     }
     return notes.join(' · ');
@@ -375,14 +380,15 @@ async function runAll() {
       for (let n = t.nextNode(); n; n = t.nextNode()) if (n.textContent.includes('I') && !n.parentElement.closest('.cap-i') && n.parentElement.closest('button[style*="wpBob"], .reveal-word')) out.push(n.textContent);
       return out; };
     for (const [L, letter] of [[LEVELS.find(l => l.type === 'names' && l.pool.includes('i')), 'i'], [LEVELS.find(l => l.type === 'sight' && l.pool?.includes?.('I')) || LEVELS[4], 'I']]) {
-      const w = await load(`level=${L.n}&rounds=16`);
-      for (let r = 0; r < 16; r++) {
+      const w = await load(`level=${L.n}&rounds=16`), n = w.wp.state().rounds;
+      expect(n > 0, `level ${L.n}: no rounds`);
+      for (let r = 0; r < n; r++) {
         await waitFor(() => w.wp.state().options, 2000, 'the options');
         const b = bare(); expect(!b.length, `level ${L.n}, round ${r + 1}: a capital I without crossbars ("${b[0]}")`);
         const tile = doc().querySelector(`button[aria-label="${letter}"]`);
         if (tile) { expect(tile.querySelector('.cap-i'), `level ${L.n}: the ${letter} tile has no crossbar I`); expect(tile.textContent.replace('♥', '').trim() === (letter === 'i' ? 'Ii' : 'I'), `level ${L.n}: the tile reads "${tile.textContent}"`); seen.push(`${L.n}: ${letter} tile`); }
         w.wp.right();
-        if (r < 15) await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2} of level ${L.n}`);
+        if (r < n - 1) await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2} of level ${L.n}`);
       }
       const bar = doc().querySelector('.cap-i'); if (bar) { const st = getComputedStyle(bar, '::before'); expect(st.content !== 'none' && parseFloat(st.width) > 0, 'the crossbars are drawn'); }
     }
@@ -455,13 +461,15 @@ async function runAll() {
       keys.push(`blend:${w.wp.state().target}`);
       if (r === 0) { w.wp.wrong(); await sleep(50); w.wp.wrong(); await sleep(50); }
       w.wp.right();
-      if (r < 2) await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2}`);
+      await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2}`);
     }
+    expect(w.wp.state().practice && `blend:${w.wp.state().target}` === keys[0], 'the missed word comes back as practice');
+    w.wp.right();
     await waitFor(() => w.wp.state().screen === 'done', 4000, 'level complete');
     const m = w.wp.mastery();
     const all = Object.values(m).flat();
-    expect(all.length === 3, `expected 3 recorded attempts, got ${all.length}: ${JSON.stringify(m)}`);
-    expect(m[keys[0]][0].ok === false, 'a wrong first tap should record as not right');
+    expect(all.length === 4, `expected 4 recorded attempts (3 rounds and 1 practice), got ${all.length}: ${JSON.stringify(m)}`);
+    expect(m[keys[0]][0].ok === false && m[keys[0]][1].ok === true, 'a wrong first tap records as not right; the practice round records too');
     expect(m[keys[1]].at(-1).ok === true && m[keys[2]].at(-1).ok === true, 'right first taps should record as right');
     return `${keys.join(', ')} → ${all.map(a => a.ok ? '✓' : '✗').join(' ')}`;
   });
@@ -498,31 +506,36 @@ async function runAll() {
     const next = await waitFor(after, 2000, 'the praise and the sound after it');
     expect(next.clip, 'the sound should follow the praise');
   });
-  await check('Bonus rounds: level 1 plays each letter once, then brings back the one missed, labelled "Bonus round"', async () => {
+  await check('Practice rounds: level 1 plays each letter once, then brings back the one missed, labelled "Practice"', async () => {
     const L = LEVELS.find(l => l.type === 'sounds');
     const w = await load(`level=${L.n}&rounds=8`);
     await waitFor(() => w.wp.state().screen === 'play', 2000, 'the level');
     const seen = [];
     let missed = null;
-    for (let r = 0; r < 8; r++) {
+    for (let r = 0; r < L.pool.length; r++) {
       const s = w.wp.state();
-      if (r < L.pool.length) expect(!s.bonus, `round ${r + 1} shouldn't be a bonus round yet`);
-      else {
-        expect(s.bonus, `round ${r + 1} should be a bonus round`);
-        expect(doc().querySelector('.progress-count.bonus')?.innerText.includes('Bonus round'), 'the "Bonus round" label should show');
-        expect(s.target !== seen.at(-1), `"${s.target}" came up twice in a row`);
-        if (r === L.pool.length) {
-          expect(s.target === missed, `the first bonus round should be the missed letter "${missed}", got "${s.target}"`);
-          expect(w.wp.spoken().includes('Bonus round!'), '"Bonus round!" should be said');
-        }
-      }
+      expect(!s.practice && !doc().querySelector('.progress-count.practice'), `round ${r + 1} shouldn't be a practice round`);
       seen.push(s.target);
       if (r === 1) { missed = s.target; w.wp.wrong(); await sleep(50); }
       w.wp.right();
-      if (r < 7) await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2}`);
+      await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2}`);
     }
-    expect(new Set(seen.slice(0, L.pool.length)).size === L.pool.length, `each letter once first: ${seen.join(' ')}`);
-    return seen.join(' ');
+    expect(new Set(seen).size === L.pool.length && seen.length === L.pool.length, `each letter once, no filler rounds: ${seen.join(' ')}`);
+    const s = w.wp.state();
+    expect(s.practice && s.target === missed, `then a practice round for the missed letter "${missed}", got "${s.target}"`);
+    expect(doc().querySelector('.progress-count.practice')?.innerText.trim() === 'Practice', 'the "Practice" label should show');
+    await waitFor(() => w.wp.spoken().includes("Now let's practise the tricky ones."), 3000, 'the practice line');
+    w.wp.right();
+    await waitFor(() => w.wp.state().screen === 'done', 4000, 'level complete after the one practice round');
+    return `${seen.join(' ')} · practice: ${missed}`;
+  });
+  await check('Practice rounds: nothing missed, no practice', async () => {
+    const n = LEVELS.find(l => l.type === 'blend').n;
+    const w = await load(`level=${n}&rounds=2`);
+    await waitFor(() => w.wp.state().screen === 'play', 2000, 'the level');
+    w.wp.right(); await waitFor(() => w.wp.state().round === 1, 4000, 'round 2');
+    w.wp.right(); await waitFor(() => w.wp.state().screen === 'done', 4000, 'level complete straight after round 2');
+    expect(!w.wp.spoken().includes("Now let's practise the tricky ones."), 'no practice line');
   });
   await check('Level complete: offers "Practise again" when under half the first taps were right', async () => {
     const n = LEVELS.find(l => l.type === 'blend').n;
@@ -530,7 +543,13 @@ async function runAll() {
     await waitFor(() => w.wp.state().screen === 'play', 2000, 'the level');
     for (let r = 0; r < 3; r++) {
       w.wp.wrong(); await sleep(40); w.wp.right();
-      if (r < 2) await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2}`);
+      await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2}`);
+    }
+    // the three misses come back as practice rounds; right first time there doesn't change the suggestion
+    for (let r = 3; r < 6; r++) {
+      expect(w.wp.state().practice, `round ${r + 1} should be practice`);
+      w.wp.right();
+      if (r < 5) await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2}`);
     }
     await waitFor(() => w.wp.state().screen === 'done', 4000, 'level complete');
     const btns = [...doc().querySelectorAll('button')].map(b => b.innerText.trim());

@@ -5,8 +5,8 @@ import { LV, layoutFor, stagePos, buildRounds, isRight, nearOptions, cycle, shuf
   stageComplete, mapStageFor, doneFromIds, idsFromDone, idsFromV2, prompt, soundOutParts,
   MASTERY_RULE, itemKey, recordAttempt, isMastered, levelItems, masteredIn, today,
   modelAfter, modelParts, praiseParts, shouldPractiseAgain, pickTargets, reviewItems, reviewCount,
-  bonusTarget, bonusRound, PICTURE_WORDS, FULL_PRAISE_ROUNDS, likeParts, LIKE, HEART_LINE, isHeartLevel,
-  sayId, wordId, slug, rhymes, ownItems, sortPair, sortLetters, SORT_PICS, binPicture, binsOf, hintFor, shouldEase, easeRound, EASE_AFTER, codecOffset, KEEP_LEAD, mixUpFor, heldApart, wordsHeldApart, OPTION_WORDS, spell, revealFor, gateQuestion, gateOk, progressReport, itemLabel, PRACTICE_RULE, missParts, finishParts, heroParts, TRY_AGAIN, BONUS, LOCKED,
+  practiceRounds, PRACTICE_LINE, PICTURE_WORDS, FULL_PRAISE_ROUNDS, likeParts, LIKE, HEART_LINE, isHeartLevel,
+  sayId, wordId, slug, rhymes, ownItems, sortPair, sortLetters, SORT_PICS, binPicture, binsOf, hintFor, shouldEase, easeRound, EASE_AFTER, codecOffset, KEEP_LEAD, mixUpFor, heldApart, wordsHeldApart, OPTION_WORDS, spell, revealFor, gateQuestion, gateOk, progressReport, itemLabel, PRACTICE_RULE, missParts, finishParts, heroParts, TRY_AGAIN, LOCKED,
   SESSION_CHOICES, sessionOver, WORD_BANDS, playBand, bandStages, bandLevels, bandProgress } from '../../engine.js?v=dev';
 import { LEVELS, STAGES, GRAPHEMES, PICS, PICTURE_FLAGS, WORDS, FRY, K_SIGHT, K_REVIEW_FROM, G1_SIGHT_END, CONFUSIONS, confusedWith, wordStage, heartParts, heartSounds, heartStage, sightStage, isHeart, heartPartsAt, EARLY_SIGHT, soundStage, heartTokens, SIGHT_CAP, coverage, decodableBy, phonemes, soundSimilarity } from '../../content.js?v=dev';
 import { SOUND_IDS } from '../../sounds.js?v=dev';
@@ -368,7 +368,7 @@ export const tests = [
       check(finishParts(L, { stageDone: true, rest: true }), `level ${L.n} finish`);
       check(finishParts(L, { again: true }), `level ${L.n} finish`);
     }
-    check([TRY_AGAIN, BONUS, LOCKED], 'fixed lines');
+    check([TRY_AGAIN, PRACTICE_LINE, LOCKED], 'fixed lines');
     check(heroParts(0), 'map'); check(heroParts(-1), 'map');
   }],
   ['recordings: every sight word and picture word has a slot, and ids are unique and file-safe', () => {
@@ -622,29 +622,39 @@ export const tests = [
     const sight = LV.filter(l => l.type === 'sight');
     sight.forEach((l, i) => ok(l.title === `Word pop ${i + 1}` || (i === sight.length - 1 && l.title === 'Word boss'), `level ${l.n}: "${l.title}"`));
   }],
-  ['bonus rounds: a short level plays every item once before any bonus round', () => {
+  ['practice rounds: a short level plays each item once, with no filler rounds', () => {
     for (const L of LV.filter(l => (l.kind === 'pop' || l.mode === 'blend' || l.mode === 'read'))) {
       const rounds = buildRounds(L, 8, seeded(L.n)), own = L.kind === 'pop' ? L.pool : L.words;
-      const first = rounds.filter(r => !r.bonus && !r.review).map(r => r.target.w ?? r.target);
-      const bonus = rounds.filter(r => r.bonus);
-      eq(rounds.length, 8, `level ${L.n} rounds`);
-      if (bonus.length) eq(new Set(first).size, own.length, `level ${L.n}: every item once first`);
-      else eq(new Set(first).size, first.length, `level ${L.n}: no repeats`);
-      ok(rounds.slice(rounds.length - bonus.length).every(r => r.bonus), `level ${L.n}: bonus rounds come last`);
+      const first = rounds.filter(r => !r.review).map(r => r.target.w ?? r.target);
+      ok(rounds.length <= 8, `level ${L.n}: ${rounds.length} rounds`);
+      ok(rounds.every(r => !r.practice), `level ${L.n}: no practice rounds before the level is played`);
+      eq(new Set(first).size, first.length, `level ${L.n}: no repeats`);
+      if (own.length < 8 - reviewCount(L, 8)) eq(first.length, own.length, `level ${L.n}: every item once`);
+      else eq(rounds.length, 8, `level ${L.n}: a full level`);
     }
+    eq(buildRounds(LV[0], 8, seeded(1)).length, LV[0].pool.length, 'level 1: one round per letter');
   }],
-  ['bonus rounds: bring back a missed item, never the one just played', () => {
-    const L = level('sounds');
-    for (let k = 1; k < 20; k++) {
-      eq(bonusTarget(L, [L.pool[0], L.pool[1]], L.pool[0], {}, seeded(k)), L.pool[1], 'missed, not just played');
-      ok(bonusTarget(L, [L.pool[0]], L.pool[0], {}, seeded(k)) !== L.pool[0], 'only missed item was just played');
+  ['practice rounds: each item missed first time comes back once, at the end, never twice in a row', () => {
+    const L = level('sounds'), rounds = buildRounds(L, 8, seeded(4)), t = rounds.map(r => r.target), last = t.at(-1);
+    eq(practiceRounds(L, rounds, [], seeded(1)).length, 0, 'nothing missed, no practice');
+    const p = practiceRounds(L, rounds, [t[1], t[2], t[1]], seeded(2));
+    eq(p.map(r => r.target).join(' '), `${t[1]} ${t[2]}`, 'each missed item once, in order');
+    ok(p.every(r => r.practice && !r.review), 'marked as practice');
+    ok(p.every(r => r.options.some(o => o.label === r.target)), 'the answer is a choice');
+    eq(practiceRounds(L, rounds, [last, t[0]], seeded(3)).map(r => r.target).join(' '), `${t[0]} ${last}`, 'not the round just played first');
+    eq(practiceRounds(L, rounds, [last], seeded(3)).map(r => r.target).join(' '), last, 'the only miss still comes back');
+    eq(PRACTICE_LINE, "Now let's practise the tricky ones.", 'the line Number Path says (recorded once for both)');
+  }],
+  ['practice rounds: every kind of level can bring back a miss (words, sorting, rhymes, review items)', () => {
+    for (const L of LV) {
+      const rounds = buildRounds(L, 8, seeded(L.n)), r = rounds[0];
+      const miss = r.target?.w ?? r.target ?? r.w;
+      const [p] = practiceRounds(L, rounds, [miss], seeded(L.n));
+      ok(p && p.practice, `level ${L.n} (${L.kind} ${L.mode || ''}): no practice round for "${miss}"`);
+      eq(p.target?.w ?? p.target ?? p.w, miss, `level ${L.n}: the missed item`);
+      if (L.kind === 'sort') eq(p.bin, r.bin, `level ${L.n}: same bin`);
+      else ok(p.options.some(o => isRight(L, p, o)), `level ${L.n}: the answer is a choice`);
     }
-    ok(bonusTarget(L, [], L.pool[2], {}, seeded(3)) !== L.pool[2], 'nothing missed');
-    const r = bonusRound(L, [L.pool[3]], null, {}, seeded(2));
-    ok(r.bonus && r.target === L.pool[3] && r.options.some(o => o.label === L.pool[3]), 'bonus round has the answer');
-    let st = {}; st = recordAttempt(st, `sound:${L.pool[4]}`, false, 'd1');
-    for (const p of L.pool) if (p !== L.pool[4]) for (const d of ['d1', 'd1', 'd2']) st = recordAttempt(st, `sound:${p}`, true, d);
-    eq(bonusTarget(L, [], null, st, seeded(1)), L.pool[4], 'nothing missed: the item still being learned');
   }],
   ['feedback: practise again below half right first time', () => {
     ok(shouldPractiseAgain([false, false, true]), '1 of 3');
