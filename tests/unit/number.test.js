@@ -1,6 +1,6 @@
 // Unit tests for Number Path's rules (number-path/engine.js), its content and its recording script.
 import { LEVELS, STAGES, THINGS, range, levelItems, itemText, CONFUSABLE, heldBack, blockRange, numberChoices, easeRound, makeRound,
-  buildRounds, practiceRounds, isRight, levelIntro, promptParts, rightParts, hintFor, modelParts, finishParts, pathParts, levelSpeech,
+  buildRounds, practiceRounds, kindsOf, isRight, levelIntro, promptParts, rightParts, hintFor, modelParts, finishParts, pathParts, levelSpeech,
   unlocked, nextLevel, progressFor, progressReport, PRACTICE_RULE, num, SOUND_TEST } from '../../number-path/engine.js?v=dev';
 import { NUMBER_WORDS } from '../../number-path/content.js?v=dev';
 import { SCRIPT, SCRIPT_IDS } from '../../number-path/script.js?v=dev';
@@ -83,10 +83,10 @@ export const tests = [
       eq(new Set(rs.map(r => r.key)).size, rs.length, `${L.id} no repeats`);
     }
   }],
-  ['the picture changes from one round to the next', () => {
-    for (const L of LEVELS.filter(x => x.show === 'things' || x.show === 'frame')) {
-      const rs = buildRounds(L, 8, seeded(3));
-      for (let i = 1; i < rs.length; i++) ok(rs[i].thing !== rs[i - 1].thing, `${L.id} round ${i + 1}`);
+  ['the picture changes from one round to the next (with two kinds, neither comes straight back)', () => {
+    for (const L of LEVELS.filter(x => x.show === 'things' || x.show === 'frame')) for (let k = 1; k <= 20; k++) {
+      const rs = buildRounds(L, 8, seeded(k));
+      for (let i = 1; i < rs.length; i++) ok(!kindsOf(rs[i]).some(t => kindsOf(rs[i - 1]).includes(t)), `${L.id} round ${i + 1}: ${kindsOf(rs[i - 1])} then ${kindsOf(rs[i])}`);
     }
   }],
   ['early levels choose wrong numbers far from the answer; later ones close to it', () => {
@@ -113,23 +113,41 @@ export const tests = [
     ok(together, 'once both are known they can meet');
     eq(CONFUSABLE, [[6, 9]], 'look-alike pairs');
   }],
-  ['More or fewer: the answer is the side with more (or fewer)', () => {
+  ['More or less: the answer is the side with more (or less)', () => {
     const L = level('s1-compare'), it = { key: 'compare:2-5', a: 2, b: 5 };
     eq(makeRound(L, it, { ask: 'more', flip: false }).answer, 'right', 'more, 5 on the right');
     eq(makeRound(L, it, { ask: 'more', flip: true }).answer, 'left', 'more, 5 on the left');
-    eq(makeRound(L, it, { ask: 'fewer', flip: false }).answer, 'left', 'fewer, 2 on the left');
-    ok(isRight(makeRound(L, it, { ask: 'fewer', flip: true }), 'right'), 'fewer, 2 on the right');
+    eq(makeRound(L, it, { ask: 'less', flip: false }).answer, 'left', 'less, 2 on the left');
+    ok(isRight(makeRound(L, it, { ask: 'less', flip: true }), 'right'), 'less, 2 on the right');
+    const asks = new Set(range(0, 40).map(k => makeRound(L, it, { rng: seeded(k) }).ask));
+    eq([...asks].sort(), ['less', 'more'], '"less" throughout, never "fewer" (decided 2026-12-03)');
   }],
   ['bond and Make 10 answers are the missing part', () => {
     eq(makeRound(level('s2-bond'), { key: 'bond:7:4', whole: 7, part: 4 }, { rng: seeded(2) }).answer, 3, 'bond');
     eq(makeRound(level('s2-make10'), { key: 'make10:6', shown: 6 }, { rng: seeded(2) }).answer, 4, 'make 10');
+  }],
+  ['Count to 10 mixes two kinds of thing in every other round; the count is the same whatever is counted', () => {
+    const L = level('s2-count');
+    ok(L.mix && !LEVELS.filter(x => x.id !== 's2-count').some(x => x.mix), 'only Count to 10 mixes, after one kind at a time in stage 1');
+    for (let k = 1; k <= 30; k++) {
+      const rs = buildRounds(L, 8, seeded(k));
+      rs.forEach((r, i) => {
+        ok(!!r.mix === (i % 2 === 1), `round ${i + 1}: ${r.mix ? 'mixed' : 'one kind'}`);
+        if (r.mix) { const [a, b, n] = r.mix; ok(a !== b && THINGS[a] && THINGS[b], 'two different kinds'); ok(n >= 1 && n < r.n, `split ${n} of ${r.n}`); ok(r.answer === r.n, 'counts them all'); }
+      });
+    }
+    const r = makeRound(L, { key: 'count:7', n: 7 }, { mix: ['apple', 'fish', 4], rng: seeded(1) });
+    eq(said(promptParts(L, r)), 'How many altogether?', 'question');
+    eq(said(rightParts(L, r)), 'four apples and three fish make seven', 'the parts and the whole');
+    eq(said(rightParts(L, makeRound(L, { key: 'count:3', n: 3 }, { mix: ['leaf', 'ladybug', 1], rng: seeded(1) }))), 'one leaf and two ladybugs make three', 'one leaf');
+    eq(r.key, 'count:7', 'the same item as counting one kind (mastery is about the number)');
   }],
   ['easing leaves two blocks: the answer and one far from it', () => {
     const r = makeRound(level('s2-count'), { key: 'count:7', n: 7 }, { rng: seeded(4) });
     const e = easeRound(r, seeded(4));
     eq(e.choices.length, 2, 'two blocks'); ok(e.choices.includes(7), 'answer kept'); ok(e.eased, 'marked');
     const c = makeRound(level('s1-compare'), { key: 'compare:1-3', a: 1, b: 3 }, { rng: seeded(4) });
-    eq(easeRound(c), c, 'More or fewer already has two');
+    eq(easeRound(c), c, 'More or less already has two');
   }],
   ['practice rounds: each missed item once, as a fresh round marked practice', () => {
     const L = level('s2-find');
@@ -146,11 +164,14 @@ export const tests = [
     eq(said(rightParts(level('s1-count'), r('s1-count', { key: 'count:1', n: 1 }, { thing: 'leaf' }))), 'one leaf', 'one leaf');
     eq(said(rightParts(level('s1-count'), r('s1-count', { key: 'count:3', n: 3 }, { thing: 'leaf' }))), 'three leaves', 'three leaves');
     eq(said(rightParts(level('s3-count'), r('s3-count', { key: 'count:14', n: 14 }))), 'ten and four make fourteen', 'teens');
-    eq(said(promptParts(level('s2-bond'), r('s2-bond', { key: 'bond:7:4', whole: 7, part: 4 }))), 'seven is four and how many more?', 'bond question');
-    eq(said(rightParts(level('s2-bond'), r('s2-bond', { key: 'bond:7:4', whole: 7, part: 4 }))), 'seven is four and three', 'bond answer');
+    const bq = promptParts(level('s2-bond'), r('s2-bond', { key: 'bond:7:4', whole: 7, part: 4 }));
+    eq(said(bq), 'four and how many make seven?', 'bond question (decided 2026-12-03)');
+    eq(bq[bq.length - 1].clip, 'num-7-ask', 'the question ends on "seven?", recorded as a question');
+    eq(said(rightParts(level('s2-bond'), r('s2-bond', { key: 'bond:7:4', whole: 7, part: 4 }))), 'four and three make seven', 'bond answer: what was made');
     eq(said(rightParts(level('s2-make10'), r('s2-make10', { key: 'make10:6', shown: 6 }))), 'six and four make ten.', 'make 10');
-    eq(said(rightParts(level('s1-compare'), r('s1-compare', { key: 'compare:2-5', a: 2, b: 5 }, { ask: 'fewer' }))), 'two is fewer than five', 'fewer');
-    eq(said(rightParts(level('s3-compare'), r('s3-compare', { key: 'compare:2-5:n', a: 2, b: 5 }, { ask: 'fewer' }))), 'two is less than five', 'numerals: less');
+    eq(said(promptParts(level('s1-compare'), r('s1-compare', { key: 'compare:2-5', a: 2, b: 5 }, { ask: 'less' }))), 'Which has less?', 'pictures: less');
+    eq(said(rightParts(level('s1-compare'), r('s1-compare', { key: 'compare:2-5', a: 2, b: 5 }, { ask: 'less' }))), 'two is less than five', 'pictures: less');
+    eq(said(rightParts(level('s3-compare'), r('s3-compare', { key: 'compare:2-5:n', a: 2, b: 5 }, { ask: 'less' }))), 'two is less than five', 'numerals: less');
     eq(said(promptParts(level('s2-find'), r('s2-find', { key: 'find:7', n: 7 }))), 'Find seven', 'find');
   }],
   ['hints: counting lights things up in order and ends with the question again', () => {
@@ -170,6 +191,7 @@ export const tests = [
   }],
   ['finishing: praise the doing; a break or another go when it applies', () => {
     eq(said(finishParts(level('s1-count'))), 'You did it! You counted carefully.', 'count');
+    eq(said(finishParts(level('s2-make10'))), 'You did it! You made ten.', 'make 10');
     ok(said(finishParts(level('s1-bond'), { rest: true })).endsWith('Time for a break.'), 'break');
     ok(said(finishParts(level('s1-bond'), { again: true })).endsWith('practise this one again.'), 'again');
     eq(said(pathParts(0)), 'Count to 5. Press play.', 'path'); eq(said(pathParts(-1)), 'You finished every level!', 'all done');
@@ -193,7 +215,9 @@ export const tests = [
     for (let n = 0; n <= 20; n++) ok(SCRIPT_IDS.has(num(n).clip), `number ${n}`);
     ok(SCRIPT.every(c => c.text && ['number', 'word', 'line'].includes(c.kind) && c.stage >= 1), 'each clip has text, kind and a stage');
     ok(SCRIPT.length < 120, `a small script to record (${SCRIPT.length} clips)`);
-    eq(SCRIPT.filter(c => c.kind === 'number').length, 21, 'numbers');
+    eq(SCRIPT.filter(c => c.kind === 'number' && !c.id.endsWith('-ask')).length, 21, 'numbers');
+    eq(SCRIPT.filter(c => c.id.endsWith('-ask')).map(c => c.text), ['three?', 'four?', 'five?', 'six?', 'seven?', 'eight?', 'nine?', 'ten?'], 'bond wholes said as questions');
+    ok(!SCRIPT.some(c => /fewer/i.test(c.text)), 'no "fewer" left to record');
   }],
 
   // ---- path and progress

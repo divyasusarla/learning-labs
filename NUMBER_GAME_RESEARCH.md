@@ -32,6 +32,11 @@ Their Building Blocks curriculum, built on these trajectories, produced much lar
 
 A short **number sense intervention** for kindergartners from low-income communities (groups of four, 24 half-hour lessons over 8 weeks, covering counting, comparing, number recognition, adding and subtracting, and story problems, among other things) outperformed controls on number skills and general maths, and many of the effects held eight weeks later (Jordan et al., 2012; randomised controlled trial, 132 children, 44 per group). This is close to what the number game's first band would practise.
 
+**Counting anything (decided 2026-12-03).** One of the classic counting principles is that any collection can be
+counted, whatever the things are (the "abstraction principle"; Gelman & Gallistel, 1978, *not yet checked against
+the book: human review*). Number Path starts with one kind of thing at a time and, in Count to 10, mixes two kinds
+in one group, saying the parts and the whole ("four apples and three fish make seven").
+
 ## A path, not a line
 
 - **Straight-line number board games build number sense.** Preschoolers from low-income backgrounds who played a simple board game with numbered spaces in a row, for four 15-minute sessions, got better at placing numbers on a number line, closing the gap with middle-income peers; children who played the same game with colours instead of numbers didn't (Siegler & Ramani, 2008; small, n = 36, but it meets What Works Clearinghouse standards without reservations). A related study (124 preschoolers, about an hour of play in all; it also meets the standards) found gains in comparing numbers, placing them on a line, counting and naming numerals, still there nine weeks later (Ramani & Siegler, 2008).
@@ -91,7 +96,7 @@ One number game with three bands inside, like Word Path. Number skills build con
 | **Grade 1** | Adding and subtracting within 20 with strategies (make ten, doubles, number bonds); simple word problems with bar models; tens and ones; counting to 120; comparing two-digit numbers | Make a ten to add 8 + 5; how many tens and ones?; jump along the path in tens |
 | **Grade 2** | Adding and subtracting within 100; place value to 1000; quick recall within 20; skip counting | Add 37 + 25 with tens and ones; skip count by 5s |
 
-**The prototype builds the K band only, with four game types:** Count it, Find the number, More or fewer, and Number bonds. Quick look (subitizing) and Where does it live? (the number path) follow, once the timing question below is settled.
+**The prototype builds the K band only, with four game types:** Count it, Find the number, More or less ("less" throughout, decided 2026-12-03), and Number bonds. Quick look (subitizing) and Where does it live? (the number path) follow, once the timing question below is settled.
 
 ## Possible game types (K band), mapped to Word Path's mechanics
 
@@ -132,6 +137,7 @@ Checked against the sources on 2026-11-29: see `CITATION_AUDIT.md` for what was 
 - Duncan, G. J., Dowsett, C. J., Claessens, A., Magnuson, K., Huston, A. C., Klebanov, P., Pagani, L. S., Feinstein, L., Engel, M., Brooks-Gunn, J., Sexton, H., Duckworth, K., & Japel, C. (2007). School readiness and later achievement. *Developmental Psychology, 43*(6), 1428–1446. https://doi.org/10.1037/0012-1649.43.6.1428 (A correction was published in 2008, *44*(1), 232.)
 - Erikson Institute Early Math Collaborative. *Ideas at Work* series: number paths (practitioner guidance). https://earlymath.erikson.edu/?p=20211
 - Frye, D., Baroody, A. J., Burchinal, M., Carver, S. M., Jordan, N. C., & McDowell, J. (2013). *Teaching math to young children: A practice guide* (NCEE 2014-4005). What Works Clearinghouse, Institute of Education Sciences.
+- Gelman, R., & Gallistel, C. R. (1978). *The child's understanding of number.* Harvard University Press. *(Not yet checked: human review.)*
 - Jordan, N. C., Glutting, J., Dyson, N., Hassinger-Das, B., & Irwin, C. (2012). Building kindergartners' number sense: A randomized controlled study. *Journal of Educational Psychology, 104*(3), 647–660. https://doi.org/10.1037/a0029018
 - Kamins, M. L., & Dweck, C. S. (1999). Person versus process praise and criticism: Implications for contingent self-worth and coping. *Developmental Psychology, 35*(3), 835–847. https://doi.org/10.1037/0012-1649.35.3.835
 - Kim, J., Gilbert, J., Yu, Q., & Gale, C. (2021). Measures matter: A meta-analysis of the effects of educational apps on preschool to grade 3 children's literacy and math skills. *AERA Open, 7*. https://doi.org/10.1177/23328584211004183

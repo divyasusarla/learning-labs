@@ -1,6 +1,7 @@
 # Recording Number Path
 
-Number Path says 81 different things: the numbers 0 to 20, 9 words (apple, apples, fish …) and about 50 lines. Until
+Number Path says 89 different things: the numbers 0 to 20, the numbers 3 to 10 again as questions ("seven?", for the
+end of "Four and how many make seven?"), 9 words (apple, apples, fish …) and about 50 lines. Until
 a clip is recorded, the device voice says it, so you can record a batch at a time and the game picks each one up.
 
 1. Open the recorder: https://divyasusarla.github.io/learning-labs/tools/record.html?game=number-path

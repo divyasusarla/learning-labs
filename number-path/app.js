@@ -2,7 +2,7 @@
 // Preact + htm, vendored (vendor/README.md): no build step, edit and reload.
 import { html, render, Component } from '../vendor/preact-htm.module.js';
 import { LEVELS, STAGES, THINGS, range, buildRounds, practiceRounds, easeRound, isRight, levelIntro, promptParts, rightParts,
-  hintFor, modelParts, finishParts, pathParts, PRACTICE_LINE, SOUND_TEST, unlocked, nextLevel, num, progressReport } from './engine.js?v=dev';
+  hintFor, modelParts, finishParts, pathParts, PRACTICE_LINE, SOUND_TEST, unlocked, nextLevel, num, progressReport, kindsOf } from './engine.js?v=dev';
 import { NUMBER_WORDS } from './content.js?v=dev';
 import { recordAttempt, shouldEase, MODEL_AFTER, shouldPractiseAgain, sessionOver, layoutFor, stagePos, stagePath, today,
   gateQuestion, gateOk, BANDS, SESSION_CHOICES } from '../shared/learning.js?v=dev';
@@ -162,7 +162,7 @@ class NumberPath extends Component {
     let rounds = s.rounds, practice = s.practice, lead = [];
     if (s.round + 1 >= rounds.length) {
       if (!practice && s.missed.length) {
-        const extra = practiceRounds(L, s.missed, this.r().key, Math.random, s.mastery, this.r().thing);
+        const extra = practiceRounds(L, s.missed, this.r().key, Math.random, s.mastery, kindsOf(this.r()));
         if (extra.length) { rounds = [...rounds, ...extra]; practice = true; lead = [PRACTICE_LINE, 500]; }
       }
       if (rounds === s.rounds) return this.finish();
@@ -229,10 +229,11 @@ class NumberPath extends Component {
   }
   countScene(r, rs, cue) {
     const lit = i => rs.right || rs.tapped.includes(i) || (rs.hint?.show === 'count' && cue >= i + 1);
-    const name = r.thing || 'dot';
+    // Two kinds together (r.mix): the first kind fills the frame first, the second after it
+    const name = i => r.mix ? r.mix[i < r.mix[2] ? 0 : 1] : r.thing || 'dot';
     if (r.show === 'things') return html`<div class="np-scene np-things">
-      ${chunk(range(0, r.n - 1), 5).map(row => html`<div class="np-row">${row.map(i => this.thing(i, name, lit(i)))}</div>`)}</div>`;
-    if (r.show === 'frame') return html`<div class="np-scene">${this.frame(range(0, 9).map(i => this.cell(i < r.n ? this.thing(i, name, lit(i)) : null)))}</div>`;
+      ${chunk(range(0, r.n - 1), 5).map(row => html`<div class="np-row">${row.map(i => this.thing(i, name(i), lit(i)))}</div>`)}</div>`;
+    if (r.show === 'frame') return html`<div class="np-scene">${this.frame(range(0, 9).map(i => this.cell(i < r.n ? this.thing(i, name(i), lit(i)) : null)))}</div>`;
     return html`<div class="np-scene np-frames">
       ${[0, 10].map(base => this.frame(range(base, base + 9).map(i => this.cell(i < r.n ? this.thing(i, 'dot', lit(i)) : null))))}</div>`;
   }
@@ -313,7 +314,9 @@ class NumberPath extends Component {
   card(L, r) {
     const n = x => html`<b class="np-card-n">${x}</b>`, w = t => html`<span>${t}</span>`;
     let parts;
-    if (r.type === 'count') parts = r.n > 10 ? [n(10), w('and'), n(r.n - 10), w('make'), n(r.n)] : [n(r.n), w(`${NUMBER_WORDS[r.n]} ${r.thing ? (r.n === 1 ? THINGS[r.thing].one : THINGS[r.thing].many) : 'dots'}`)];
+    const named = (k, t) => k === 1 ? THINGS[t].one : THINGS[t].many;
+    if (r.type === 'count' && r.mix) { const [a, b, k] = r.mix; parts = [n(k), w(named(k, a)), w('and'), n(r.n - k), w(named(r.n - k, b)), w('make'), n(r.n)]; }
+    else if (r.type === 'count') parts = r.n > 10 ? [n(10), w('and'), n(r.n - 10), w('make'), n(r.n)] : [n(r.n), w(`${NUMBER_WORDS[r.n]} ${r.thing ? named(r.n, r.thing) : 'dots'}`)];
     else if (r.type === 'find') parts = [n(r.n), w(NUMBER_WORDS[r.n])];
     else if (r.type === 'make10') parts = [n(r.shown), w('and'), n(r.answer), w('make'), n(10)];
     else parts = rightParts(L, r).filter(p => typeof p !== 'number').map(p => typeof p === 'string' ? w(p) : p.clip?.startsWith('num-') ? n(parseInt(p.clip.slice(4), 10)) : w(p.t));
