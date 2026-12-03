@@ -489,8 +489,10 @@ class App extends Component {
     const { vw, vh } = this.state, layout = layoutFor(vw, vh), n = r.options.length;
     const cols = layout === 'phone' || layout === 'tablet-portrait' ? 2 : n;
     const rows = Math.ceil(n / cols), avail = Math.min(vw, 1160) - (layout === 'phone' ? 32 : layout === 'phone-landscape' ? 32 + 108 : 56);
-    const size = Math.round(Math.max(96, Math.min(L.mode === 'word' ? 230 : 200, avail / cols - 28, (vh - (layout === 'phone' ? 260 : layout === 'phone-landscape' ? 110 : 300)) / rows - 28)));
-    const field = { position:'relative', flex:1, minHeight: layout === 'phone-landscape' ? 0 : 320, display:'grid', gridTemplateColumns:`repeat(${cols}, ${size}px)`, alignContent:'center', justifyContent:'space-evenly', justifyItems:'center', gap:24, padding:'24px 16px', overflow:'hidden', borderRadius: layout === 'phone' ? 32 : 40, background:'#D9F0FF' };
+    // Rows sit 40px apart: each bubble bobs 10px each way at its own pace and has a 9px edge, so with less room a
+    // bubble could bump the one below it (seen on phones, 2026-12-03). The layout checks measure it.
+    const size = Math.round(Math.max(96, Math.min(L.mode === 'word' ? 230 : 200, avail / cols - 28, (vh - (layout === 'phone' ? 260 : layout === 'phone-landscape' ? 110 : 300)) / rows - 44)));
+    const field = { position:'relative', flex:1, minHeight: layout === 'phone-landscape' ? 0 : 320, display:'grid', gridTemplateColumns:`repeat(${cols}, ${size}px)`, alignContent:'center', justifyContent:'space-evenly', justifyItems:'center', rowGap:40, columnGap:24, padding:'24px 16px', overflow:'hidden', borderRadius: layout === 'phone' ? 32 : 40, background:'#D9F0FF' };
     return h('div', { style: field },
       r.options.map((o, i) => {
         const right = solved && o.label === r.target, bad = wrong.includes(i), gone = this.state.hidden.includes(i), c = PAL[(i + round) % PAL.length];
