@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Word Path: capital I has crossbars,** so it no longer looks like small l (November testing). It's drawn that way
+  wherever a child sees it: the "Ii" tile in Letter names, the word "I" in Word pop, and the answer card. Fredoka
+  is unchanged; a check fails if a capital I ever shows without its bars.
+
 - **Number Path's recording script is complete for now: 101 clips** (was 89). Number bonds can ask with the
   missing number in three places: "Four and how many make seven?", "How many and four make seven?" and "Four and
   three make how many?" (two new lines). "Eleven?" to "twenty?" are in the last batch, ready for bonds to 20 in

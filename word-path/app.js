@@ -9,6 +9,10 @@ import { LV, shuffle, layoutFor, stagePos, stagePath, gsnd, nsnd, showG, prompt 
   SESSION_CHOICES, sessionOver, progressReport, revealFor, codecOffset, hintFor, shouldEase, easeRound, binsOf, binPicture } from './engine.js?v=dev';
 import { SCRIPT, levelSpeech } from './script.js?v=dev';
 import { wordScene, tidyScene } from '../shared/scenes.js?v=dev';
+// Capital I gets crossbars, the way it's taught in print, so it doesn't look like small l: Fredoka draws both as a
+// plain bar (testing, 2026-11). Used wherever a child sees letters: tiles, words and the answer card. (.cap-i in
+// styles.css)
+const capI = t => typeof t === 'string' && t.includes('I') ? t.split(/(I)/).filter(Boolean).map((x, k) => x === 'I' ? h('span', { key: k, className: 'cap-i' }, 'I') : x) : t;
 
 // Gameplay settings (were the editor props in Claude Design)
 const CONFIG = {
@@ -521,8 +525,8 @@ class App extends Component {
               fontFamily:"'Fredoka',system-ui,sans-serif", fontWeight:700, fontSize: Math.round(size * (L.mode === 'word' ? (o.label.length > 6 ? 0.17 : 0.23) : (o.label.length > 2 || L.mode === 'name' ? 0.38 : 0.5))),
               animation: anim
             }
-          }, L.mode === 'name' ? o.label.toUpperCase() + o.label
-            : L.mode === 'word' ? h('span', null, heartPartsAt(o.label, L.stage).map((p, k) => p.tricky ? h('span', { key: k, className: 'tricky' }, p.t) : p.t))  // tricky letters underlined
+          }, L.mode === 'name' ? capI(o.label.toUpperCase() + o.label)
+            : L.mode === 'word' ? h('span', null, heartPartsAt(o.label, L.stage).map((p, k) => p.tricky ? h('span', { key: k, className: 'tricky' }, capI(p.t)) : capI(p.t)))  // tricky letters underlined
             : showG(o.label)));
       }));
   }
@@ -815,7 +819,7 @@ class App extends Component {
         ${v.reveal && html`
           <div class="reveal" aria-live="polite">
             ${v.reveal.pic && html`<img src=${v.reveal.pic} alt="" />`}
-            ${v.reveal.words.map((segs, i) => html`${i > 0 && html`<span class="reveal-dot">·</span>`}<span class="reveal-word">${segs.map(x => html`<span class=${(x.on ? 'on' : '') + (x.heart ? ' tricky' : '')}>${x.t}</span>`)}</span>${segs.some(x => x.heart) && html`<span class="reveal-heart" aria-label="heart word">♥</span>`}`)}
+            ${v.reveal.words.map((segs, i) => html`${i > 0 && html`<span class="reveal-dot">·</span>`}<span class="reveal-word">${segs.map(x => html`<span class=${(x.on ? 'on' : '') + (x.heart ? ' tricky' : '')}>${capI(x.t)}</span>`)}</span>${segs.some(x => x.heart) && html`<span class="reveal-heart" aria-label="heart word">♥</span>`}`)}
           </div>`}
         </div>
 
