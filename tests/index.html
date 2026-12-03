@@ -452,6 +452,12 @@ async function runAll() {
         const small = [...doc().querySelectorAll('main button, main a, .settings-card button')].filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.width < 44 || r.height < 44); });
         if (small.length) issues.push(`${label}: ${small.length} buttons smaller than 44px (${small[0].className})`);
         const blocks = [...doc().querySelectorAll('.np-block:not(.is-gone)')].filter(b => { const r = b.getBoundingClientRect(); return r.width < 60 || r.height < 60; });
+        // Bubbles bob 10px each way at their own pace, with a 9px edge underneath: one above another needs 30px+
+        // (measured with motion stopped, so these are the resting places)
+        const wraps = [...doc().querySelectorAll('.np-bubble-wrap')].map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+        const near = wraps.flatMap((p, i) => wraps.slice(i + 1).map(q => [p, q])).filter(([p, q]) => p.l < q.r && q.l < p.r)
+          .map(([p, q]) => Math.max(q.t - p.b, p.t - q.b)).filter(g => g < 30);
+        if (near.length) issues.push(`${label}: bubbles ${Math.round(near[0])}px apart, so bobbing can bump them together`);
         if (blocks.length) issues.push(`${label}: answer blocks smaller than 60px`);
         const hear = doc().querySelector('.np-hear');
         if (hear) { const r = hear.getBoundingClientRect(); if (r.bottom > ht + 1) issues.push(`${label}: Hear again is below the screen`); }
