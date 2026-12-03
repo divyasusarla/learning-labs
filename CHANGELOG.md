@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Number Path's recording script is complete for now: 101 clips** (was 89). Number bonds can ask with the
+  missing number in three places: "Four and how many make seven?", "How many and four make seven?" and "Four and
+  three make how many?" (two new lines). "Eleven?" to "twenty?" are in the last batch, ready for bonds to 20 in
+  Grade 1. The game still asks the first way until the bond picture can show the other two (next).
+
 - **A new home page** (chosen from mockups, 2026-12-03). The games come first, each card a window onto its game's
   world: Word Path's sky with clouds and letters, Number Path's meadow with a sun, flowers and dice, each with a row
   of its bubbles. Nothing moves on the home page now; the bubbles bob only inside the games. The flask is the

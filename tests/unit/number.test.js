@@ -1,9 +1,9 @@
 // Unit tests for Number Path's rules (number-path/engine.js), its content and its recording script.
 import { LEVELS, STAGES, THINGS, range, levelItems, itemText, CONFUSABLE, heldBack, blockRange, numberChoices, easeRound, makeRound,
   buildRounds, practiceRounds, kindsOf, isRight, levelIntro, promptParts, rightParts, hintFor, modelParts, finishParts, pathParts, levelSpeech,
-  unlocked, nextLevel, progressFor, progressReport, PRACTICE_RULE, num, SOUND_TEST } from '../../number-path/engine.js?v=dev';
+  unlocked, nextLevel, progressFor, progressReport, PRACTICE_RULE, num, SOUND_TEST, BOND_FORMS } from '../../number-path/engine.js?v=dev';
 import { NUMBER_WORDS } from '../../number-path/content.js?v=dev';
-import { SCRIPT, SCRIPT_IDS } from '../../number-path/script.js?v=dev';
+import { SCRIPT, SCRIPT_IDS, AHEAD } from '../../number-path/script.js?v=dev';
 import { seeded, recordAttempt } from '../../shared/learning.js?v=dev';
 import { piece } from '../../shared/audio.js?v=dev';
 import { ok, eq } from './learning.test.js';
@@ -126,6 +126,22 @@ export const tests = [
     eq(makeRound(level('s2-bond'), { key: 'bond:7:4', whole: 7, part: 4 }, { rng: seeded(2) }).answer, 3, 'bond');
     eq(makeRound(level('s2-make10'), { key: 'make10:6', shown: 6 }, { rng: seeded(2) }).answer, 4, 'make 10');
   }],
+  ['number bonds ask with the missing number in three places: second part, first part, the whole (decided 2026-12-03)', () => {
+    const L = level('s2-bond'), it = { key: 'bond:7:4', whole: 7, part: 4 };
+    const [part, first, whole] = BOND_FORMS.map(form => makeRound(L, it, { rng: seeded(3), form }));
+    eq(makeRound(L, it, { rng: seeded(3) }).form, 'part', 'the second part is missing unless asked otherwise');
+    eq(said(promptParts(L, part)), 'four and how many make seven?', 'second part missing');
+    eq(said(promptParts(L, first)), 'How many and four make seven?', 'first part missing');
+    eq(said(promptParts(L, whole)), 'four and three make how many?', 'the whole missing');
+    eq([part.answer, first.answer, whole.answer], [3, 3, 7], 'answers');
+    eq(promptParts(L, first).at(-1).clip, 'num-7-ask', 'first part missing: still ends on "seven?"');
+    eq(said(rightParts(L, first)), 'three and four make seven', 'first part missing: the answer comes first');
+    eq(said(rightParts(L, whole)), 'four and three make seven', 'the whole missing: what was made');
+    for (const r of [part, first, whole]) ok(r.choices.includes(r.answer) && new Set(r.choices).size === L.choices, `${r.form}: ${L.choices} different blocks with the answer`);
+    for (let k = 1; k < 30; k++) { const r = makeRound(L, it, { rng: seeded(k), form: 'whole' }); ok(r.choices.every(x => x >= 2 && x <= 10), `the whole's blocks are 2 to 10 (${r.choices})`); }
+    const h = hintFor(L, whole); eq(h.show, 'all', 'the whole missing: both parts are counted together'); eq(cues(h.parts), [1, 2, 3, 4, 5, 6, 7], 'counted to seven');
+    eq(hintFor(L, first).show, 'rest', 'first part missing: the rest is counted');
+  }],
   ['Count to 10 mixes two kinds of thing in every other round; the count is the same whatever is counted', () => {
     const L = level('s2-count');
     ok(L.mix && !LEVELS.filter(x => x.id !== 's2-count').some(x => x.mix), 'only Count to 10 mixes, after one kind at a time in stage 1');
@@ -216,7 +232,9 @@ export const tests = [
     ok(SCRIPT.every(c => c.text && ['number', 'word', 'line'].includes(c.kind) && c.stage >= 1), 'each clip has text, kind and a stage');
     ok(SCRIPT.length < 120, `a small script to record (${SCRIPT.length} clips)`);
     eq(SCRIPT.filter(c => c.kind === 'number' && !c.id.endsWith('-ask')).length, 21, 'numbers');
-    eq(SCRIPT.filter(c => c.id.endsWith('-ask')).map(c => c.text), ['three?', 'four?', 'five?', 'six?', 'seven?', 'eight?', 'nine?', 'ten?'], 'bond wholes said as questions');
+    eq(SCRIPT.filter(c => c.id.endsWith('-ask')).map(c => c.text), range(3, 20).map(n => `${NUMBER_WORDS[n]}?`), 'bond wholes said as questions, 3 to 20');
+    eq(AHEAD.map(p => p.clip), range(11, 20).map(n => `num-${n}-ask`), 'eleven? to twenty?, recorded ahead for Grade 1 bonds');
+    for (const t of ['How many and', 'make how many?']) ok(SCRIPT.some(c => c.text === t), `the bond question line "${t}"`);
     ok(!SCRIPT.some(c => /fewer/i.test(c.text)), 'no "fewer" left to record');
   }],
 

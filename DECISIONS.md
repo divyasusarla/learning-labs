@@ -133,3 +133,13 @@ Choices someone would otherwise have to reconstruct. Newest first. Word Path's o
 - **Bond levels keep "You found the missing parts."** at the end, until the line can be heard recorded.
 - **No stickers in Number Path yet.** Word Path gives one per level; whether Number Path should is decided once the
   games have been played with the recordings.
+
+## 2026-12-03: Number bonds ask three ways
+
+- **The missing number moves.** Bonds ask for the second part ("Four and how many make seven?"), the first part
+  ("How many and four make seven?") and the whole ("Four and three make how many?"). Always asking for the second
+  part lets a child learn where the answer usually is rather than how the parts and the whole fit together. The
+  rules and the wording are in `number-path/engine.js` (`BOND_FORMS`), so they're in this recording session; the
+  bond picture for the other two forms comes next, with a sourced note in `NUMBER_GAME_RESEARCH.md`.
+- **"Eleven?" to "twenty?" are recorded ahead,** for number bonds to 20 in Grade 1, so one session covers them
+  (`AHEAD` in `number-path/script.js`).
