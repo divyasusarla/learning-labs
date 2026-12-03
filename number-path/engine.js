@@ -4,7 +4,7 @@
 // Pass an rng to anything random so tests are repeatable.
 import { shuffle, pickTargets, isMastered, isLearned, practiceTargets, readyToMoveUp } from '../shared/learning.js?v=dev';
 import { slug } from '../shared/audio.js?v=dev';
-import { NUMBER_WORDS, THINGS, DOTS_ASK, STAGES, LEVELS } from './content.js?v=dev';
+import { NUMBER_WORDS, THINGS, DOTS_ASK, MIX_ASK, STAGES, LEVELS } from './content.js?v=dev';
 
 export { LEVELS, STAGES, THINGS };
 export const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
@@ -13,6 +13,9 @@ export const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_
 // A number is its own recording (num-7), and so is a word (word-apples). Plain strings are lines, recorded under
 // their exact text. Never put a number or word inside a line: use separate pieces (same rule as Word Path).
 export const num = n => ({ t: NUMBER_WORDS[n] ?? String(n), rate: 0.9, clip: `num-${n}` });
+// A number said as a question, voice going up ("…make seven?"): its own recording, as a sentence can't end on a
+// number said flat
+export const numAsk = n => ({ t: `${NUMBER_WORDS[n]}?`, rate: 0.9, clip: `num-${n}-ask` });
 export const wordOf = w => ({ t: w, rate: 0.9, clip: `word-${slug(w)}` });
 export const thingWord = (thing, n) => wordOf(n === 1 ? THINGS[thing].one : THINGS[thing].many);
 const counting = (from, to, gap = 250) => range(from, to).flatMap(i => [{ ...num(i), cue: i }, gap]);
@@ -85,13 +88,23 @@ export function easeRound(r, rng = Math.random) {
 
 // ---- Rounds -----------------------------------------------------------------------------------------
 const thingsFor = L => L.show === 'things' || L.show === 'frame';
+// The kinds of thing a round shows (none for dots and numerals)
+export const kindsOf = r => r.mix ? r.mix.slice(0, 2) : r.thing ? [r.thing] : [];
 // One round for one item. opts.thing, opts.ask and opts.flip fix the random parts (for tests and the script).
-export function makeRound(L, it, { rng = Math.random, mastery = {}, avoid = null, thing, ask, flip } = {}) {
-  let t = null;
-  if (thingsFor(L)) { const pool = Object.keys(THINGS).filter(x => x !== avoid); t = thing ?? pool[Math.floor(rng() * pool.length)]; }
-  const r = { ...it, level: L.id, type: L.type, show: L.show, thing: t };
+// opts.mix (Count to 10): two kinds of thing together, either true (picked at random) or [first, second, how many
+// of the first]. The first kind fills the frame first, the second after it. opts.avoid: the kind (or kinds) the
+// round before showed, so the picture changes.
+export function makeRound(L, it, { rng = Math.random, mastery = {}, avoid = null, thing, ask, flip, mix = false } = {}) {
+  let t = null, mixed = null;
+  const fresh = Object.keys(THINGS).filter(x => ![].concat(avoid ?? []).includes(x));
+  if (thingsFor(L)) t = thing ?? fresh[Math.floor(rng() * fresh.length)];
+  if (mix && L.type === 'count' && t && it.n >= 2) {
+    if (Array.isArray(mix)) { mixed = mix; t = mix[0]; }
+    else { const others = fresh.filter(x => x !== t); mixed = [t, others[Math.floor(rng() * others.length)], 1 + Math.floor(rng() * (it.n - 1))]; }
+  }
+  const r = { ...it, level: L.id, type: L.type, show: L.show, thing: t, ...(mixed && { mix: mixed }) };
   if (L.type === 'compare') {
-    const q = ask ?? (rng() < 0.5 ? 'more' : 'fewer'), f = flip ?? rng() < 0.5;
+    const q = ask ?? (rng() < 0.5 ? 'more' : 'less'), f = flip ?? rng() < 0.5;
     const left = f ? it.b : it.a, right = f ? it.a : it.b;
     const leftWins = q === 'more' ? left > right : left < right;
     return { ...r, ask: q, left, right, answer: leftWins ? 'left' : 'right', choices: ['left', 'right'] };
@@ -100,11 +113,12 @@ export function makeRound(L, it, { rng = Math.random, mastery = {}, avoid = null
   return { ...r, answer, choices: numberChoices(L, it, answer, L.choices, rng, mastery) };
 }
 // A play's rounds: items chosen by pickTargets (never seen, then still learning, then known), the picture changing
-// from round to round. A short list gives fewer rounds; it never repeats an item to fill.
+// from round to round. A short list gives fewer rounds; it never repeats an item to fill. In a level with mix,
+// every other round shows two kinds of thing together.
 export function buildRounds(L, count, rng = Math.random, mastery = {}) {
   const out = []; let avoid = null;
   for (const it of pickTargets(levelItems(L), x => x.key, count, mastery, rng)) {
-    const r = makeRound(L, it, { rng, mastery, avoid }); out.push(r); avoid = r.thing;
+    const r = makeRound(L, it, { rng, mastery, avoid, mix: !!L.mix && out.length % 2 === 1 }); out.push(r); avoid = kindsOf(r);
   }
   return out;
 }
@@ -114,7 +128,7 @@ export function practiceRounds(L, missedKeys, lastKey, rng = Math.random, master
   const items = levelItems(L), out = [];
   for (const k of practiceTargets(missedKeys, lastKey)) {
     const it = items.find(i => i.key === k); if (!it) continue;
-    const r = { ...makeRound(L, it, { rng, mastery, avoid }), practice: true }; out.push(r); avoid = r.thing;
+    const r = { ...makeRound(L, it, { rng, mastery, avoid, mix: !!L.mix && rng() < 0.5 }), practice: true }; out.push(r); avoid = kindsOf(r);
   }
   return out;
 }
@@ -127,11 +141,11 @@ export const SOUND_TEST = [num(1), 200, num(2), 200, num(3)];
 
 export function promptParts(L, r) {
   switch (r.type) {
-    case 'count': return [r.thing ? THINGS[r.thing].ask : DOTS_ASK];
+    case 'count': return [r.mix ? MIX_ASK : r.thing ? THINGS[r.thing].ask : DOTS_ASK];
     case 'find': return ['Find', num(r.n)];
     case 'compare': return [L.show === 'numerals' ? (r.ask === 'more' ? 'Which number is more?' : 'Which number is less?')
-      : (r.ask === 'more' ? 'Which has more?' : 'Which has fewer?')];
-    case 'bond': return [num(r.whole), 'is', num(r.part), 'and how many more?'];
+      : (r.ask === 'more' ? 'Which has more?' : 'Which has less?')];
+    case 'bond': return [num(r.part), 'and how many make', numAsk(r.whole)];
     case 'make10': return ['How many more make ten?'];
   }
   return [];
@@ -139,13 +153,18 @@ export function promptParts(L, r) {
 // Say what was right, not just "yes" (PRINCIPLES.md, "How the games talk to children")
 export function rightParts(L, r) {
   switch (r.type) {
-    case 'count': return r.n > 10 ? [num(10), 'and', num(r.n - 10), 'make', num(r.n)] : r.thing ? [num(r.n), thingWord(r.thing, r.n)] : [num(r.n)];
+    case 'count': {
+      if (r.n > 10) return [num(10), 'and', num(r.n - 10), 'make', num(r.n)];
+      // Two kinds: the parts and the whole ("four apples and three fish make seven")
+      if (r.mix) { const [a, b, k] = r.mix; return [num(k), thingWord(a, k), 'and', num(r.n - k), thingWord(b, r.n - k), 'make', num(r.n)]; }
+      return r.thing ? [num(r.n), thingWord(r.thing, r.n)] : [num(r.n)];
+    }
     case 'find': return ['You found', num(r.n)];
     case 'compare': {
       const [win, lose] = r.answer === 'left' ? [r.left, r.right] : [r.right, r.left];
-      return [num(win), r.ask === 'more' ? 'is more than' : L.show === 'numerals' ? 'is less than' : 'is fewer than', num(lose)];
+      return [num(win), r.ask === 'more' ? 'is more than' : 'is less than', num(lose)];
     }
-    case 'bond': return [num(r.whole), 'is', num(r.part), 'and', num(r.answer)];
+    case 'bond': return [num(r.part), 'and', num(r.answer), 'make', num(r.whole)];
     case 'make10': return [num(r.shown), 'and', num(r.answer), 'make ten.'];
   }
   return [];
@@ -172,7 +191,7 @@ export function hintFor(L, r) {
 export const modelParts = (L, r) => ['Here it is.', 300, num(r.answer), 400, 'Tap it.'];
 
 const FINISH_PRAISE = { count: 'You counted carefully.', find: 'You looked carefully.', compare: 'You looked carefully.',
-  bond: 'You found the missing parts.', make10: 'You found the missing parts.' };
+  bond: 'You found the missing parts.', make10: 'You made ten.' };
 export function finishParts(L, { rest = false, again = false } = {}) {
   return ['You did it!', 400, FINISH_PRAISE[L.type], ...(rest ? [500, 'Great work today! Time for a break.'] : again ? [500, 'Let\'s practise this one again.'] : [])];
 }
@@ -183,12 +202,15 @@ export const pathParts = next => next < 0 ? ['You finished every level!'] : [...
 export function levelSpeech(L) {
   const out = [levelIntro(L), finishParts(L), finishParts(L, { rest: true }), finishParts(L, { again: true }), [PRACTICE_LINE]];
   for (const it of levelItems(L)) {
-    for (const thing of thingsFor(L) ? Object.keys(THINGS) : [undefined]) for (const ask of L.type === 'compare' ? ['more', 'fewer'] : [undefined]) {
+    for (const thing of thingsFor(L) ? Object.keys(THINGS) : [undefined]) for (const ask of L.type === 'compare' ? ['more', 'less'] : [undefined]) {
       const r = makeRound(L, it, { thing, ask, flip: false, rng: () => 0 });
       out.push(promptParts(L, r), rightParts(L, r), hintFor(L, r).parts);
       if (L.type !== 'compare') out.push(modelParts(L, r));   // two cards: after one miss only the answer is left
       if (L.type === 'count' && r.thing) out.push(range(1, r.n).map(num));   // tap to count
     }
+    // Two kinds together: every pair, with one of the first kind (so "one apple" is in) and the rest of the second
+    if (L.mix && it.n >= 2) for (const a of Object.keys(THINGS)) for (const b of Object.keys(THINGS)) if (a !== b)
+      for (const k of [1, it.n - 1]) { const r = makeRound(L, it, { mix: [a, b, k], flip: false, rng: () => 0 }); out.push(promptParts(L, r), rightParts(L, r), hintFor(L, r).parts); }
   }
   return out;
 }

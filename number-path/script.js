@@ -5,6 +5,7 @@ import { piece } from '../shared/audio.js?v=dev';
 import { LEVELS, levelSpeech, pathParts, SOUND_TEST } from './engine.js?v=dev';
 
 const KIND_ORDER = { number: 0, word: 1, line: 2 };
+// num-7 is a number, num-7-ask the same number said as a question ("seven?")
 const kindOf = id => id.startsWith('num-') ? 'number' : id.startsWith('word-') ? 'word' : 'line';
 
 export const SCRIPT = (() => {
@@ -26,6 +27,6 @@ export const SCRIPT = (() => {
   LEVELS.forEach((L, i) => { add(pathParts(i), L.stage); for (const parts of levelSpeech(L)) add(parts, L.stage); });
   add(pathParts(-1), LEVELS[LEVELS.length - 1].stage);
   return [...seen.values()].sort((a, b) => a.stage - b.stage || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]
-    || (a.kind === 'number' ? parseInt(a.id.slice(4), 10) - parseInt(b.id.slice(4), 10) : a.id.localeCompare(b.id)));
+    || (a.kind === 'number' ? parseInt(a.id.slice(4), 10) - parseInt(b.id.slice(4), 10) || a.id.length - b.id.length : a.id.localeCompare(b.id)));
 })();
 export const SCRIPT_IDS = new Set(SCRIPT.map(c => c.id));

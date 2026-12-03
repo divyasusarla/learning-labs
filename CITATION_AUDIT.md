@@ -96,6 +96,10 @@ Made more precise (the claim stands):
 
 ## To check with a library copy
 
+> **Human review required (tabled 2026-12-03).** These need someone reading the full paper; the library copies
+> can't be shared here. Until they're answered, the claims they cover stay as written, with the caveats beside them,
+> and shouldn't be quoted as checked in the proposal.
+
 Short, specific questions. Each takes a minute with the paper open; a yes, a no or the number is all that's needed.
 
 1. **Duncan et al. (2007):** At what ages was later achievement measured (we'd written 7–14)? Did early maths predict later *reading* about as well as early reading did?
@@ -191,6 +195,10 @@ Still without a research source, marked as such in the document:
 - "pure sounds" (structured-literacy practice)
 
 ## To check with a library copy (part 2)
+
+> **Human review required (tabled 2026-12-03).** These need someone reading the full paper; the library copies
+> can't be shared here. Until they're answered, the claims they cover stay as written, with the caveats beside them,
+> and shouldn't be quoted as checked in the proposal.
 
 7. **Kim, Fienup, Draus & Wong (2023):** What exactly was the mastery criterion in each condition? How long after mastery were words checked?
 8. **Seabrook, Brown & Solity (2005), Experiment 3:** Was the reading teaching phonics? What was the schedule (for example, three short sessions a day against one longer one)?
