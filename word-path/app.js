@@ -4,8 +4,8 @@ import { h, html, render, Component } from './vendor/preact-htm.module.js';
 import { LEVELS, STAGES, GRAPHEMES, picSrc, coverage, heartPartsAt } from './content.js?v=dev';
 import { LV, shuffle, layoutFor, stagePos, stagePath, gsnd, nsnd, showG, prompt as speechFor, soundOutParts, buildRounds, isRight,
   unlocked, nextLevel, stageComplete, mapStageFor, doneFromIds, idsFromDone, idsFromV2, playBand, bandStages, bandProgress,
-  itemKey, recordAttempt, today, masteredIn, levelItems, isMastered, modelAfter, modelParts, praiseParts, shouldPractiseAgain, bonusRound,
-  sayId, missParts, finishParts, heroParts, levelLine, TRY_AGAIN, BONUS, LOCKED, HEART_LINE, isHeartLevel, gateQuestion, gateOk,
+  itemKey, recordAttempt, today, masteredIn, levelItems, isMastered, modelAfter, modelParts, praiseParts, shouldPractiseAgain, practiceRounds, PRACTICE_LINE,
+  sayId, missParts, finishParts, heroParts, levelLine, TRY_AGAIN, LOCKED, HEART_LINE, isHeartLevel, gateQuestion, gateOk,
   SESSION_CHOICES, sessionOver, progressReport, revealFor, codecOffset, hintFor, shouldEase, easeRound, binsOf, binPicture } from './engine.js?v=dev';
 import { SCRIPT, levelSpeech } from './script.js?v=dev';
 import { wordScene, tidyScene } from '../shared/scenes.js?v=dev';
@@ -118,9 +118,9 @@ class App extends Component {
     const mastery = recordAttempt(this.state.mastery, key, ok, TEST && Q.get('day') ? Q.get('day') : today());
     this.justMastered = ok && !before && isMastered(mastery[key]);
     if (!TEST) try { localStorage.setItem(MKEY, JSON.stringify(mastery)); } catch (e) {}
-    const target = r.target?.w ?? r.target ?? r.w;  // missed items come back in bonus rounds
+    const target = r.target?.w ?? r.target ?? r.w;  // missed items come back in practice rounds (not misses in practice)
     // a run of first-try misses makes the next rounds easier, until one is right first time (hint ladder)
-    this.setState(s => { const firstTries = s.firstTries.concat(!!ok); return { mastery, answered: true, firstTries, missed: ok ? s.missed : s.missed.concat(target), easy: ok ? false : s.easy || shouldEase(firstTries) }; });
+    this.setState(s => { const firstTries = s.firstTries.concat(!!ok); return { mastery, answered: true, firstTries, missed: ok || r.practice ? s.missed : s.missed.concat(target), easy: ok ? false : s.easy || shouldEase(firstTries) }; });
   }
   save(done) { if (!TEST) try { localStorage.setItem(KEY, JSON.stringify(idsFromDone(done))); } catch (e) {} }
   setAudio(patch) {
@@ -173,7 +173,7 @@ class App extends Component {
       state: () => {
         const s = this.state, L = LV[s.lvl], r = s.rounds[s.round];
         return { screen: s.screen, level: L.n, stage: L.stage + 1, type: L.type, kind: L.kind, mode: L.mode, ask: L.ask, round: s.round, rounds: s.rounds.length, solved: s.solved,
-          target: r ? (r.target?.w ?? r.target ?? r.w) : null, review: !!(r && r.review), bonus: !!(r && r.bonus), missed: s.missed.slice(), hidden: s.hidden.slice(), hintPic: s.hintPic, easy: s.easy, eased: !!(r && r.eased), modelled: s.modelled, misses: s.misses, firstTries: s.firstTries.slice(), options: r && r.options ? r.options.map(o => o.w ?? o.label) : null, mapStage: this.mapStage(), settings: s.settings, done: s.done.slice(), band: s.band };
+          target: r ? (r.target?.w ?? r.target ?? r.w) : null, review: !!(r && r.review), practice: !!(r && r.practice), missed: s.missed.slice(), hidden: s.hidden.slice(), hintPic: s.hintPic, easy: s.easy, eased: !!(r && r.eased), modelled: s.modelled, misses: s.misses, firstTries: s.firstTries.slice(), options: r && r.options ? r.options.map(o => o.w ?? o.label) : null, mapStage: this.mapStage(), settings: s.settings, done: s.done.slice(), band: s.band };
       },
       right: () => this.answer(true),
       wrong: () => this.answer(false),
@@ -427,34 +427,34 @@ class App extends Component {
     const L = LV[i], rounds = this.build(L);
     this.pruneClips(L);
     this.preloadLevel(L);
-    this.setState({ screen:'play', lvl:i, mapStage:null, round:0, rounds, wrong:[], solved:false, sorted:[[],[]], binWrong:null, answered:false, misses:0, modelled:false, firstTries:[], missed:[], cue:null, hidden:[], hintPic:null, easy:false });
+    this.setState({ screen:'play', lvl:i, mapStage:null, round:0, rounds, practice:false, regular:0, wrong:[], solved:false, sorted:[[],[]], binWrong:null, answered:false, misses:0, modelled:false, firstTries:[], missed:[], cue:null, hidden:[], hintPic:null, easy:false });
     // Heart words are explained until the child has finished a heart-word level
     const hearts = isHeartLevel(L) && !LV.some((l, k) => isHeartLevel(l) && this.state.done[k]);
     this.speak(hearts ? [levelLine(L), 700, HEART_LINE, 700, ...this.prompt(L, rounds[0], false, 0)] : this.prompt(L, rounds[0], true));
   }
 
   next() {
-    const { round, rounds, lvl } = this.state, L = LV[lvl];
+    const { round, lvl } = this.state, L = LV[lvl];
+    let rounds = this.state.rounds, practice = this.state.practice, regular = this.state.regular, lead = [];
+    // After the last round, each item missed first time comes back once as practice (engine.js practiceRounds)
+    if (round + 1 >= rounds.length && !practice) {
+      const extra = practiceRounds(L, rounds, this.state.missed, Math.random, this.state.mastery);
+      if (extra.length) { regular = rounds.length; rounds = [...rounds, ...extra]; practice = true; lead = [PRACTICE_LINE, 500]; }
+    }
     if (round + 1 >= rounds.length) {
       const done = this.state.done.slice(); done[lvl] = true; this.save(done);
       const stageDone = stageComplete(L.stage, done);
       this.setState({ screen:'done', done });
-      const again = shouldPractiseAgain(this.state.firstTries);
+      const again = shouldPractiseAgain(this.state.firstTries.slice(0, practice ? regular : undefined));  // practice rounds don't count
       const rest = sessionOver(this.sessionStart, Date.now(), this.state.audio.session);
       this.setState({ restTime: rest });
       this.speak(finishParts(L, { stageDone, rest, again }));
       return;
     }
-    // A bonus round is filled now, from what was missed in this play
     let upcoming = rounds[round + 1], list = rounds;
-    if (upcoming.bonus) {
-      const prev = rounds[round].target?.w ?? rounds[round].target;
-      upcoming = bonusRound(L, this.state.missed, prev, this.state.mastery);
-      list = rounds.slice(); list[round + 1] = upcoming;
-    }
-    if (this.state.easy && !upcoming.eased) { upcoming = easeRound(L, upcoming); if (list === rounds) list = rounds.slice(); list[round + 1] = upcoming; }
-    this.setState({ round: round + 1, rounds: list, wrong:[], solved:false, binWrong:null, answered:false, misses:0, modelled:false, cue:null, hidden:[], hintPic:null });
-    this.speak([...(upcoming.bonus && !rounds[round].bonus ? [BONUS, 500] : []), ...this.prompt(L, upcoming, false, round + 1)]);
+    if (this.state.easy && !upcoming.eased) { upcoming = easeRound(L, upcoming); list = rounds.slice(); list[round + 1] = upcoming; }
+    this.setState({ round: round + 1, rounds: list, practice, regular, wrong:[], solved:false, binWrong:null, answered:false, misses:0, modelled:false, cue:null, hidden:[], hintPic:null });
+    this.speak([...lead, ...this.prompt(L, upcoming, false, round + 1)]);
   }
 
   // Count a miss; after enough misses, show and say the answer instead of letting guessing win
@@ -629,7 +629,7 @@ class App extends Component {
       stageDoneCount: idxs.filter(i => done[i]).length, stageLevelCount: idxs.length,
       canPrev: shown.indexOf(ms) > 0, canNext: shown.indexOf(ms) < shown.length - 1,
       prevStage: () => this.setState({ mapStage: shown[shown.indexOf(ms) - 1] }), nextStage: () => this.setState({ mapStage: shown[shown.indexOf(ms) + 1] }),
-      levelNum: L.n, levelTitle: L.title, roundNum: Math.min(round + 1, rounds.length), roundCount: rounds.length, isBonus: !!(r && r.bonus),
+      levelNum: L.n, levelTitle: L.title, roundNum: Math.min(round + 1, rounds.length), roundCount: rounds.length, isPractice: !!(r && r.practice),
       hintPic: isPlay && !solved && this.state.hintPic ? picSrc(this.state.hintPic) : '',
       reveal: isPlay && solved && r ? (rv => rv && { pic: rv.pic ? picSrc(rv.pic) : '', words: rv.words.map(segs => segs.map(x =>
         ({ t: x.t, heart: !!x.heart, on: x.on || this.state.cue === 'all' || (x.k !== null && x.k === this.state.cue) })) ) })(revealFor(L, r)) : null,
@@ -653,7 +653,7 @@ class App extends Component {
       doneStage: stageDone ? `You finished stage ${dl.stage + 1}!` : '',
       hasNextAfter: lvl + 1 < LV.length && shown.includes(LV[lvl + 1].stage),
       playNext: () => this.start(lvl + 1),
-      practiseAgain: screen === 'done' && !this.state.restTime && shouldPractiseAgain(this.state.firstTries),
+      practiseAgain: screen === 'done' && !this.state.restTime && shouldPractiseAgain(this.state.firstTries.slice(0, this.state.practice ? this.state.regular : undefined)),
       restTime: screen === 'done' && !!this.state.restTime,
       sessionMins: audio.session, sessionOpts: SESSION_CHOICES.map(m => ({ value: String(m), label: m ? `${m} minutes` : 'Off' })),
       onSession: e => this.setAudio({ session: parseFloat(e.target.value) }),
@@ -811,7 +811,7 @@ class App extends Component {
           <div class="progress-stars" style="display:flex;gap:6px;padding:10px 14px;background:#fff;border-radius:999px;flex-shrink:0">
             ${v.progress.map(p => html`<i class="icon-star" style=${`font-size:24px;line-height:1;color:${p.color}`}></i>`)}
           </div>
-          <div class=${v.isBonus ? 'progress-count bonus' : 'progress-count'}>${v.isBonus ? '⭐ Bonus round' : `${v.roundNum} of ${v.roundCount}`}</div>
+          <div class=${v.isPractice ? 'progress-count practice' : 'progress-count'}>${v.isPractice ? 'Practice' : `${v.roundNum} of ${v.roundCount}`}</div>
         </div>
 
         <div class="play-main">

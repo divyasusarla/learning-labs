@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Word Path's practice rounds work like Number Path's.** Levels with fewer items than rounds used to fill the gap
+  with "⭐ Bonus round" extras, even when nothing was missed. Now each item comes up once (levels 1, 2, 4, 24, 29 and
+  35 are a little shorter), and after the last round, each item missed on its first try comes back once, labelled
+  "Practice" and introduced by "Now let's practise the tricky ones." (Number Path's recording, reused). Nothing
+  missed, no practice. Practice rounds don't count towards "Let's practise this one again."
 - **The "Sound on?" check asks once a visit,** not every time a game page loads. Going home and back into a game, or
   the page reloading (iOS reloads pages after switching apps), brought it back each time. Now "I can hear it" is
   remembered until the browser tab is closed, and it counts for both games. Settings → Sound check still runs it.

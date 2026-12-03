@@ -1,6 +1,6 @@
 // Word Path game rules, kept free of screen code so they can be unit-tested (tests/unit/).
 // app.js draws the screens and plays the audio; everything it decides comes from here.
-import { BANDS, readyToMoveUp } from '../shared/learning.js?v=dev';
+import { BANDS, readyToMoveUp, practiceTargets } from '../shared/learning.js?v=dev';
 import { LEVELS, STAGES, GRAPHEMES, EXAMPLE_AT, NAME_SAY, PICS, PICTURE_FLAGS, WORDS, FRY, phonemes, soundSimilarity, confusedWith, CONFUSIONS, heartPartsAt, wordStage, soundStage } from './content.js?v=dev';
 
 // Every level from content.js, plus the screen kind (pop / match / sort) and mode the game uses
@@ -277,11 +277,10 @@ export function makeRound(L, t, flags = {}, rng = Math.random, mastery = {}) {
   }
   return { target: { w: t }, ...flags, options: shuffle([{ w: t }, ...nearOptions(t, L.stage, rng, mastery).map(x => ({ w: x }))], rng) };
 }
-const targetOf = r => r.target?.w ?? r.target;
+const targetOf = r => r.target?.w ?? r.target ?? r.w;  // sort rounds name their picture in w
 
 // The rounds for one play of a level. mastery (optional) steers which items come up; review rounds are marked.
-// When a level has fewer items than rounds, every item comes up once, then the rest are bonus rounds at the end.
-// The app fills each bonus round as it arrives with something missed in this play (bonusTarget).
+// A level with fewer items than rounds plays each once (no filler rounds); practice rounds come after (below).
 export function buildRounds(L, count, rng = Math.random, mastery = {}) {
   if (L.kind === 'sort') {  // sort: every picture once; First sounds may use a new letter pair (sortPair)
     const pair = sortPair(L, mastery, rng);
@@ -291,23 +290,27 @@ export function buildRounds(L, count, rng = Math.random, mastery = {}) {
   if (L.mode === 'rhyme') return cycle(L.pairs, count, rng).map(t => ({ target: t, options: shuffle([t, ...shuffle(L.pairs.filter(x => x.w !== t.w), rng).slice(0, 2)], rng) }));
   const nReview = reviewCount(L, count);
   const own = ownItems(L);
-  const nOwn = Math.min(own.length, count - nReview), nBonus = count - nReview - nOwn;
+  const nOwn = Math.min(own.length, count - nReview);
   const picks = [...pickTargets(own, x => keyFor(L, x), nOwn, mastery, rng).map(t => ({ t, review: false })),
     ...pickReview(L, nReview, mastery, rng).map(t => ({ t, review: true }))];
   const rounds = shuffle(picks, rng).map(({ t, review }) => makeRound(L, t, { review }, rng, mastery));
-  for (let i = 0; i < nBonus; i++) rounds.push(bonusRound(L, [], targetOf(rounds[rounds.length - 1]), mastery, rng));
   return rounds;
 }
-// A bonus round: something missed in this play if there is one (never the item just played), else an item still
-// being learned, else any item
-export function bonusTarget(L, missed, prev, mastery = {}, rng = Math.random) {
-  const own = ownItems(L);
-  const fromMissed = shuffle([...new Set(missed)].filter(x => x !== prev && own.includes(x)), rng);
-  if (fromMissed.length) return fromMissed[0];
-  const ordered = pickTargets(own, x => keyFor(L, x), own.length, mastery, rng).filter(x => x !== prev);
-  return ordered[0] ?? own[0];
+// Practice rounds (decided 2026-12-03, as Number Path's): after the last round, each item missed on its first try
+// comes back once, as a fresh round, never the same item twice in a row (practiceTargets in shared/learning.js).
+// Nothing missed, no practice. rounds: this play's rounds; missed: the targets missed first time, in order.
+export function practiceRounds(L, rounds, missed, rng = Math.random, mastery = {}) {
+  const last = rounds.length ? targetOf(rounds[rounds.length - 1]) : null;
+  return practiceTargets(missed, last).map(t => {
+    const was = rounds.find(r => targetOf(r) === t);
+    if (!was) return null;
+    // sort and rhyme rounds keep their picture and bins; letter and word rounds get fresh options
+    if (L.kind === 'sort') return { ...was, practice: true, review: false };
+    if (L.mode === 'rhyme') return { ...was, options: shuffle(was.options, rng), practice: true, review: false };
+    return { ...makeRound(L, t, {}, rng, mastery), practice: true };
+  }).filter(Boolean);
 }
-export const bonusRound = (L, missed, prev, mastery = {}, rng = Math.random) => makeRound(L, bonusTarget(L, missed, prev, mastery, rng), { bonus: true }, rng, mastery);
+export const PRACTICE_LINE = 'Now let\'s practise the tricky ones.';
 // Is this option the right answer for the round?
 export function isRight(L, r, option) {
   if (L.kind === 'sort') return option === r.bin;
@@ -473,7 +476,7 @@ export function missParts(L, r, option) {
   if (L.mode === 'rhyme') return [word(option.w), 200, 'doesn\'t rhyme with', 200, word(r.target.cue)];
   return ['That one is', 300, word(option.w)];
 }
-export const TRY_AGAIN = 'Try again.', BONUS = 'Bonus round!', LOCKED = 'That level is locked. Finish the one before it.';
+export const TRY_AGAIN = 'Try again.', LOCKED = 'That level is locked. Finish the one before it.';
 
 // ---- Hint ladder (#35) ---------------------------------------------------------------------------
 // A little help first, more if needed: after the first miss (before the answer is shown at modelAfter), the game

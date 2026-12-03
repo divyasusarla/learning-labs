@@ -2,7 +2,7 @@
 // worked out from the levels so the list never falls behind the game. Used by the recorder (tools/record.html)
 // and the checks. Each clip is first needed in one stage; the recorder offers them stage by stage (batches).
 import { LV, mixUpFor, ownItems, sortLetters, SORT_PICS, prompt, praiseParts, modelParts, missParts, finishParts, heroParts, levelLine, reviewItems,
-  sayId, word, OPTION_WORDS, TRY_AGAIN, BONUS, LOCKED, HEART_LINE, isHeartLevel } from './engine.js?v=dev';
+  sayId, word, OPTION_WORDS, TRY_AGAIN, PRACTICE_LINE, LOCKED, HEART_LINE, isHeartLevel } from './engine.js?v=dev';
 import { STAGES, FRY, WORDS, PICS, soundSimilarity, wordStage, soundStage } from './content.js?v=dev';
 import { SOUND_IDS } from './sounds.js?v=dev';
 
@@ -16,7 +16,7 @@ function possibleNear(w) {
 
 // Every speech list a level can produce
 export function levelSpeech(L) {
-  const out = [[levelLine(L)], heroParts(LV.indexOf(L)), [TRY_AGAIN], [BONUS]];
+  const out = [[levelLine(L)], heroParts(LV.indexOf(L)), [TRY_AGAIN], [PRACTICE_LINE]];
   if (isHeartLevel(L)) out.push([HEART_LINE]);
   if (L === LV.at(-1)) out.push(heroParts(-1));
   const lastInStage = LV.filter(l => l.stage === L.stage).at(-1) === L;

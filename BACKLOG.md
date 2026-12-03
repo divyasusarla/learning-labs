@@ -18,8 +18,9 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 - [x] Kindergarten's Word pop limited to the K heart words; the harder words move to Grade 1, Fry's last 100 wait for
       Grade 2 (2026-12-03)
 - [ ] Word Path switches to `shared/` (sound, rules, design tokens), one change at a time
-- [ ] Word Path quick wins from November testing: practice rounds (next). Done: look-alike pairs only once learned;
-      the example-word rule, the sound and its example after every right answer, heart words explained (2026-12-03)
+- [x] Word Path quick wins from November testing: practice rounds instead of bonus rounds, as in Number Path; look-alike
+      pairs only once learned; the example-word rule, the sound and its example after every right answer, heart words
+      explained (2026-12-03)
 
 ## Number Path
 
