@@ -412,7 +412,7 @@ export function modelParts(L, r) {
 // Praise that says what was right (informational, per the rewards research), plus news of a newly mastered item
 // After the first few rounds the explanation is dropped ("Yes!"), so the sound isn't repeated every time, except in
 // Letter sounds and Letter names: there the sound (or name) and its example word come after every right answer, since
-// hearing them together is the point of the level (decided 2026-12-03, from November testing).
+// hearing them together is the point of the level (decided 2026-12-03).
 export const FULL_PRAISE_ROUNDS = 3;
 export function praiseParts(L, r, { modelled = false, mastered = false, n = 0 } = {}) {
   if (modelled) return ['That\'s it.'];
