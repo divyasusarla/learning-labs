@@ -360,6 +360,12 @@ async function runAll() {
           if (overlaps(c.getBoundingClientRect(), ans.getBoundingClientRect())) { issues.push(`${q}: "${c.innerText.trim() || c.getAttribute('aria-label')}" covers an answer`); break; }
         const tiny = answers.filter(el => { const r = el.getBoundingClientRect(); return r.width < 64 || r.height < 64; });
         if (tiny.length) issues.push(`${q}: ${tiny.length} answers smaller than 64px`);
+        // Bubbles bob 10px each way at their own pace, with a 9px edge underneath: one above another needs 30px+
+        // (measured with motion stopped, so these are their resting places)
+        const bobs = [...doc().querySelectorAll('button[style*="wpBob"]')].map(el => el.getBoundingClientRect());
+        const close = bobs.flatMap((a, i) => bobs.slice(i + 1).map(b => [a, b])).filter(([a, b]) => a.left < b.right && b.left < a.right)
+          .map(([a, b]) => Math.max(b.top - a.bottom, a.top - b.bottom)).filter(g => g < 30);
+        if (close.length) issues.push(`${q}: bubbles ${Math.round(close[0])}px apart, so bobbing can bump them together`);
       }
       expect(!issues.length, issues.join('\n'));
     } finally { frame.style.width = ''; frame.style.height = ''; frame.style.aspectRatio = ''; }

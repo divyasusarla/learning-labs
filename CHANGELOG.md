@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Word Path's bubbles no longer bump into each other on phones:** rows of bubbles are 40px apart (they were 24px,
+  and each bubble bobs 10px each way). Same size bubbles, same bobbing. The layout checks measure it at all four sizes.
+
 - **Number Path's top bar, settings and About now match Word Path's.** The top bar has the same buttons in the same
   places: home and the name on the left; Map, levels finished (a star and "3/13", where Word Path shows its
   stickers) and Settings on the right. Settings opens Word Path's grown-ups sum and settings card inside the game
