@@ -282,7 +282,7 @@ export function heartPartsAt(w, stage) {
 // The stage that teaches a sight word's regular sounds (0 when every letter is tricky); -1 if it doesn't parse
 export const heartStage = w => { const s = heartSounds(w); return !s ? -1 : s.length ? Math.max(...s.map(g => soundStage(g) ?? 99)) : 0; };
 // Word pop levels: each stage's level gets the sight words whose regular sounds are taught by then, most common
-// first, up to 25 words in the first two stages and 50 after; the last level (Word boss) takes everything left.
+// first (SIGHT_CAP: up to 25 words in the first two stages and 50 after).
 // The most common words come early (EARLY_SIGHT). A word can also come no more than one level before its place in the frequency list (so a rare word that happens
 // to be all tricky letters, like "people", doesn't land in Word pop 1).
 export const SIGHT_CAP = [25, 25, 50, 50, 50, 50];
@@ -292,13 +292,33 @@ export const frequencyLevel = w => { const r = FRY.indexOf(w); const k = BAND_EN
 // letters show as tricky until then): children meet "the", "you" and "was" in almost every sentence.
 export const EARLY_SIGHT = { the: 0, you: 0, was: 0, said: 0, he: 0, we: 0, my: 0, she: 1, they: 1, are: 1, for: 1, have: 1, what: 1, be: 1 };
 export const sightStage = w => EARLY_SIGHT[w] ?? Math.max(heartStage(w), frequencyLevel(w) - 1);
+// Heart words by band (decided 2026-12-03, LEARNING_DESIGN.md "Heart words by band"):
+// - Kindergarten's Word pops use only the Kindergarten heart words: Fry's 50 most common words and the standards' own
+//   examples (RF.K.3c), the ones whose regular sounds stages 1–4 teach (the rest, like "that" and "with", come in
+//   Grade 1). That's fewer new words than Kindergarten has Word pops, so from Word pop 3 each level also reviews
+//   every Kindergarten heart word met so far.
+// - Grade 1's Word pops take the rest of Fry's first 200, the last one (Word boss) everything left of them. Fry's
+//   last 100 wait for Grade 2's levels.
+// fresh: the words a level brings in for the first time; pool: everything it practises.
+export const K_SIGHT_EXAMPLES = ['the', 'of', 'to', 'you', 'she', 'my', 'is', 'are', 'do', 'does'];
+export const K_SIGHT = FRY.filter((w, i) => i < 50 || K_SIGHT_EXAMPLES.includes(w));
+export const K_REVIEW_FROM = 2;     // Kindergarten's Word pop 3 onwards (counting from 0) also reviews
+export const G1_SIGHT_END = 200;    // Grade 1 practises Fry's first 200
 {
-  const left = [...FRY], levels = LEVELS.filter(l => l.type === 'sight');
-  levels.forEach((l, k) => {
-    const take = k === levels.length - 1 ? left.slice() : left.filter(w => sightStage(w) <= l.stage).slice(0, SIGHT_CAP[k] ?? 50);
-    l.pool = take; l.tiles = take.length >= 40 ? 5 : 4;
-    for (const w of take) left.splice(left.indexOf(w), 1);
+  const left = [...FRY], levels = LEVELS.filter(l => l.type === 'sight'), byFry = (a, b) => FRY.indexOf(a) - FRY.indexOf(b);
+  const take = (l, words) => { for (const w of words) left.splice(left.indexOf(w), 1); l.fresh = words; };
+  const kPops = levels.filter(l => l.band === 'k'), g1Pops = levels.filter(l => l.band === 'g1');
+  kPops.forEach((l, k) => {
+    take(l, left.filter(w => K_SIGHT.includes(w) && sightStage(w) <= l.stage).slice(0, SIGHT_CAP[levels.indexOf(l)]));
+    l.pool = k < K_REVIEW_FROM ? l.fresh : kPops.slice(0, k + 1).flatMap(x => x.fresh).sort(byFry);
   });
+  const g1Words = FRY.slice(0, G1_SIGHT_END);
+  g1Pops.forEach((l, k) => {
+    const open = left.filter(w => g1Words.includes(w));
+    take(l, k === g1Pops.length - 1 ? open : open.filter(w => sightStage(w) <= l.stage).slice(0, SIGHT_CAP[levels.indexOf(l)] ?? 50));
+    l.pool = l.fresh;
+  });
+  for (const l of levels) l.tiles = l.pool.length >= 40 ? 5 : 4;
 }
 
 // Words with a picture whose sounds are all taught by the given stage

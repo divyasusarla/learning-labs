@@ -194,9 +194,11 @@ async function runAll() {
     const seen = await stepStages(w, 0, STAGES.length - 1);
     return `levels per stage: ${seen.join(', ')}`;
   });
-  await check('Bands: Grade 2 has no levels yet, so it plays Grade 1', async () => {
+  await check('Bands: Grade 2 has no levels yet, so it plays Grade 1, and Settings says so', async () => {
     const w = await load('band=g2');
     expect(w.wp.state().mapStage === STAGES.findIndex(st => st.band === 'g1'), 'Grade 2 did not open on stage 5');
+    await load('band=g2&screen=settings');
+    expect(/Word Path has Kindergarten and Grade 1 so far\. Grade 2 levels are planned\./.test(text()), 'Grade 2 note missing');
   });
   await check('Bands: with Kindergarten finished, the map says so and the last level has no Next level', async () => {
     let w = await load(`done=${K_LEVELS}`);
@@ -215,6 +217,7 @@ async function runAll() {
     expect([...sel.options].map(o => o.text).join('|') === 'Kindergarten|Grade 1|Grade 2', 'band options wrong');
     expect(/Kindergarten shows stages 1–4\. Grade 1 starts at stage 5; the earlier stages are still there to replay\./.test(text()), 'band line missing');
     expect(!/You might try the next band/.test(text()), 'next band suggested with nothing done');
+    expect(!/Grade 2 levels are planned/.test(text()), 'Grade 2 note showing for Kindergarten');
     sel.value = 'g1'; sel.dispatchEvent(new Event('change', { bubbles: true }));
     await waitFor(() => w.wp.state().band === 'g1', 1000, 'the band to change');
     w.wp.go('map');
@@ -799,12 +802,13 @@ async function runAll() {
     expect(!/undefined|NaN/.test(text()), 'a level number didn\'t resolve');
     return `${w.checklistReady.sections} sections, ${w.checklistReady.items} items`;
   });
-  await check('Heart words page: shows every sight word in its Word pop level', async () => {
+  await check('Heart words page: shows every sight word once, in the Word pop that brings it in or waiting for Grade 2', async () => {
     frame.src = '../tools/hearts.html';
     const w = await waitFor(() => frame.contentWindow.heartsReady && frame.contentWindow, 6000, 'the heart words page');
     expect(w.heartsReady.words === 300 && w.heartsReady.levels === LEVELS.filter(l => l.type === 'sight').length, `${w.heartsReady.words} words in ${w.heartsReady.levels} levels`);
     expect(doc().querySelectorAll('.w b').length > 0, 'no tricky letters shown');
-    return `${w.heartsReady.words} words, ${w.heartsReady.hearts} heart words`;
+    expect(w.heartsReady.waiting === 100, `${w.heartsReady.waiting} words waiting for Grade 2`);
+    return `${w.heartsReady.words} words, ${w.heartsReady.hearts} heart words, ${w.heartsReady.waiting} waiting for Grade 2`;
   });
   await check('Picture review page: shows every picture', async () => {
     frame.src = '../tools/pictures.html';

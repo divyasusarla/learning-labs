@@ -8,7 +8,7 @@ import { LV, layoutFor, stagePos, buildRounds, isRight, nearOptions, cycle, shuf
   bonusTarget, bonusRound, PICTURE_WORDS, FULL_PRAISE_ROUNDS, likeParts, LIKE, HEART_LINE, isHeartLevel,
   sayId, wordId, slug, rhymes, ownItems, sortPair, sortLetters, SORT_PICS, binPicture, binsOf, hintFor, shouldEase, easeRound, EASE_AFTER, codecOffset, KEEP_LEAD, mixUpFor, heldApart, wordsHeldApart, OPTION_WORDS, spell, revealFor, gateQuestion, gateOk, progressReport, itemLabel, PRACTICE_RULE, missParts, finishParts, heroParts, TRY_AGAIN, BONUS, LOCKED,
   SESSION_CHOICES, sessionOver, WORD_BANDS, playBand, bandStages, bandLevels, bandProgress } from '../../engine.js?v=dev';
-import { LEVELS, STAGES, GRAPHEMES, PICS, PICTURE_FLAGS, WORDS, FRY, CONFUSIONS, confusedWith, wordStage, heartParts, heartSounds, heartStage, sightStage, isHeart, heartPartsAt, EARLY_SIGHT, soundStage, heartTokens, SIGHT_CAP, coverage, decodableBy, phonemes, soundSimilarity } from '../../content.js?v=dev';
+import { LEVELS, STAGES, GRAPHEMES, PICS, PICTURE_FLAGS, WORDS, FRY, K_SIGHT, K_REVIEW_FROM, G1_SIGHT_END, CONFUSIONS, confusedWith, wordStage, heartParts, heartSounds, heartStage, sightStage, isHeart, heartPartsAt, EARLY_SIGHT, soundStage, heartTokens, SIGHT_CAP, coverage, decodableBy, phonemes, soundSimilarity } from '../../content.js?v=dev';
 import { SOUND_IDS } from '../../sounds.js?v=dev';
 import { SCRIPT, SCRIPT_IDS, BATCHES } from '../../script.js?v=dev';
 
@@ -124,13 +124,25 @@ export const tests = [
     for (const w of FRY) { ok(heartSounds(w) !== null, `"${w}" doesn't parse`); eq(heartParts(w).map(p => p.t).join(''), w, `"${w}" marking`); }
     ok(!isHeart('and') && isHeart('said'), 'isHeart');
   }],
-  ['heart words: Word pop levels hold every sight word once, in the stage that teaches its regular sounds', () => {
-    const sight = LV.filter(l => l.type === 'sight'), all = sight.flatMap(l => l.pool);
-    eq(all.length, FRY.length, 'every word'); eq(new Set(all).size, FRY.length, 'no repeats');
+  ['heart words: each Word pop brings in new words once, most common first, in the stage that teaches their regular sounds', () => {
+    const sight = LV.filter(l => l.type === 'sight'), fresh = sight.flatMap(l => l.fresh), byFry = (a, b) => FRY.indexOf(a) - FRY.indexOf(b);
+    eq(new Set(fresh).size, fresh.length, 'no word brought in twice');
+    eq(fresh.slice().sort(byFry), FRY.filter((w, i) => i < G1_SIGHT_END || K_SIGHT.includes(w)), 'Fry\'s first 200 and the standards\' examples, all brought in');
     sight.forEach((l, k) => {
-      if (k < sight.length - 1) { ok(l.pool.length <= SIGHT_CAP[k], `${l.title}: ${l.pool.length} words`); for (const w of l.pool) ok(sightStage(w) <= l.stage && (w in EARLY_SIGHT || heartStage(w) <= l.stage), `${l.title}: "${w}" needs stage ${sightStage(w) + 1}`); }
-      eq(l.pool.slice().sort((a, b) => FRY.indexOf(a) - FRY.indexOf(b)), l.pool, `${l.title}: most common first`);
+      if (k < sight.length - 1) { ok(l.fresh.length <= SIGHT_CAP[k], `${l.title}: ${l.fresh.length} new words`); for (const w of l.fresh) ok(sightStage(w) <= l.stage && (w in EARLY_SIGHT || heartStage(w) <= l.stage), `${l.title}: "${w}" needs stage ${sightStage(w) + 1}`); }
+      eq(l.fresh.slice().sort(byFry), l.fresh, `${l.title}: most common first`); eq(l.pool.slice().sort(byFry), l.pool, `${l.title}: pool most common first`);
     });
+  }],
+  ['heart words: Kindergarten\'s Word pops use only Kindergarten heart words, and from Word pop 3 review them all; Fry\'s last 100 wait for Grade 2', () => {
+    const kPops = LV.filter(l => l.type === 'sight' && l.band === 'k'), g1Pops = LV.filter(l => l.type === 'sight' && l.band === 'g1');
+    for (const w of ['the', 'of', 'to', 'you', 'she', 'my', 'is', 'are', 'do', 'does']) ok(K_SIGHT.includes(w), `standards' example "${w}"`);
+    ok(K_SIGHT.length === 52 && FRY.slice(0, 50).every(w => K_SIGHT.includes(w)), 'Fry\'s first 50 plus my and does');
+    for (const l of kPops) for (const w of l.pool) ok(K_SIGHT.includes(w), `${l.title}: "${w}" isn't a Kindergarten heart word`);
+    kPops.forEach((l, k) => eq(new Set(l.pool), new Set(k < K_REVIEW_FROM ? l.fresh : kPops.slice(0, k + 1).flatMap(x => x.fresh)), `${l.title}: ${k < K_REVIEW_FROM ? 'new words only' : 'new words and every earlier Kindergarten one'}`));
+    ok(kPops.at(-1).pool.length >= 40, 'Word pop 4 reviews them all');
+    for (const l of g1Pops) eq(l.pool, l.fresh, `${l.title}: Grade 1 brings in new words only`);
+    const placed = new Set(LV.filter(l => l.type === 'sight').flatMap(l => l.pool));
+    ok(FRY.slice(G1_SIGHT_END).every(w => !placed.has(w) || K_SIGHT.includes(w)), 'a word past Fry\'s first 200 is in play');
   }],
   ['heart words: the most common words come early, with untaught letters shown as tricky', () => {
     const at = (w, st) => heartPartsAt(w, st).map(p => p.tricky ? `[${p.t}]` : p.t).join('');

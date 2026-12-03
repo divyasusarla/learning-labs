@@ -1055,6 +1055,7 @@ class App extends Component {
                 ${v.bandOpts.map(b => html`<option value=${b.id}>${b.name}</option>`)}
               </select>
               <span class="settings-hint">Kindergarten shows stages 1–4. Grade 1 starts at stage 5; the earlier stages are still there to replay.</span>
+              ${v.band === 'g2' && html`<span class="settings-hint">Word Path has Kindergarten and Grade 1 so far. Grade 2 levels are planned.</span>`}
               ${v.bandReady && html`<span class="settings-hint band-ready">Every Kindergarten level is finished and most of it is known. You might try the next band.</span>`}
             </label>
             <label class="settings-field">Suggest a break after

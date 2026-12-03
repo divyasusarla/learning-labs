@@ -116,11 +116,9 @@ its promise pills.
 7. **Bands in Word Path's Settings** (grown-ups only, not spoken): under "Band", "Kindergarten shows stages 1–4.
    Grade 1 starts at stage 5; the earlier stages are still there to replay." Once Kindergarten is finished and mostly
    known: "Every Kindergarten level is finished and most of it is known. You might try the next band." (the Grown-ups
-   page's line, reused).
-
-### For review: band wording not built yet
-
-- Word Path's Settings, when Grade 2 is picked: "Word Path has Kindergarten and Grade 1 so far. Grade 2 levels are
-  planned."
-- The Grown-ups page's band hint now only speaks for Number Path ("Number Path has the Kindergarten band so far. Grade
-  1 and 2 levels are planned."). With Word Path following the band, it needs a line for both games.
+   page's line, reused). When Grade 2 is picked: "Word Path has Kindergarten and Grade 1 so far. Grade 2 levels are
+   planned." *(Approved 2026-12-03.)*
+8. **The Grown-ups page's band hint** for Grade 1 or 2 speaks for both games: "Word Path follows the band:
+   Kindergarten shows stages 1–4, Grade 1 starts at stage 5. Number Path has Kindergarten so far; Grade 1 and 2
+   levels are planned." *(Approved 2026-12-03; it used to speak only for Number Path. Number Path's own Settings keep
+   "Number Path has the Kindergarten band so far. Grade 1 and 2 levels are planned.")*
