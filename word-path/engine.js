@@ -1,6 +1,6 @@
 // Word Path game rules, kept free of screen code so they can be unit-tested (tests/unit/).
 // app.js draws the screens and plays the audio; everything it decides comes from here.
-import { LEVELS, STAGES, GRAPHEMES, NAME_SAY, PICS, PICTURE_FLAGS, WORDS, FRY, phonemes, soundSimilarity, confusedWith, CONFUSIONS, heartPartsAt, wordStage, soundStage } from './content.js?v=dev';
+import { LEVELS, STAGES, GRAPHEMES, EXAMPLE_AT, NAME_SAY, PICS, PICTURE_FLAGS, WORDS, FRY, phonemes, soundSimilarity, confusedWith, CONFUSIONS, heartPartsAt, wordStage, soundStage } from './content.js?v=dev';
 
 // Every level from content.js, plus the screen kind (pop / match / sort) and mode the game uses
 export const LV = LEVELS.map(l => ({ ...l,
@@ -70,6 +70,16 @@ export const sayId = t => `say-${slug(t)}`;
 export const wordId = w => `word-${slug(w)}`;
 export const word = (w, rate = 0.8) => ({ t: w, rate, clip: wordId(w) });
 export const levelLine = L => `Level ${L.n}. ${L.title}.`;
+// The example word for a sound, said where the sound is in it (EXAMPLE_AT in content.js): "like in sun",
+// "like at the end of duck", "like in the middle of rain"
+export const LIKE = { start: 'like in', end: 'like at the end of', middle: 'like in the middle of' };
+export function likeParts(g) {
+  const ex = GRAPHEMES[g]?.ex;
+  return ex ? [LIKE[EXAMPLE_AT[g] ?? 'start'], word(ex)] : [];
+}
+// Heart words, explained the first time a child plays a heart-word level (until they finish one; decided 2026-12-03)
+export const HEART_LINE = 'The heart shows the tricky part. We learn that part by heart.';
+export const isHeartLevel = L => L.kind === 'pop' && L.mode === 'word';
 
 // The spoken question for a round. Parts: strings, {t, rate, clip}, or numbers (pause in ms).
 // n: the round number (0-based). The question is always asked in full: only praise shortens in later rounds
@@ -79,7 +89,7 @@ const slowWord = w => word(w, 0.6);
 export function prompt(L, r, first, n = 0) {
   const pre = first ? [levelLine(L), 700] : [];
   if (L.kind === 'pop') {
-    if (L.mode === 'sound') { const gr = GRAPHEMES[r.target]; return [...pre, r.target.length > 1 ? 'Find the letters that say' : 'Find the letter that says', 500, gsnd(r.target), 500, 'like in', word(gr.ex)]; }
+    if (L.mode === 'sound') return [...pre, r.target.length > 1 ? 'Find the letters that say' : 'Find the letter that says', 500, gsnd(r.target), 500, ...likeParts(r.target)];
     if (L.mode === 'name') return [...pre, 'Find the letter', 400, nsnd(r.target)];
     return [...pre, 'Pop the word.', 400, slowWord(r.target), 700, slowWord(r.target)];
   }
@@ -400,7 +410,9 @@ export function modelParts(L, r) {
   return ['Here it is.', 300, word(r.target.w), 400, 'Tap it.'];
 }
 // Praise that says what was right (informational, per the rewards research), plus news of a newly mastered item
-// After the first few rounds the explanation is dropped ("Yes!"), so the sound isn't repeated every time.
+// After the first few rounds the explanation is dropped ("Yes!"), so the sound isn't repeated every time, except in
+// Letter sounds and Letter names: there the sound (or name) and its example word come after every right answer, since
+// hearing them together is the point of the level (decided 2026-12-03).
 export const FULL_PRAISE_ROUNDS = 3;
 export function praiseParts(L, r, { modelled = false, mastered = false, n = 0 } = {}) {
   if (modelled) return ['That\'s it.'];
@@ -408,8 +420,8 @@ export function praiseParts(L, r, { modelled = false, mastered = false, n = 0 } 
   const short = n >= FULL_PRAISE_ROUNDS;
   if (L.kind === 'sort') return short ? ['Yes!', ...extra] : ['Yes!', 300, word(r.w), 200, L.ask === 'has' ? 'has' : 'starts with', 300, gsnd(binsOf(L, r)[r.bin]), ...extra];
   if (L.kind === 'pop') {
-    if (L.mode === 'sound') return short ? ['Yes!', ...extra] : ['Yes! That says', 300, gsnd(r.target), ...extra];
-    if (L.mode === 'name') return ['Yes! That\'s', 300, nsnd(r.target), ...extra];
+    if (L.mode === 'sound') return ['Yes! That says', 300, gsnd(r.target), 300, ...likeParts(r.target), ...extra];
+    if (L.mode === 'name') return ['Yes! That\'s', 300, nsnd(r.target), 300, ...likeParts(r.target), ...extra];
     return ['Yes!', 300, slowWord(r.target), ...extra];
   }
   if (L.mode === 'rhyme') return ['Yes!', 300, word(r.target.cue), 300, word(r.target.w), ...extra];

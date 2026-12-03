@@ -381,20 +381,23 @@ async function runAll() {
   });
 
   // ---- Recorder
-  await check('Recorder: Number Path\'s page lists every clip in its 3 batches; with no game chosen it asks which', async () => {
+  await check('Recorder: Number Path\'s page lists every clip in its 3 batches, anything not recorded yet first; with no game chosen it asks which', async () => {
     await blank();
     frame.src = '../tools/record.html?game=number-path';
     const w = await waitFor(() => frame.contentWindow.recorderReady?.game && frame.contentWindow, 6000, 'the recorder');
     expect(w.recorderReady.clips === SCRIPT.length, `${w.recorderReady.clips} clips, expected ${SCRIPT.length}`);
-    expect(w.recorderReady.batches === 3, `${w.recorderReady.batches} batches`);
-    expect(doc().querySelectorAll('#nav button').length === SCRIPT.filter(c => c.stage === 1).length, 'the first batch shows stage 1\'s clips');
+    const have = new Set((await (await fetch('../number-path/audio/manifest.json')).json()).clips || []);
+    const fresh = have.size ? SCRIPT.filter(c => !have.has(c.id)).map(c => c.id) : [];
+    expect(JSON.stringify([...w.recorderReady.notRecorded].sort()) === JSON.stringify([...fresh].sort()), `not recorded yet: ${w.recorderReady.notRecorded.join(', ')}`);
+    expect(w.recorderReady.batches === 3 + (fresh.length ? 1 : 0), `${w.recorderReady.batches} batches`);
+    expect(doc().querySelectorAll('#nav button').length === (fresh.length || SCRIPT.filter(c => c.stage === 1).length), 'the first batch shows what isn\'t recorded yet, or stage 1');
     expect(doc().title === 'Number Path recorder', `title "${doc().title}"`);
     expect(doc().getElementById('importer').textContent.startsWith('python3 number-path/tools/import_audio.py'), 'how to import');
     const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
     await blank();
     frame.src = '../tools/record.html';
     await waitFor(() => frame.contentWindow.recorderReady && frame.contentDocument.body.textContent.includes('Which game?'), 4000, 'the game choice');
-    return `${w.recorderReady.clips} clips`;
+    return `${w.recorderReady.clips} clips, ${fresh.length} not recorded yet`;
   });
   await check('Recorder processing: trims the take, evens the volume, warns on bad takes, zips', async () => {
     await blank();

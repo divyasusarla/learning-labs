@@ -5,7 +5,8 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 ## Next
 
 - [x] **Review the copy** (COPY.md, decided 2026-12-03)
-- [ ] Record Number Path's 101 clips (numbers 0–20, 3–20 as questions, 9 words, about 50 lines)
+- [ ] Record Number Path's 101 clips (numbers 0–20, 3–20 as questions, 9 words, about 50 lines). 89 in
+      (2026-12-03); 12 left: "How many and", "make how many?" and "eleven?" to "twenty?" (the recorder opens on them)
 - [x] A recorder page for Number Path (`tools/record.html?game=number-path`) and its importer
 - [ ] Word Path switches to the shared recorder and its own copy goes
 - [x] **Move Word Path in** (`word-path/`), keeping its history
@@ -15,8 +16,8 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 - [x] Capital I and small l look alike in Fredoka: capital I now has crossbars wherever a child sees it (2026-12-03)
 - [ ] Word Path switches to `shared/` (sound, rules, design tokens) and the band picker (K band: Word Pop limited
       to the K heart words), one change at a time
-- [ ] Word Path quick wins from November testing: practice rounds, look-alike pairs only once learned, the
-      example-word rule, "like in", heart word explanation (drafts to review first)
+- [ ] Word Path quick wins from November testing: practice rounds (next). Done: look-alike pairs only once learned;
+      the example-word rule, the sound and its example after every right answer, heart words explained (2026-12-03)
 
 ## Number Path
 

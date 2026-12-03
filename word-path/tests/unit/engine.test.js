@@ -5,7 +5,7 @@ import { LV, layoutFor, stagePos, buildRounds, isRight, nearOptions, cycle, shuf
   stageComplete, mapStageFor, doneFromIds, idsFromDone, idsFromV2, prompt, soundOutParts,
   MASTERY_RULE, itemKey, recordAttempt, isMastered, levelItems, masteredIn, today,
   modelAfter, modelParts, praiseParts, shouldPractiseAgain, pickTargets, reviewItems, reviewCount,
-  bonusTarget, bonusRound, PICTURE_WORDS, FULL_PRAISE_ROUNDS,
+  bonusTarget, bonusRound, PICTURE_WORDS, FULL_PRAISE_ROUNDS, likeParts, LIKE, HEART_LINE, isHeartLevel,
   sayId, wordId, slug, rhymes, ownItems, sortPair, sortLetters, SORT_PICS, binPicture, binsOf, hintFor, shouldEase, easeRound, EASE_AFTER, codecOffset, KEEP_LEAD, mixUpFor, heldApart, wordsHeldApart, OPTION_WORDS, spell, revealFor, gateQuestion, gateOk, progressReport, itemLabel, PRACTICE_RULE, missParts, finishParts, heroParts, TRY_AGAIN, BONUS, LOCKED,
   SESSION_CHOICES, sessionOver } from '../../engine.js?v=dev';
 import { LEVELS, STAGES, GRAPHEMES, PICS, PICTURE_FLAGS, WORDS, FRY, CONFUSIONS, confusedWith, wordStage, heartParts, heartSounds, heartStage, sightStage, isHeart, heartPartsAt, EARLY_SIGHT, soundStage, heartTokens, SIGHT_CAP, coverage, decodableBy, phonemes, soundSimilarity } from '../../content.js?v=dev';
@@ -532,12 +532,34 @@ export const tests = [
     eq(praiseParts(S, { target: 'sh' }, { modelled: true }), ["That's it."], 'after the answer was shown');
     ok(praiseParts(level('sight'), { target: 'said' }).some(p => p.t === 'said'), 'sight word praise says the word');
   }],
-  ['feedback: after the first few rounds, sort and letter-sound praise is just "Yes!"', () => {
-    const S = level('sounds'), T = level('sort');
-    ok(praiseParts(S, { target: 'sh' }, { n: FULL_PRAISE_ROUNDS - 1 }).some(p => p.clip === 'sh'), 'early rounds explain');
-    eq(praiseParts(S, { target: 'sh' }, { n: FULL_PRAISE_ROUNDS }), ['Yes!'], 'later sound praise');
+  ['feedback: after the first few rounds, sort praise is just "Yes!"; letter sounds and names say the sound and its example every time', () => {
+    const S = level('sounds'), N = level('names'), T = level('sort');
+    const said = parts => parts.filter(p => typeof p !== 'number').map(p => typeof p === 'string' ? p : p.clip);
+    for (const n of [0, FULL_PRAISE_ROUNDS, 9]) {
+      eq(said(praiseParts(S, { target: 's' }, { n })), ['Yes! That says', GRAPHEMES.s.clip, 'like in', 'word-sun'], `sound praise, round ${n + 1} (decided 2026-12-03)`);
+      ok(said(praiseParts(N, { target: N.pool[0] }, { n })).some(x => Object.values(LIKE).includes(x)), `name praise has its example, round ${n + 1}`);
+    }
+    eq(said(praiseParts(S, { target: 'ck' })).slice(2), ['like at the end of', 'word-duck'], 'ck: like at the end of duck');
     eq(praiseParts(T, T.items[0], { n: FULL_PRAISE_ROUNDS }), ['Yes!'], 'later sort praise');
     ok(praiseParts(S, { target: 'sh' }, { n: 7, mastered: true }).includes('You know that one now!'), 'mastery news still said');
+  }],
+  ['example words: "like in" when the word starts with the sound, else where the sound is (decided 2026-12-03)', () => {
+    const at = g => likeParts(g)[0];
+    eq([at('s'), at('ck'), at('ll'), at('x'), at('ng'), at('ee'), at('ai'), at('a_e'), at('oo')],
+      ['like in', 'like at the end of', 'like at the end of', 'like at the end of', 'like at the end of', 'like at the end of', 'like in the middle of', 'like in the middle of', 'like in the middle of'], 'where');
+    for (const [g, v] of Object.entries(GRAPHEMES)) if (v.ex) {
+      const p = likeParts(g); eq(p[1].clip, wordId(v.ex), `${g}: its example word`);
+      ok(v.ex.startsWith(g) === (p[0] === 'like in'), `${g}: "${p[0]} ${v.ex}"`);
+    }
+    for (const L of LV.filter(l => l.type === 'sounds')) for (const g of L.pool) {
+      const q = prompt(L, { target: g }, false); ok(q.includes(likeParts(g)[0]), `level ${L.n}: the question for ${g} says where`);
+    }
+  }],
+  ['heart words are explained in heart-word levels, and only there', () => {
+    const hearts = LV.filter(isHeartLevel);
+    ok(hearts.length && hearts.every(l => l.kind === 'pop' && l.mode === 'word'), 'Word pop levels');
+    ok(!LV.filter(l => !isHeartLevel(l)).some(l => l.mode === 'word' && l.kind === 'pop'), 'no other level');
+    ok(SCRIPT.some(c => c.text === HEART_LINE), 'the line is in the recording script');
   }],
   ['prompts: the sorting question is always asked in full, in every round (level 8 "Yes! mmmm")', () => {
     for (const T of LV.filter(l => l.kind === 'sort')) for (const n of [0, 1, 2, 5, 9]) {

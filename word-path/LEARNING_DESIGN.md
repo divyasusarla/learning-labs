@@ -58,7 +58,7 @@ Three bands, one per grade from kindergarten to grade 2. The labels are a guide,
 
 ### Why this split
 
-- Today's game runs straight from kindergarten letters into grade 1 patterns. A kindergartner reached level 20 in testing and found it too hard (2026-11): the K band ends with the letters and three-letter words, and its Word pop stays with K heart words.
+- Today's game runs straight from kindergarten letters into grade 1 patterns. In the standards, kindergarten covers each letter's main sound and hearing the sounds in three-letter words (RF.K.2–3); consonant digraphs (sh, ch, th), final -e and vowel teams are grade 1 (RF.1.3), where Ehri's full alphabetic phase begins. So the K band ends with the letters and three-letter words, and its Word pop stays with K heart words.
 - Consonant blends sit at the start of grade 1, where the standards and Ehri's full alphabetic phase put them.
 
 ## Where content comes from
@@ -68,6 +68,12 @@ Three bands, one per grade from kindergarten to grade 2. The labels are a guide,
 - **Sight words:** Fry's first 300 (Fry, 1980). For a product, review against the Dolch list or public word-frequency data (see FUTURE.md).
 - **Pictures:** Noto Emoji (Apache 2.0). **Fonts and icons:** Fredoka (SIL OFL), Lucide (ISC).
 - **Speech sounds:** recorded by the project author.
+- **Example words** ("s, like in sun") start with their sound where a picturable word does. Where none does, the
+  game says where the sound is: "ck, like at the end of duck", "ai, like in the middle of rain" (`EXAMPLE_AT` in
+  content.js; the content check enforces it). In Letter sounds and Letter names, the sound or name and its example
+  come after every right answer, not only the first few (2026-12-03).
+- **Heart words** are explained to the child in the first heart-word level ("The heart shows the tricky part. We
+  learn that part by heart."), and to grown-ups on the About page.
 
 ## Literature review (R1, first pass)
 

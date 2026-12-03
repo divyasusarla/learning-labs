@@ -30,6 +30,13 @@ export const GRAPHEMES = {
   oo: g('oo-moon', 'oo', .7, 'moon'),   ow: g('ow', 'ow', .7, 'cow'),        oi: g('oi', 'oy', .7, 'coin'),
   ar: g('ar', 'ar', .7, 'car'),         or: g('or', 'or', .7, 'fork'),       er: g('er', 'er', .7, 'her')
 };
+// Where the example word has the sound, when it doesn't start with it (decided 2026-12-03): "ck, like at the end of
+// duck", "ai, like in the middle of rain". Every other sound's example starts with it ("s, like in sun"). The
+// content check makes sure no example is missing here.
+export const EXAMPLE_AT = {
+  ck: 'end', ll: 'end', x: 'end', th: 'end', ng: 'end', ee: 'end', ar: 'end', ow: 'end', er: 'end',
+  a_e: 'middle', i_e: 'middle', o_e: 'middle', u_e: 'middle', ai: 'middle', oa: 'middle', oo: 'middle', oi: 'middle', or: 'middle'
+};
 export const NAME_SAY = { a:'ay', b:'bee', c:'see', d:'dee', e:'ee', f:'eff', g:'jee', h:'aitch', i:'eye', j:'jay', k:'kay', l:'el', m:'em',
   n:'en', o:'oh', p:'pee', q:'cue', r:'ar', s:'ess', t:'tee', u:'you', v:'vee', w:'double you', x:'ex', y:'why', z:'zee' };
 
@@ -331,6 +338,9 @@ export function coverage({ levels = LEVELS, graphemes = GRAPHEMES, pics = PICS, 
     return base ? taughtBy[base[0]] : undefined;
   };
   const named = new Set(levels.filter(l => l.type === 'names').flatMap(l => l.pool));
+  // Example words start with their sound, or EXAMPLE_AT says where the sound is ("like at the end of duck")
+  for (const [gr, v] of Object.entries(graphemes)) if (v.ex && !v.ex.startsWith(gr) && !EXAMPLE_AT[gr]) problems.push(`"${gr}": its example word "${v.ex}" doesn't start with it, so EXAMPLE_AT needs to say where the sound is`);
+  for (const gr of Object.keys(EXAMPLE_AT)) if (!graphemes[gr]?.ex) problems.push(`EXAMPLE_AT lists "${gr}", which has no example word`);
 
   for (const ch of 'abcdefghijklmnopqrstuvwxyz') {
     if (!Object.keys(taughtBy).some(gr => gr.replace('_', '').includes(ch))) problems.push(`No letter-sounds level teaches "${ch}"`);

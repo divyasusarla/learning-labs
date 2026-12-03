@@ -6,6 +6,22 @@
   wherever a child sees it: the "Ii" tile in Letter names, the word "I" in Word pop, and the answer card. Fredoka
   is unchanged; a check fails if a capital I ever shows without its bars.
 
+- **Word Path: example words say where the sound is, and the heart is explained** (wording approved 2026-12-03):
+  - "ck, like at the end of duck" and "ai, like in the middle of rain"; sounds whose example starts with them keep
+    "like in" ("s, like in sun"). The content check makes sure every example is one or the other.
+  - Letter sounds and Letter names say the sound or name and its example after every right answer: "Yes! That says
+    /s/, like in sun." (it used to become just "Yes!" after round 3).
+  - The first heart-word level explains the heart: "The heart shows the tricky part. We learn that part by heart."
+    The About page says what heart words are, for grown-ups.
+  - Three new lines to record. Word Path's recorder now opens on a "Not recorded yet" batch with just those.
+  - `LEARNING_DESIGN.md`: the reason the K band stops at stage 4 now rests on the standards and Ehri's phases alone.
+
+- **Number Path's first 89 recordings are in** (2026-12-03): the numbers 0 to 20, the questions "three?" to
+  "ten?", the words and the lines, each trimmed and evened out, with a small .m4a copy. The game plays them in place
+  of the device voice. Twelve are still to record (the two new bond lines and "eleven?" to "twenty?", added after
+  this batch was made): the recorder now opens on a **"Not recorded yet"** batch listing the clips the game
+  doesn't have yet, so nothing gets missed.
+
 - **Number Path's recording script is complete for now: 101 clips** (was 89). Number bonds can ask with the
   missing number in three places: "Four and how many make seven?", "How many and four make seven?" and "Four and
   three make how many?" (two new lines). "Eleven?" to "twenty?" are in the last batch, ready for bonds to 20 in
