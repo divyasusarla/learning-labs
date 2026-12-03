@@ -39,8 +39,8 @@ Three bands, one per grade from kindergarten to grade 2. The labels are a guide,
 
 ### How bands work
 
-- **A grown-up picks the band** (K, 1 or 2) in Settings, behind the grown-up gate. No placement test for now. The map shows that band's stages; earlier bands stay open for review.
-- **Moving up:** when a band's levels are finished and most of its items are known, the level complete screen suggests the next band for a grown-up to switch on. The game never moves a child up by itself. *(Wording to be reviewed before it's built.)*
+- **A grown-up picks the band** (K, 1 or 2) in Settings, behind the grown-up gate. No placement test for now. The map shows that band's stages; earlier bands stay open for review. *(Built 2026-12-03: Kindergarten shows stages 1–4; Grade 1 starts at stage 5 with stages 1–4 open to replay; Grade 2 plays Grade 1 until it has levels. The band is the same choice for every game.)*
+- **Moving up:** when a band's levels are finished and most of its items are known, the level complete screen suggests the next band for a grown-up to switch on. The game never moves a child up by itself. *(Built so far: Settings shows "Every Kindergarten level is finished and most of it is known. You might try the next band." The level complete version isn't built; its wording is still to review.)*
 - **The same design for the number game**, so a family or teacher uses both the same way.
 
 ### The bands

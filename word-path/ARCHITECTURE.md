@@ -32,6 +32,7 @@ index.html ──loads──▶ app.js (screens, audio, test mode)
 7. **Progress report** (`progressReport` in engine.js, `reportView` in app.js): built on demand from finished levels and the mastery store; nothing extra is saved.
 8. **Grown-up gate** (`gateQuestion`): Settings and the report sit behind a sum.
 9. **Finishing a level** (`next` on the last round): the level is marked done and saved by id; the level complete screen shows the sticker, how many items are known, and Practise again or Time for a break when they apply.
+10. **Bands** (`playBand`, `bandStages`, `bandLevels`, `bandProgress`): the grown-up's band decides which stages the map and sticker book show, where play starts and which levels are open (`unlocked`, `nextLevel` and `mapStageFor` take the band).
 
 ## State and storage
 
@@ -40,6 +41,8 @@ index.html ──loads──▶ app.js (screens, audio, test mode)
 | Finished levels | `wordpath-lab.v3` | List of level ids; old `v2` saves migrate automatically |
 | Mastery | `wordpath-lab.mastery.v1` | `{ "blend:cat": [{ day, ok }, …] }`, last 8 attempts per item |
 | Settings | `wordpath-lab.audio` | Voice, volume, talking speed, session length |
+| Band | `learning-labs.settings.v1` (`band`) | Shared with Number Path and the Grown-ups page: `k`, `g1` or `g2` |
+| Band check | `wordpath-lab.bands` | Set the first time Word Path loads with bands; a child who'd already finished Grade 1 levels was moved to Grade 1 then |
 | Checklist marks | `wordpath-checklist.v1` | Used only by `tools/checklist.html` |
 
 Test mode (`?test`) never reads or writes any of these.

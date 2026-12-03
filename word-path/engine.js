@@ -1,5 +1,6 @@
 // Word Path game rules, kept free of screen code so they can be unit-tested (tests/unit/).
 // app.js draws the screens and plays the audio; everything it decides comes from here.
+import { BANDS, readyToMoveUp } from '../shared/learning.js?v=dev';
 import { LEVELS, STAGES, GRAPHEMES, EXAMPLE_AT, NAME_SAY, PICS, PICTURE_FLAGS, WORDS, FRY, phonemes, soundSimilarity, confusedWith, CONFUSIONS, heartPartsAt, wordStage, soundStage } from './content.js?v=dev';
 
 // Every level from content.js, plus the screen kind (pop / match / sort) and mode the game uses
@@ -315,15 +316,49 @@ export function isRight(L, r, option) {
 
 // ---- Progress ------------------------------------------------------------------------------------
 // done: one true/false per level, in LV order
-export const unlocked = (i, done, unlockAll = false) => unlockAll || i === 0 || !!done[i - 1] || !!done[i];
-export const nextLevel = done => done.findIndex(d => !d);
+// band: the grade band a grown-up picked (see Bands below); left out, the whole game is one path, as before bands
+export function unlocked(i, done, unlockAll = false, band = null) {
+  if (unlockAll) return true;
+  if (band !== null) {
+    const b = rank(playBand(band)), r = rank(LV[i].band);
+    if (r !== b) return r < b;                 // earlier bands are open to replay; later ones aren't on the map
+    if (i === bandLevels(band)[0]) return true;  // a band starts open
+  }
+  return i === 0 || !!done[i - 1] || !!done[i];
+}
+// The next level to play: the first one not finished (in the band, when there is one); -1 when all are
+export const nextLevel = (done, band = null) => band === null ? done.findIndex(d => !d) : bandLevels(band).find(i => !done[i]) ?? -1;
 export const stageComplete = (stage, done) => LV.every((l, i) => l.stage !== stage || done[i]);
-// The stage the map shows: the one picked, else the stage of the next level to play
-export const mapStageFor = (done, picked = null) => {
-  if (picked !== null) return picked;
-  const next = nextLevel(done);
-  return next < 0 ? STAGES.length - 1 : LV[next].stage;
+// The stage the map shows: the one picked (if the band shows it), else the stage of the next level to play,
+// else the band's last stage
+export const mapStageFor = (done, picked = null, band = null) => {
+  const shown = band === null ? STAGES.map((s, i) => i) : bandStages(band);
+  if (picked !== null && shown.includes(picked)) return picked;
+  const next = nextLevel(done, band);
+  return next < 0 ? shown.at(-1) : LV[next].stage;
 };
+
+// ---- Bands (decided 2026-11-29; LEARNING_DESIGN.md, "Developmental bands") -------------------------
+// A grown-up picks the band in Settings; it's the same choice for every game (learning-labs.settings.v1).
+// Kindergarten shows stages 1–4. Grade 1 starts at stage 5, and the earlier stages stay open to replay. A band
+// Word Path has no levels for yet (Grade 2) plays the one before it.
+const rank = b => BANDS.findIndex(x => x.id === b);
+export const WORD_BANDS = BANDS.map(b => b.id).filter(b => LV.some(l => l.band === b));
+export const playBand = chosen => [...WORD_BANDS].reverse().find(b => rank(b) <= rank(chosen)) ?? WORD_BANDS[0];
+// The stages on the map: the band's own and every earlier band's
+export const bandStages = band => STAGES.map((s, i) => i).filter(i => rank(STAGES[i].band) <= rank(playBand(band)));
+// The band's own levels (indexes into LV), in play order
+export const bandLevels = band => LV.map((l, i) => i).filter(i => LV[i].band === playBand(band));
+// Ready for the next band: every level in this band finished and most of its items known (readyToMoveUp, shared
+// with Number Path). Only suggested when Word Path has levels in the next band.
+export function bandProgress(band, done, store = {}, rule = MASTERY_RULE) {
+  const b = playBand(band), idx = bandLevels(b);
+  const items = [...new Set(idx.flatMap(i => levelItems(LV[i])))];
+  const known = items.filter(k => isMastered(store[k], rule)).length, levelsDone = idx.filter(i => done[i]).length;
+  const next = BANDS[rank(b) + 1]?.id;
+  return { band: b, levelsDone, levelCount: idx.length, known, items: items.length,
+    ready: WORD_BANDS.includes(next) && readyToMoveUp(levelsDone, idx.length, known, items.length) };
+}
 // Saved progress is the list of finished level ids, so adding or reordering levels keeps it right
 export const doneFromIds = ids => { const s = new Set(ids); return LV.map(l => s.has(l.id)); };
 export const idsFromDone = done => LV.filter((l, i) => done[i]).map(l => l.id);

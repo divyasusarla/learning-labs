@@ -172,32 +172,34 @@ const read = words => ({ type: 'read', title: 'Read it', words: words.split(' ')
 const sight = title => ({ type: 'sight', title, pool: [], tiles: 4 });
 const rhyme = () => ({ type: 'rhyme', title: 'Rhyme time', pairs: RHYMES });
 
+// band: the grade band each stage belongs to (LEARNING_DESIGN.md, "Developmental bands"): Kindergarten is the single
+// letters and three-letter words (stages 1–4), Grade 1 starts with sh, ch, th and ng (stages 5–7). Grade 2 has none yet.
 export const STAGES = [
-  { title: 'Stage 1', sounds: 's a t p i n', levels: [
+  { title: 'Stage 1', band: 'k', sounds: 's a t p i n', levels: [
     sounds('s a t p i n'), names('s a t p i n'),
     sort('start', 's', 'p', ['sock snake sandwich star six', 'pen pizza pear penguin popcorn'], 'First sounds: s or p'),
     blend('pan pin ant tap nap'), sight('Word pop 1') ] },
-  { title: 'Stage 2', sounds: 'm d g o c k ck', levels: [
+  { title: 'Stage 2', band: 'k', sounds: 'm d g o c k ck', levels: [
     sounds('m d g o c k ck'), names('m d g o c k'),
     sort('start', 'm', 'd', ['mouse monkey milk mushroom map', 'duck door dolphin drum'], 'First sounds: m or d'),
     blend('cat dog map pig cap can sock'), read('cat dog map pig cap pan pin ant'), sight('Word pop 2') ] },
-  { title: 'Stage 3', sounds: 'e u r h b f l', levels: [
+  { title: 'Stage 3', band: 'k', sounds: 'e u r h b f l', levels: [
     sounds('e u r h b f l'), names('e u r h b f l'),
     sort('start', 'b', 'f', ['banana bear balloon bell bus', 'fox frog fire fork'], 'First sounds: b or f'),
     blend('bed sun bug hen rat bus nut hat bat leg net log ten cup pen'), rhyme(), sight('Word pop 3') ] },
-  { title: 'Stage 4', sounds: 'j v w x y z qu', levels: [
+  { title: 'Stage 4', band: 'k', sounds: 'j v w x y z qu', levels: [
     sounds('j v w x y z qu'), names('j v w x y z q'),
     sort('start', 'j', 'v', ['jellyfish juice jeans jar', 'violin volcano vase vest'], 'First sounds: j or v'),
     blend('jet van web fox box six'), read('jet van web fox box six bed bug hat'), sight('Word pop 4') ] },
-  { title: 'Stage 5', sounds: 'sh ch th ng', levels: [
+  { title: 'Stage 5', band: 'g1', sounds: 'sh ch th ng', levels: [
     sounds('sh ch th ng'),
     sort('start', 'sh', 'ch', ['sheep shoe shirt shark shell', 'cheese cherries chair chocolate'], 'sh or ch'),
     blend('ship fish dish shell chick bath ring king wing cash'), read('ship fish chick bath ring king'), sight('Word pop 5') ] },
-  { title: 'Stage 6', sounds: 'a_e i_e o_e u_e', levels: [
+  { title: 'Stage 6', band: 'g1', sounds: 'a_e i_e o_e u_e', levels: [
     sounds('a_e i_e o_e u_e', 'Magic e'),
     sort('has', 'a', 'a_e', ['cat map hat bat cap', 'game snake whale'], 'Short a or long a'),
     blend('cake kite bone cube rose nose bike five game snake'), read('cake kite bone cube nose bike five'), sight('Word pop 6') ] },
-  { title: 'Stage 7', sounds: 'ee oa ai oo ow oi ar or er', levels: [
+  { title: 'Stage 7', band: 'g1', sounds: 'ee oa ai oo ow oi ar or er', levels: [
     sounds('ee oa ai oo ow oi ar or er', 'Vowel teams'),
     sort('has', 'ee', 'oa', ['tree feet sheep cheese', 'goat coat soap'], 'ee or oa'),
     blend('bee tree feet sheep boat goat rain snail moon spoon cow owl coin car star fork corn'),
@@ -206,7 +208,7 @@ export const STAGES = [
 
 // Every level in play order, numbered from 1, with its stage and sticker
 // id: stable name for saved progress (stage + level type, e.g. "s2-blend"), so adding or reordering levels keeps progress right
-export const LEVELS = STAGES.flatMap((st, si) => st.levels.map(l => ({ ...l, stage: si, id: `s${si + 1}-${l.type}` }))).map((l, i) => ({ ...l, n: i + 1, sticker: STICKERS[i] }));
+export const LEVELS = STAGES.flatMap((st, si) => st.levels.map(l => ({ ...l, stage: si, band: st.band, id: `s${si + 1}-${l.type}` }))).map((l, i) => ({ ...l, n: i + 1, sticker: STICKERS[i] }));
 STAGES.forEach((st, si) => { st.first = LEVELS.findIndex(l => l.stage === si); st.count = st.levels.length; });
 
 // ---- When each sound is taught, and which words a child can decode by then -----------------------
@@ -378,6 +380,12 @@ export function coverage({ levels = LEVELS, graphemes = GRAPHEMES, pics = PICS, 
     if (l.type === 'sounds') for (const gr of l.pool) if (!graphemes[gr]) problems.push(`${where}: unknown sound "${gr}"`);
     if (l.type === 'sight' && l.pool.length < l.tiles) problems.push(`${where}: fewer words than tiles`);
   }
+  // Bands: every level has one, and play order never goes back to an earlier band
+  const BAND_ORDER = ['k', 'g1', 'g2'];  // as BANDS in shared/learning.js
+  levels.forEach((l, i) => {
+    if (!BAND_ORDER.includes(l.band)) problems.push(`Level ${i + 1} (${l.title}): unknown band "${l.band}"`);
+    else if (i > 0 && BAND_ORDER.indexOf(l.band) < BAND_ORDER.indexOf(levels[i - 1].band)) problems.push(`Level ${i + 1} (${l.title}): band "${l.band}" comes after a later band`);
+  });
   if (fry.length !== 300) problems.push(`Fry list has ${fry.length} words, expected 300`);
   // Heart words: every sight word is marked, and its regular letters are sounds the game teaches
   for (const w of fry) {

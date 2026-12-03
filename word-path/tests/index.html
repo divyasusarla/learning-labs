@@ -43,7 +43,7 @@
 import { SOUNDS } from '../sounds.js';
 import { tests as unitTests } from './unit/engine.test.js';
 import { LEVELS, STAGES, STICKERS, coverage, allPictureFiles, decodableBy, phonemes, soundSimilarity } from '../content.js';
-import { PICTURE_WORDS, OPTION_WORDS, codecOffset, KEEP_LEAD } from '../engine.js?v=dev';
+import { PICTURE_WORDS, OPTION_WORDS, codecOffset, KEEP_LEAD, LV, bandLevels, levelItems } from '../engine.js?v=dev';
 import { SCRIPT, SCRIPT_IDS } from '../script.js?v=dev';
 const levelOf = type => LEVELS.find(l => l.type === type).n;
 const usedClips = new Map();   // clip id -> where the game got it ('recording' or 'voice')
@@ -163,18 +163,69 @@ async function runAll() {
     expect(/Stage 1/.test(text()), 'stage title missing');
     const m = missingIcons().concat(brokenPictures()); expect(!m.length, `missing: ${m.join(', ')}`);
   });
-  await check('Map: the arrows step through every stage, each with its own levels', async () => {
-    const w = await load('');
+  // Bands: Kindergarten (the default) shows stages 1–4; Grade 1 starts at stage 5 and keeps stages 1–4 to replay
+  const K_STAGES = STAGES.filter(st => st.band === 'k').length, K_LEVELS = LEVELS.filter(l => l.band === 'k').length;
+  const stepStages = async (w, from, to) => {
     const seen = [];
-    for (let k = 0; k < STAGES.length; k++) {
+    for (let k = from; k <= to; k++) {
       await waitFor(() => w.wp.state().mapStage === k, 1000, `stage ${k + 1}`);
       const n = doc().querySelectorAll('button[aria-label^="Level "]').length;
       expect(n === STAGES[k].count, `stage ${k + 1} shows ${n} levels, expected ${STAGES[k].count}`);
       seen.push(n);
-      if (k < STAGES.length - 1) doc().querySelector('button[aria-label="Next stage"]').click();
+      const next = doc().querySelector('button[aria-label="Next stage"]');
+      if (k < to) next.click(); else expect(next.disabled, `Next stage still works on stage ${k + 1}`);
     }
+    return seen;
+  };
+  await check('Map (Kindergarten): the arrows step through stages 1 to 4, each with its own levels, and stop there', async () => {
+    const w = await load('');
+    expect(w.wp.state().band === 'k', 'test mode should start in Kindergarten');
+    const seen = await stepStages(w, 0, K_STAGES - 1);
+    expect(new RegExp(`Stage ${K_STAGES} of ${K_STAGES}`).test(text().replace(/\s+/g, ' ')), `"Stage ${K_STAGES} of ${K_STAGES}" missing`);
     const m = missingIcons().concat(brokenPictures()); expect(!m.length, `missing: ${m.join(', ')}`);
     return `levels per stage: ${seen.join(', ')}`;
+  });
+  await check('Map (Grade 1): opens on stage 5 with its first level next; the arrows reach every stage, 1 to 7', async () => {
+    const w = await load('band=g1');
+    const g1 = STAGES.findIndex(st => st.band === 'g1');
+    expect(w.wp.state().mapStage === g1, `opened on stage ${w.wp.state().mapStage + 1}`);
+    expect(text().includes(`Level ${STAGES[g1].first + 1}: ${LEVELS[STAGES[g1].first].title}`), 'Next up is not stage 5\'s first level');
+    for (let k = g1; k > 0; k--) { doc().querySelector('button[aria-label="Previous stage"]').click(); await waitFor(() => w.wp.state().mapStage === k - 1, 1000, `stage ${k}`); }
+    const seen = await stepStages(w, 0, STAGES.length - 1);
+    return `levels per stage: ${seen.join(', ')}`;
+  });
+  await check('Bands: Grade 2 has no levels yet, so it plays Grade 1', async () => {
+    const w = await load('band=g2');
+    expect(w.wp.state().mapStage === STAGES.findIndex(st => st.band === 'g1'), 'Grade 2 did not open on stage 5');
+  });
+  await check('Bands: with Kindergarten finished, the map says so and the last level has no Next level', async () => {
+    let w = await load(`done=${K_LEVELS}`);
+    expect(w.wp.state().mapStage === K_STAGES - 1, `map on stage ${w.wp.state().mapStage + 1}`);
+    expect(/You finished every level!/.test(text()), 'finished message missing');
+    w = await load(`screen=done&level=${K_LEVELS}`);
+    expect(!/Next level/.test(text()), 'Next level offered past Kindergarten');
+    w = await load(`screen=done&level=${K_LEVELS}&band=g1`);
+    expect(/Next level/.test(text()), 'Grade 1 should go on to stage 5');
+  });
+  await check('Bands: Settings has the band picker; changing it changes the map, and test mode saves nothing', async () => {
+    const before = localStorage.getItem('learning-labs.settings.v1');
+    const w = await load('screen=settings');
+    const sel = [...doc().querySelectorAll('.settings-field')].find(f => /^Band/.test(f.innerText.trim()))?.querySelector('select');
+    expect(sel, 'no Band picker in Settings');
+    expect([...sel.options].map(o => o.text).join('|') === 'Kindergarten|Grade 1|Grade 2', 'band options wrong');
+    expect(/Kindergarten shows stages 1–4\. Grade 1 starts at stage 5; the earlier stages are still there to replay\./.test(text()), 'band line missing');
+    expect(!/You might try the next band/.test(text()), 'next band suggested with nothing done');
+    sel.value = 'g1'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    await waitFor(() => w.wp.state().band === 'g1', 1000, 'the band to change');
+    w.wp.go('map');
+    await waitFor(() => w.wp.state().mapStage === STAGES.findIndex(st => st.band === 'g1'), 1000, 'the map to open on stage 5');
+    expect(localStorage.getItem('learning-labs.settings.v1') === before, 'test mode saved the band');
+  });
+  await check('Bands: once Kindergarten is finished and mostly known, Settings suggests the next band', async () => {
+    const w = await load(`screen=settings&done=${K_LEVELS}`);
+    const day = d => ({ day: `2026-12-0${d}`, ok: true });
+    w.wp.setMastery(Object.fromEntries(bandLevels('k').flatMap(i => levelItems(LV[i])).map(k => [k, [day(1), day(2), day(2)]])));
+    await waitFor(() => /Every Kindergarten level is finished and most of it is known\. You might try the next band\./.test(text()), 1000, 'the next-band note');
   });
   await check('Map: after finishing stage 1, it opens on stage 2 with its first level next', async () => {
     const w = await load(`done=${STAGES[0].count}`);
@@ -191,13 +242,14 @@ async function runAll() {
     doc().querySelector('button[aria-label="Hear it"]').click();
     await waitFor(() => w.wp.spoken().some(t => t.includes(LEVELS[2].title)), 2000, 'the level name to be spoken');
   });
-  await check('Sticker book: none earned shows every sticker locked', async () => {
+  await check('Sticker book (Kindergarten): none earned shows every sticker locked', async () => {
     await load('screen=stickers');
-    expect(/My stickers/.test(text()) && text().includes(`0/${LEVELS.length}`), 'header or count wrong');
-    expect(doc().querySelectorAll('i.icon-lock').length === LEVELS.length, `expected ${LEVELS.length} locked stickers`);
+    const K = LEVELS.filter(l => l.band === 'k').length;
+    expect(/My stickers/.test(text()) && text().includes(`0/${K}`), 'header or count wrong (Kindergarten shows its own stickers)');
+    expect(doc().querySelectorAll('i.icon-lock').length === K, `expected ${K} locked stickers`);
   });
-  await check('Sticker book: all earned shows every sticker with its name and picture', async () => {
-    await load(`screen=stickers&done=${LEVELS.length}`);
+  await check('Sticker book (Grade 1, so every stage): all earned shows every sticker with its name and picture', async () => {
+    await load(`screen=stickers&band=g1&done=${LEVELS.length}`);
     expect(text().includes(`${LEVELS.length}/${LEVELS.length}`), 'count wrong');
     for (const st of STICKERS) expect(text().includes(st.name), `missing sticker ${st.name}`);
     await sleep(300);
@@ -353,7 +405,7 @@ async function runAll() {
     frame.style.width = `${wd}px`; frame.style.height = `${ht}px`; frame.style.aspectRatio = 'auto';
     try {
       const issues = [];
-      for (const q of ['done=8', 'level=1', 'level=3', 'level=9', 'level=10', 'level=11', 'level=30', 'screen=done&level=9', 'screen=stickers&done=14', 'screen=settings', 'screen=gate', 'screen=report', 'screen=report&demo', 'screen=soundcheck', 'screen=about']) {
+      for (const q of ['done=8', 'level=1', 'level=3', 'level=9', 'level=10', 'level=11', 'level=30', 'screen=done&level=9', 'screen=stickers&done=14', 'band=g1', 'screen=stickers&band=g1&done=30', 'screen=settings', 'screen=gate', 'screen=report', 'screen=report&demo', 'screen=soundcheck', 'screen=about']) {
         const scrolls = /stickers|settings|about|report|soundcheck/.test(q);   // long pages may scroll down, never sideways
         const w = await load(q);
         // measure where things end up, not mid-animation (bubbles fly in from below; hidden tabs pause animations)

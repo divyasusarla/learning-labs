@@ -137,3 +137,9 @@ Why Word Path is built the way it is. Each entry: the decision, why, what else w
 - **Considered:** Andika for the capital I only (it has crossbars, but its square ends look out of place among Fredoka's round letters); Fredoka's alternate glyphs (none for I).
 - **Revisit:** if the font changes.
 
+### 27. Bands: Kindergarten shows stages 1–4, Grade 1 starts at stage 5 (2026-12-03)
+- **Decision:** a grown-up picks the band in Settings (Kindergarten, Grade 1 or Grade 2). Kindergarten shows stages 1–4: the map, the sticker book and "Next level" stop there, and finishing them says "You finished every level!". Grade 1 opens on stage 5 with its first level open; stages 1–4 stay on the map, all open to replay. Grade 2 has no levels yet, so it plays Grade 1. The band is one choice for every game, saved with the other shared settings (`learning-labs.settings.v1`), so the Grown-ups page, Number Path and Word Path agree. When a band is finished and most of it is known (`readyToMoveUp`, the same rule as Number Path), Settings suggests the next band; the grown-up decides.
+- **Why:** LEARNING_DESIGN.md, "Developmental bands": the game ran straight from kindergarten letters into grade 1 patterns. Kindergarten is the default, as everywhere in Learning Labs.
+- **Migration:** a child who had already finished Grade 1 levels before bands would have lost their place on a Kindergarten map. The first time Word Path loads with bands, such a child is put in Grade 1 (once: `wordpath-lab.bands` records it), and from then on the band is only the grown-up's choice.
+- **Not yet:** Word pop in Kindergarten still includes words past the Kindergarten heart words (Word pop 3 and 4); how to limit it is a content question for the user. The level complete screen doesn't suggest the next band yet (its wording is to review).
+- **Revisit:** when Grade 2 has levels, or if grown-ups want to pick a starting stage within a band.

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Word Path follows the band** a grown-up picks in Settings (the same choice as the Grown-ups page and Number
+  Path). Kindergarten shows stages 1–4: the map, the sticker book and Next level stop there. Grade 1 opens on stage
+  5, with stages 1–4 still there to replay. Grade 2 plays Grade 1 until it has levels. Once Kindergarten is finished
+  and most of it is known, Settings suggests the next band. A child who had already finished Grade 1 levels is put in
+  Grade 1 the first time, so nobody loses their place. Still to come: keeping Kindergarten's Word pop to the
+  Kindergarten heart words.
+
 - **Word Path: capital I has crossbars,** so it no longer looks like small l. It's drawn that way
   wherever a child sees it: the "Ii" tile in Letter names, the word "I" in Word pop, and the answer card. Fredoka
   is unchanged; a check fails if a capital I ever shows without its bars.

@@ -3,12 +3,14 @@
 import { h, html, render, Component } from './vendor/preact-htm.module.js';
 import { LEVELS, STAGES, GRAPHEMES, picSrc, coverage, heartPartsAt } from './content.js?v=dev';
 import { LV, shuffle, layoutFor, stagePos, stagePath, gsnd, nsnd, showG, prompt as speechFor, soundOutParts, buildRounds, isRight,
-  unlocked, nextLevel, stageComplete, mapStageFor, doneFromIds, idsFromDone, idsFromV2,
+  unlocked, nextLevel, stageComplete, mapStageFor, doneFromIds, idsFromDone, idsFromV2, playBand, bandStages, bandProgress,
   itemKey, recordAttempt, today, masteredIn, levelItems, isMastered, modelAfter, modelParts, praiseParts, shouldPractiseAgain, bonusRound,
   sayId, missParts, finishParts, heroParts, levelLine, TRY_AGAIN, BONUS, LOCKED, HEART_LINE, isHeartLevel, gateQuestion, gateOk,
   SESSION_CHOICES, sessionOver, progressReport, revealFor, codecOffset, hintFor, shouldEase, easeRound, binsOf, binPicture } from './engine.js?v=dev';
 import { SCRIPT, levelSpeech } from './script.js?v=dev';
 import { wordScene, tidyScene } from '../shared/scenes.js?v=dev';
+import { BANDS } from '../shared/learning.js?v=dev';
+import { KEYS, load as loadShared, save as saveShared } from '../shared/store.js?v=dev';
 // Capital I gets crossbars, the way it's taught in print, so it doesn't look like small l: Fredoka draws both as a
 // plain bar. Used wherever a child sees letters: tiles, words and the answer card. (.cap-i in
 // styles.css)
@@ -22,9 +24,10 @@ const CONFIG = {
 };
 
 // Test mode: add ?test to the address. Nothing is saved, every level is open, and a test panel shows.
-// Options (combine with &): level=1-38, screen=map|play|done|stickers|settings|gate|report|about, done=N (first N
-// levels finished), rounds=N, think=seconds, mute (no voice; spoken lines still show as captions), demo (sample
-// progress for the report: 9 levels finished, some items known, some missed). See TESTING.md.
+// Options (combine with &): level=1-38, screen=map|play|done|stickers|settings|gate|report|about, band=k|g1|g2 (the
+// grade band; Kindergarten if left out), done=N (first N levels finished), rounds=N, think=seconds, mute (no voice;
+// spoken lines still show as captions), demo (sample progress for the report: 9 levels finished, some items known,
+// some missed). See TESTING.md.
 const Q = new URLSearchParams(location.search);
 const TEST = Q.has('test');
 const num = (k, lo, hi) => { const n = parseInt(Q.get(k), 10); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null; };
@@ -32,7 +35,7 @@ const T = TEST ? {
   level: num('level', 1, LEVELS.length), screen: Q.get('screen'), done: num('done', 0, LEVELS.length),
   session: Q.has('session') ? Math.max(0, parseFloat(Q.get('session')) || 0) : null,
   rounds: num('rounds', 1, 20), think: Q.has('think') ? Math.max(0, parseFloat(Q.get('think')) || 0) : null, mute: Q.has('mute'),
-  demo: Q.has('demo'), soundcheck: Q.has('soundcheck')
+  demo: Q.has('demo'), soundcheck: Q.has('soundcheck'), band: BANDS.some(b => b.id === Q.get('band')) ? Q.get('band') : 'k'
 } : null;
 // Sample progress for ?test&demo: levels 1–9 finished; items alternate between known, still learning and often missed
 function demoMastery() {
@@ -57,6 +60,7 @@ const PAL = [
 const KEY = 'wordpath-lab.v3';  // v3: finished level ids. v2 (true/false by position) is migrated once
 const KEY_V2 = 'wordpath-lab.v2';
 const AKEY = 'wordpath-lab.audio';
+const BKEY = 'wordpath-lab.bands';  // set once bands arrive (2026-12): see loadBand
 const MKEY = 'wordpath-lab.mastery.v1';  // first-try attempts per word and sound (see MASTERY_RULE in engine.js)
 
 class App extends Component {
@@ -65,7 +69,28 @@ class App extends Component {
 
   state = { screen:'map', mapStage:null, lvl:0, round:0, rounds:[], wrong:[], solved:false, sorted:[[],[]], binWrong:null, done:this.load(), mastery:this.loadMastery(), answered:false, misses:0, modelled:false, firstTries:[], missed:[], cue:null, hidden:[], hintPic:null, easy:false, settings:false, audio:this.loadAudio(), vtick:0, ctick:0, panel:true, vw: window.innerWidth, vh: window.innerHeight };
 
+  constructor(props) { super(props); this.state.band = this.loadBand(this.state.done); }
+
   // In test mode nothing is read from or written to storage
+  // The grade band is the grown-up's choice for every game (learning-labs.settings.v1, shared/store.js). The first
+  // time Word Path has bands, a child who has already finished Grade 1 levels is put in Grade 1, so their map keeps
+  // their place; after that it's only the grown-up's choice.
+  loadBand(done) {
+    if (TEST) return T.band;
+    const st = loadShared(KEYS.settings, {});
+    let band = BANDS.some(b => b.id === st.band) ? st.band : 'k';
+    try {
+      if (!localStorage.getItem(BKEY)) {
+        if (band === 'k' && done.some((d, i) => d && LV[i].band !== 'k')) { band = 'g1'; saveShared(KEYS.settings, { ...st, band }); }
+        localStorage.setItem(BKEY, '1');
+      }
+    } catch (e) {}
+    return band;
+  }
+  setBand(band) {
+    if (!TEST) saveShared(KEYS.settings, { ...loadShared(KEYS.settings, {}), band });
+    this.setState({ band, mapStage: null });
+  }
   load() {
     if (TEST) return Array.from({ length: LV.length }, (_, i) => i < (T.demo ? 9 : T.done || 0));
     try {
@@ -148,13 +173,16 @@ class App extends Component {
       state: () => {
         const s = this.state, L = LV[s.lvl], r = s.rounds[s.round];
         return { screen: s.screen, level: L.n, stage: L.stage + 1, type: L.type, kind: L.kind, mode: L.mode, ask: L.ask, round: s.round, rounds: s.rounds.length, solved: s.solved,
-          target: r ? (r.target?.w ?? r.target ?? r.w) : null, review: !!(r && r.review), bonus: !!(r && r.bonus), missed: s.missed.slice(), hidden: s.hidden.slice(), hintPic: s.hintPic, easy: s.easy, eased: !!(r && r.eased), modelled: s.modelled, misses: s.misses, firstTries: s.firstTries.slice(), options: r && r.options ? r.options.map(o => o.w ?? o.label) : null, mapStage: this.mapStage(), settings: s.settings, done: s.done.slice() };
+          target: r ? (r.target?.w ?? r.target ?? r.w) : null, review: !!(r && r.review), bonus: !!(r && r.bonus), missed: s.missed.slice(), hidden: s.hidden.slice(), hintPic: s.hintPic, easy: s.easy, eased: !!(r && r.eased), modelled: s.modelled, misses: s.misses, firstTries: s.firstTries.slice(), options: r && r.options ? r.options.map(o => o.w ?? o.label) : null, mapStage: this.mapStage(), settings: s.settings, done: s.done.slice(), band: s.band };
       },
       right: () => this.answer(true),
       wrong: () => this.answer(false),
       start: n => this.start(n - 1),
       go: screen => { this.stop(); this.setState({ screen, settings:false }); },
       setDone: n => this.setState({ done: Array.from({ length: LV.length }, (_, i) => i < n), mapStage: null }),
+      setBand: b => this.setBand(b),
+      setMastery: m => this.setState({ mastery: m }),
+      mapStage: k => this.setState({ mapStage: k }),  // the stage the map shows (if the band shows it)
       levels: () => LV.map(l => ({ n: l.n, stage: l.stage + 1, type: l.type, title: l.title, sticker: l.sticker.name })),
       spoken: () => this.spoken.map(x => x.t),
       spokenDetail: () => this.spoken.map(({ t, clip, src }) => ({ t, clip, src })),
@@ -343,7 +371,7 @@ class App extends Component {
   soundTest() { const n = this.state.soundCheck?.next ?? 0; this.speak([levelLine(LV[n])]); }
   soundOk() { const n = this.state.soundCheck?.next ?? 0; this.soundChecked = true; this.setState({ soundCheck: null }); this.start(n); }
   // From Settings: run the check again (it then starts the next level to play)
-  soundAgain() { this.setState({ settings: false, soundCheck: { next: Math.max(0, nextLevel(this.state.done)), help: false } }); }
+  soundAgain() { this.setState({ settings: false, soundCheck: { next: Math.max(0, nextLevel(this.state.done, this.state.band)), help: false } }); }
 
   // Grown-up gate: a sum before Settings opens; once answered it stays open until the page reloads
   openSettings() {
@@ -382,10 +410,10 @@ class App extends Component {
     };
   }
 
-  unlocked(i) { return unlocked(i, this.state.done, CONFIG.unlockAll); }
+  unlocked(i) { return unlocked(i, this.state.done, CONFIG.unlockAll, this.state.band); }
   build(L) { return buildRounds(L, CONFIG.rounds, Math.random, this.state.mastery); }
   prompt(L, r, first, n = this.state.round) { return speechFor(L, r, first, n); }
-  mapStage() { return mapStageFor(this.state.done, this.state.mapStage); }
+  mapStage() { return mapStageFor(this.state.done, this.state.mapStage, this.state.band); }
 
   start(i) {
     if (i < 0 || i >= LV.length) return;
@@ -534,9 +562,11 @@ class App extends Component {
   }
 
   renderVals() {
-    const { screen, lvl, round, rounds, wrong, solved, sorted, binWrong, done, audio } = this.state;
+    const { screen, lvl, round, rounds, wrong, solved, sorted, binWrong, done, audio, band } = this.state;
     const L = LV[lvl], r = rounds[round], P = PAL;
-    const nextIdx = nextLevel(done);
+    const nextIdx = nextLevel(done, band);
+    // The band decides which stages the map and sticker book show (Kindergarten: 1–4; Grade 1: all, from stage 5)
+    const shown = bandStages(band), shownLevels = LV.map((l, i) => i).filter(i => shown.includes(LV[i].stage));
     const goMap = () => { this.stop(); this.setState({ screen:'map', mapStage:null }); };
     const goStickers = () => { this.stop(); this.setState({ screen:'stickers' }); };
     const isPlay = screen === 'play';
@@ -583,7 +613,7 @@ class App extends Component {
 
     return {
       goMap, goStickers,
-      stickerCount: done.filter(Boolean).length, stickerTotal: LV.length,
+      stickerCount: shownLevels.filter(i => done[i]).length, stickerTotal: shownLevels.length,
       isMap: screen === 'map', isPlay, isDone: screen === 'done', isStickers: screen === 'stickers', isAbout: screen === 'about', isReport: screen === 'report', report: screen === 'report' ? this.reportView() : null,
       openAbout: () => { this.stop(); this.setState({ screen:'about', settings:false }); },
       openReport: () => { this.stop(); this.setState({ screen:'report', settings:false }); },
@@ -594,10 +624,10 @@ class App extends Component {
       heroHear: () => this.speak(heroParts(nextIdx)),
       nodes, mapPath: stagePath(pos, down), layout, mapDown: down,
       mapScene: wordScene({ down, small: layout === 'phone-landscape', letters: st.sounds.split(' ').map(showG) }),
-      stageTitle: st.title, stageSounds: st.sounds.split(' ').map(showG).join(' '), stageNum: ms + 1, stageCount: STAGES.length,
+      stageTitle: st.title, stageSounds: st.sounds.split(' ').map(showG).join(' '), stageNum: ms + 1, stageCount: shown.length,
       stageDoneCount: idxs.filter(i => done[i]).length, stageLevelCount: idxs.length,
-      canPrev: ms > 0, canNext: ms < STAGES.length - 1,
-      prevStage: () => this.setState({ mapStage: ms - 1 }), nextStage: () => this.setState({ mapStage: ms + 1 }),
+      canPrev: shown.indexOf(ms) > 0, canNext: shown.indexOf(ms) < shown.length - 1,
+      prevStage: () => this.setState({ mapStage: shown[shown.indexOf(ms) - 1] }), nextStage: () => this.setState({ mapStage: shown[shown.indexOf(ms) + 1] }),
       levelNum: L.n, levelTitle: L.title, roundNum: Math.min(round + 1, rounds.length), roundCount: rounds.length, isBonus: !!(r && r.bonus),
       hintPic: isPlay && !solved && this.state.hintPic ? picSrc(this.state.hintPic) : '',
       reveal: isPlay && solved && r ? (rv => rv && { pic: rv.pic ? picSrc(rv.pic) : '', words: rv.words.map(segs => segs.map(x =>
@@ -620,14 +650,16 @@ class App extends Component {
         return n ? `You know ${n} of the ${of} ${what} in this level` : '';
       })(),
       doneStage: stageDone ? `You finished stage ${dl.stage + 1}!` : '',
-      hasNextAfter: lvl + 1 < LV.length,
+      hasNextAfter: lvl + 1 < LV.length && shown.includes(LV[lvl + 1].stage),
       playNext: () => this.start(lvl + 1),
       practiseAgain: screen === 'done' && !this.state.restTime && shouldPractiseAgain(this.state.firstTries),
       restTime: screen === 'done' && !!this.state.restTime,
       sessionMins: audio.session, sessionOpts: SESSION_CHOICES.map(m => ({ value: String(m), label: m ? `${m} minutes` : 'Off' })),
       onSession: e => this.setAudio({ session: parseFloat(e.target.value) }),
+      band, bandOpts: BANDS, onBand: e => this.setBand(e.target.value),
+      bandReady: this.state.settings && playBand(band) === 'k' && bandProgress(band, done, this.state.mastery).ready,
       playAgain: () => this.start(lvl),
-      stickerGroups: STAGES.map((stg, k) => ({
+      stickerGroups: shown.map(k => [STAGES[k], k]).map(([stg, k]) => ({
         title: `${stg.title}: ${stg.sounds.split(' ').map(showG).join(' ')}`,
         doneCount: LV.filter((l, i) => l.stage === k && done[i]).length,
         items: LV.map((l, i) => [l, i]).filter(([l]) => l.stage === k).map(([l, i]) => {
@@ -690,6 +722,8 @@ class App extends Component {
           <button onClick=${() => this.setState({ settings: true })} style=${b + (s.settings ? ';' + on : '')}>Settings</button>
           <button onClick=${() => goScreen('done')} style=${b + (s.screen === 'done' ? ';' + on : '')}>Level complete</button>
         </div>
+        <div style=${label}>Band (changes the map and sticker book)</div>
+        <div style=${row}>${BANDS.map(x => html`<button onClick=${() => this.setBand(x.id)} style=${b + (s.band === x.id ? ';' + on : '')}>${x.name}</button>`)}</div>
         <div style=${label}>Levels finished (changes the map and sticker book)</div>
         <div style=${row}>${[0, ...STAGES.map(stg => stg.first + stg.count)].map(n => html`<button title=${n ? `Stages 1–${LV[n - 1].stage + 1} done` : 'Nothing done'} onClick=${() => this.setState({ done: Array.from({ length: LV.length }, (_, i) => i < n), mapStage: null })} style=${b + (doneCount === n ? ';' + on : '')}>${n}</button>`)}</div>
         ${this.coverageNote()}
@@ -1016,6 +1050,13 @@ class App extends Component {
           </div>
           <div class="settings-group">
             <div class="settings-heading">Play</div>
+            <label class="settings-field">Band
+              <select value=${v.band} onChange=${v.onBand}>
+                ${v.bandOpts.map(b => html`<option value=${b.id}>${b.name}</option>`)}
+              </select>
+              <span class="settings-hint">Kindergarten shows stages 1–4. Grade 1 starts at stage 5; the earlier stages are still there to replay.</span>
+              ${v.bandReady && html`<span class="settings-hint band-ready">Every Kindergarten level is finished and most of it is known. You might try the next band.</span>`}
+            </label>
             <label class="settings-field">Suggest a break after
               <select value=${String(v.sessionMins)} onChange=${v.onSession}>
                 ${v.sessionOpts.map(o => html`<option value=${o.value}>${o.label}</option>`)}

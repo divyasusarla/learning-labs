@@ -113,3 +113,14 @@ its promise pills.
    not where the answer usually is. "Eleven?" to "twenty?" are recorded now too, ready for bonds to 20.
 6. Sentences joined from pieces: still to listen to after the first batch of recordings. If they sound choppy, the
    most common ones could be recorded whole.
+7. **Bands in Word Path's Settings** (grown-ups only, not spoken): under "Band", "Kindergarten shows stages 1–4.
+   Grade 1 starts at stage 5; the earlier stages are still there to replay." Once Kindergarten is finished and mostly
+   known: "Every Kindergarten level is finished and most of it is known. You might try the next band." (the Grown-ups
+   page's line, reused).
+
+### For review: band wording not built yet
+
+- Word Path's Settings, when Grade 2 is picked: "Word Path has Kindergarten and Grade 1 so far. Grade 2 levels are
+  planned."
+- The Grown-ups page's band hint now only speaks for Number Path ("Number Path has the Kindergarten band so far. Grade
+  1 and 2 levels are planned."). With Word Path following the band, it needs a line for both games.
