@@ -138,6 +138,62 @@ async function runAll() {
     const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
   });
 
+  await check('Top bar: laid out like Word Path\'s (home, name; Map, levels finished, Settings) on every screen but play', async () => {
+    for (const q of ['done=3', 'screen=done&level=1', 'screen=about', 'screen=report']) {
+      const w = await game(q), top = doc().querySelector('.np-top');
+      expect(top, `${q}: a top bar`);
+      const parts = [...top.querySelectorAll('.np-top-button')].map(e => e.getAttribute('aria-label') || e.textContent.trim());
+      expect(parts.length === 4 && parts[0] === 'Learning Labs home' && parts[1] === 'Map' && /^\d+ of 13 levels finished$/.test(parts[2]) && parts[3] === 'Grown-up settings',
+        `${q}: ${parts.join(' | ')}`);
+      expect(top.querySelector('.icon-map') && top.querySelector('.icon-star') && top.querySelector('.icon-settings'), `${q}: the icons`);
+      if (q === 'done=3') expect(parts[2] === '3 of 13 levels finished', 'counts finished levels');
+    }
+    const w = await game('level=1');
+    await waitFor(() => w.np.state().screen === 'play', 2000, 'the level');
+    expect(!doc().querySelector('.np-top'), 'no top bar while playing');
+  });
+
+  await check('Grown-up settings: a sum first, then Word Path\'s settings card; reset asks first; nothing saved in test mode', async () => {
+    const was = localStorage.getItem(KEYS.settings);
+    const w = await game('done=3'), np = w.np;
+    doc().querySelector('.np-top [aria-label="Grown-up settings"]').click(); await sleep(50);
+    expect(np.state().gate && doc().querySelector('.gate-card .gate-pad'), 'the sum');
+    np.gateKey('1'); np.gateKey('ok'); await sleep(50);
+    expect(np.state().gate.wrong && doc().body.textContent.includes('Not quite.'), 'a wrong answer gives a new sum');
+    for (const d of np.gateAnswer()) np.gateKey(d);
+    np.gateKey('ok'); await sleep(50);
+    expect(np.state().settingsOpen && !np.state().gate, 'settings open');
+    const text = doc().querySelector('.settings-card').textContent;
+    for (const t of ['Grown-up settings', 'Voice', 'Volume', 'Talking speed', 'Test voice', 'Band', 'Suggest a break after', 'Sound check', 'Progress report', 'About and credits', 'Reset all progress'])
+      expect(text.includes(t), `missing "${t}"`);
+    np.setSetting({ session: 0, rate: 0.85 }); await sleep(30);
+    expect(np.state().settings.session === 0 && np.state().settings.rate === 0.85, 'a setting changes');
+    doc().querySelector('.settings-card [aria-label="Close"]').click(); await sleep(30);
+    doc().querySelector('.np-top [aria-label="Grown-up settings"]').click(); await sleep(30);
+    expect(np.state().settingsOpen && !np.state().gate, 'once answered, Settings opens straight away');
+    let asked = ''; w.confirm = m => { asked = m; return false; };
+    doc().querySelector('.settings-danger button').click(); await sleep(30);
+    expect(asked.includes('Start Number Path again') && np.state().done.length === 3, 'reset asks first, and No keeps progress');
+    [...doc().querySelectorAll('.settings-link')].find(b => b.textContent.includes('About')).click(); await sleep(50);
+    expect(np.state().screen === 'about' && !np.state().settingsOpen, 'About opens');
+    const about = doc().querySelector('.about-card').textContent;
+    for (const t of ['About Number Path', 'Research behind it', 'Credits', 'Fredoka', 'Lucide', 'Nothing is sent anywhere']) expect(about.includes(t), `About: "${t}"`);
+    expect(localStorage.getItem(KEYS.settings) === was, 'test mode saved a setting');
+  });
+
+  await check('Progress report: Word Path\'s report, filled in from a play', async () => {
+    const w = await game('level=1&rounds=2'), np = w.np;
+    await waitFor(() => np.state().screen === 'play', 2000, 'the level');
+    for (let i = 0; i < 2; i++) { await waitFor(() => np.state().round === i && !np.state().rs.right, 3000, `round ${i + 1}`); if (i === 0) np.wrong(); np.right(); }
+    await waitFor(() => np.state().screen !== 'play' || np.state().practice, 3000, 'the end of the level');
+    np.screen('report'); await sleep(60);
+    expect(doc().querySelector('.report-title').textContent === 'Progress report', 'the report');
+    expect(doc().querySelectorAll('.report-stat').length === 4, 'four numbers at the top');
+    expect(doc().querySelector('.report-row .report-name').textContent.includes(LEVELS[0].title), 'level 1 listed');
+    doc().querySelector('.report-back').click(); await sleep(50);
+    expect(np.state().gate || np.state().settingsOpen, 'Settings asks for the sum (or opens, once answered)');
+  });
+
   for (const L of LEVELS) await check(`Level ${L.n} (${L.title}): plays through with right answers to level complete`, async () => {
     const w = await game(`level=${L.n}`), np = w.np;
     await waitFor(() => np.state().screen === 'play' && np.spoken.length, 3000, 'the level to start');
@@ -354,13 +410,15 @@ async function runAll() {
   await check('Grown-ups: band, voice speed and session length can be chosen; starting Number Path again asks first', async () => {
     const was = localStorage.getItem(KEYS.settings);
     const w = await grownUps('open'), gu = w.gu;
-    const pick = text => [...doc().querySelectorAll('.gu-choice')].find(b => b.textContent === text).click();
-    pick('Grade 1'); await sleep(50);
+    // The same controls as the games' Grown-up settings: drop-downs and sliders
+    const set = (sel, value, type = 'change') => { const el = doc().querySelector(sel); el.value = value; el.dispatchEvent(new w.Event(type, { bubbles: true })); };
+    expect(doc().querySelectorAll('.settings-card').length === 2 && doc().querySelector('.settings-groups'), 'Word Path\'s settings cards');
+    set('select[name=band]', 'g1'); await sleep(50);
     expect(gu.state().settings.band === 'g1', 'band');
     expect(doc().body.textContent.includes('Kindergarten band so far'), 'a note that only K is built');
-    pick('Slower'); pick('No limit'); await sleep(50);
+    set('input[name=rate]', '0.85', 'input'); set('select[name=session]', '0'); await sleep(50);
     expect(gu.state().settings.rate === 0.85 && gu.state().settings.session === 0, 'speed and session');
-    [...doc().querySelectorAll('button')].find(b => b.textContent === 'Start Number Path again').click(); await sleep(50);
+    doc().querySelector('.settings-danger button').click(); await sleep(50);
     expect(doc().body.textContent.includes('This clears its progress'), 'asks first');
     expect(localStorage.getItem(KEYS.settings) === was, 'test mode saved a setting');
     const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
@@ -373,7 +431,8 @@ async function runAll() {
     try {
       const issues = [];
       const pages = [['home', () => openPage('../', w => w.document.querySelector('.games'))], ['grown-ups', () => grownUps('open')],
-        ['path', () => game('done=3')], ['done', () => game('screen=done&level=1')]];
+        ['path', () => game('done=3')], ['done', () => game('screen=done&level=1')], ['about', () => game('screen=about')], ['report', () => game('screen=report')],
+        ['settings', () => game('screen=settings')], ['gate', () => game('screen=gate')]];
       for (const L of LEVELS) pages.push([`level ${L.n}`, () => game(`level=${L.n}`)], [`level ${L.n} help`, async () => {
         const w = await game(`level=${L.n}`); await waitFor(() => w.np.round(), 2000, 'round'); w.np.wrong(); await sleep(150); return w;
       }]);
@@ -390,9 +449,15 @@ async function runAll() {
         if (playing && de.scrollHeight > ht + 2) issues.push(`${label}: scrolls down (${de.scrollHeight}px tall)`);
         const out = [...doc().querySelectorAll('main *')].find(el => el.getBoundingClientRect().right > wd + 1);
         if (out) issues.push(`${label}: something sticks out on the right (${out.tagName.toLowerCase()}.${out.className?.baseVal ?? out.className})`);
-        const small = [...doc().querySelectorAll('main button, main a')].filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.width < 44 || r.height < 44); });
+        const small = [...doc().querySelectorAll('main button, main a, .settings-card button')].filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.width < 44 || r.height < 44); });
         if (small.length) issues.push(`${label}: ${small.length} buttons smaller than 44px (${small[0].className})`);
         const blocks = [...doc().querySelectorAll('.np-block:not(.is-gone)')].filter(b => { const r = b.getBoundingClientRect(); return r.width < 60 || r.height < 60; });
+        // Bubbles bob 10px each way at their own pace, with a 9px edge underneath: one above another needs 30px+
+        // (measured with motion stopped, so these are the resting places)
+        const wraps = [...doc().querySelectorAll('.np-bubble-wrap')].map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+        const near = wraps.flatMap((p, i) => wraps.slice(i + 1).map(q => [p, q])).filter(([p, q]) => p.l < q.r && q.l < p.r)
+          .map(([p, q]) => Math.max(q.t - p.b, p.t - q.b)).filter(g => g < 30);
+        if (near.length) issues.push(`${label}: bubbles ${Math.round(near[0])}px apart, so bobbing can bump them together`);
         if (blocks.length) issues.push(`${label}: answer blocks smaller than 60px`);
         const hear = doc().querySelector('.np-hear');
         if (hear) { const r = hear.getBoundingClientRect(); if (r.bottom > ht + 1) issues.push(`${label}: Hear again is below the screen`); }

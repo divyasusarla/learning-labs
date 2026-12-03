@@ -64,7 +64,25 @@ so changing a line now costs nothing: the device voice says whatever is written.
 | Level complete | the spoken lines above · "Next level" · "Play again" · "Back to the path" |
 | Sound check | "Sound on?" "Number Path is a sound game. Check you can hear it before you start." and the help list — *Word Path*, with the game's name changed |
 | Grown-ups gate | "Grown-ups only" · "What is 7 × 14?" · "Type the answer to open settings." · "Not quite. Try this one." — *Word Path* |
-| Grown-ups settings | "Band" · "Pick the band that matches your child's school year. The games don't test or place them; you can change it any time." · "Number Path has the Kindergarten band so far. Grade 1 and 2 levels are planned." · "Voice speed" (Slower, Usual) · "Session length" · "After this long, the level complete screen suggests a break." · "levels finished" · "numbers and facts known" · "Tricky lately: …" · "Every Kindergarten level is finished and most of it is known. You might try the next band." · "Start Number Path again" · "Start Number Path again from level 1? This clears its progress on this device." · "Yes, start again" · "Keep progress" · "Word Path's settings and report are inside Word Path for now, behind its own grown-ups sum. They move here next." · "Progress is saved on this device only. Nothing is sent anywhere, and there are no accounts." |
+| Top bar (every screen but play) | "Number Path" · "Map" · "3/13" (levels finished; read out as "3 of 13 levels finished") — *Word Path*'s layout |
+| Grown-up settings (in Number Path, and the Grown-ups page) | *Word Path*'s card and wording: "Grown-up settings" · "Sound": "Voice", "Automatic (best available)", "Volume", "Talking speed: slow / gentle / usual / quick", "Test voice" · "Play": "Suggest a break after", "About 15 minutes suits most 5–8 year olds. The game never stops a child; it suggests a break at the end of a level." · "Sound check" · "Progress report" · "About and credits" · "Reset all progress…" — plus the band lines above it: "Band" · "Pick the band that matches your child's school year. The games don't test or place them; you can change it any time." · "Number Path has the Kindergarten band so far. Grade 1 and 2 levels are planned." |
+| Grown-ups page, Number Path | "levels finished" · "numbers and facts known" · "Tricky lately: …" · "Every Kindergarten level is finished and most of it is known. You might try the next band." · "Start Number Path again from level 1? This clears its progress on this device." · "Yes, start again" · "Keep progress" · "Word Path's settings and report are inside Word Path for now, behind its own grown-ups sum. They move here next." · "Progress and settings are saved only on this device. Nothing is sent anywhere, and there are no accounts." |
+| Progress report | *Word Path*'s: "Progress report" · "levels finished" · "known, of N practised" · "right first time (recent)" · "last played" · "Needs practice" · "Levels" · the note under it |
+
+## New on 2026-12-03, for review
+
+Number Path now has Word Path's top bar, grown-ups gate, settings card, progress report and About page. Almost all
+of it is Word Path's wording; these lines are new:
+
+| Where | Text |
+|---|---|
+| Settings, under Voice | "Recordings play when there are some; the voice reads everything else. On a Chromebook try "Google US English"; in Edge, a "Natural" voice." (Word Path's says "Letter sounds use your recordings…") |
+| Settings, under Reset | "Clears finished levels and known numbers on this device. Asks to confirm first." |
+| Grown-ups page | "The full report is in Number Path: Grown-up settings, then Progress report." · "Start Number Path again…" · "Clears Number Path's finished levels and known numbers on this device. Asks to confirm first." |
+| Progress report, nothing missed | "Nothing stands out: nothing has been missed more often than not." |
+| About | "About Number Path" · "Number Path is a free early-maths game for children starting school, for now at kindergarten level. It practises **number sense**: counting, finding numbers to 20, comparing amounts, and the parts that make a number. Each skill moves from pictures of things, to dots and ten frames, to numerals. It doesn't teach shapes, measuring or word problems, which come from play, conversation and teaching." |
+| About, research | National Research Council (2009) · Frye et al. (2013) · Clements & Sarama (2014): "the order of the levels" · Ramani & Siegler (2008) and Siegler & Ramani (2008): "number board games, and the numbered path" · Jordan et al. (2012) · "Number Path isn't affiliated with or endorsed by any maths programme. All its levels and pictures are its own." |
+| About, credits | "Voice: the device's own voice, until recordings are made" · "Pictures: drawn for Learning Labs" · Fredoka, Lucide, Preact and htm as in Word Path · "Progress and settings are saved only on this device. Nothing is sent anywhere." — *Word Path* · "Back to the map" — *Word Path* |
 
 ## Questions for review
 

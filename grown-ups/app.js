@@ -1,25 +1,38 @@
-// Learning Labs grown-ups' page: behind the gate (a sum), the band, sound and session length for every game, and
-// Number Path's progress. Test mode (?test) never reads or writes the device; window.gu has test hooks.
+// Learning Labs grown-ups' page: behind the gate (a sum), the sound, band and session length every game shares,
+// and Number Path's progress. Drawn with the same cards and controls as each game's own Grown-up settings
+// (shared/settings.css), so the three always look alike. Test mode (?test) never reads or writes the device;
+// window.gu has test hooks. Add &mute so Test voice stays silent.
 import { html, render, Component } from '../vendor/preact-htm.module.js';
-import { gateQuestion, gateOk, BANDS, SESSION_CHOICES } from '../shared/learning.js?v=dev';
+import { gateQuestion, gateOk, BANDS, SESSION_CHOICES, layoutFor } from '../shared/learning.js?v=dev';
 import { KEYS, load, save, forget, loadSettings } from '../shared/store.js?v=dev';
+import { Speaker } from '../shared/audio.js?v=dev';
 import { progressFor, itemText } from '../number-path/engine.js?v=dev';
 
 const Q = new URLSearchParams(location.search), TEST = Q.has('test');
-const RATES = [{ v: 0.85, name: 'Slower' }, { v: 1, name: 'Usual' }];
+const ic = name => html`<i class=${`icon-${name}`} aria-hidden="true"></i>`;
 
 class GrownUps extends Component {
   constructor() {
     super();
     this.state = {
       open: TEST && Q.has('open'), gate: { q: gateQuestion(), typed: '', wrong: false },
-      settings: loadSettings(TEST),
+      settings: loadSettings(TEST), layout: layoutFor(innerWidth, innerHeight), vtick: 0,
       done: (load(KEYS.numberDone, { done: [] }, TEST).done || []), mastery: load(KEYS.numberMastery, {}, TEST),
       confirmReset: false, resetDone: false
     };
+    this.speaker = new Speaker({ base: '../number-path/audio/', settings: () => this.state.settings, mute: TEST && Q.has('mute') });
   }
   componentDidMount() {
+    this.detach = this.speaker.attach();
+    this.onResize = () => this.setState({ layout: layoutFor(innerWidth, innerHeight) });
+    addEventListener('resize', this.onResize);
+    this.onVoices = () => this.setState(s => ({ vtick: s.vtick + 1 }));
+    window.speechSynthesis?.addEventListener?.('voiceschanged', this.onVoices);
     if (TEST) window.gu = { state: () => this.state, key: k => this.key(k), answer: () => String(this.state.gate.q.answer) };
+  }
+  componentWillUnmount() {
+    this.detach?.(); removeEventListener('resize', this.onResize);
+    window.speechSynthesis?.removeEventListener?.('voiceschanged', this.onVoices);
   }
   // Each key builds on the latest state, so quick taps never drop a digit
   key(k) {
@@ -30,7 +43,7 @@ class GrownUps extends Component {
       return { gate: { q: gateQuestion(), typed: '', wrong: true } };   // a new sum, so guessing doesn't pay
     });
   }
-  // Builds on the latest state, so two quick taps both count
+  // Builds on the latest state, so two quick changes both count
   set(change) {
     this.setState(({ settings: was }) => { const settings = { ...was, ...change }; save(KEYS.settings, settings, TEST); return { settings }; });
   }
@@ -41,66 +54,94 @@ class GrownUps extends Component {
 
   gateView() {
     const g = this.state.gate;
-    return html`<section class="gu-gate" aria-label="Grown-ups only">
-      <h1>Grown-ups only</h1>
-      <div class="gu-sum">What is ${g.q.a} × ${g.q.b}?</div>
-      <div class="gu-typed" aria-live="polite">${g.typed || ' '}</div>
-      <div class="gu-note">${g.wrong ? 'Not quite. Try this one.' : 'Type the answer to open settings.'}</div>
-      <div class="gu-keys">
-        ${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map(k => html`<button class=${`gu-key ${k === 'ok' ? 'is-ok' : ''}`}
-          onClick=${() => this.key(k)} aria-label=${k === 'del' ? 'Delete' : k === 'ok' ? 'OK' : k}>${k === 'del' ? '⌫' : k === 'ok' ? 'OK' : k}</button>`)}
+    return html`<section class="settings-card gate-card gu-card" aria-label="Grown-ups only">
+      <h1 class="gu-card-title">Grown-ups only</h1>
+      <div class="gate-question">What is ${g.q.a} × ${g.q.b}?</div>
+      <div class="gate-answer" aria-live="polite">${g.typed || ' '}</div>
+      <div class="gate-note">${g.wrong ? 'Not quite. Try this one.' : 'Type the answer to open settings.'}</div>
+      <div class="gate-pad">
+        ${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map(k => html`<button class=${k === 'ok' ? 'gate-ok' : ''}
+          onClick=${() => this.key(k)} aria-label=${k === 'del' ? 'Delete' : k === 'ok' ? 'Enter' : k}>${k === 'del' ? ic('delete') : k === 'ok' ? ic('check') : k}</button>`)}
       </div>
     </section>`;
-  }
-  choice(name, options, value, onPick) {
-    return html`<div class="gu-choices" role="radiogroup" aria-label=${name}>${options.map(o => html`<button role="radio" aria-checked=${o.v === value}
-      class=${`gu-choice ${o.v === value ? 'is-on' : ''}`} onClick=${() => onPick(o.v)}>${o.name}</button>`)}</div>`;
   }
   settingsView() {
     const { settings: st, done, mastery, confirmReset, resetDone } = this.state;
     const p = progressFor(done, mastery, 'k');
-    return html`<div class="gu-settings">
-      <section>
-        <h2>Band</h2>
-        <p class="gu-hint">Pick the band that matches your child's school year. The games don't test or place them; you can change it any time.</p>
-        ${this.choice('Band', BANDS.map(b => ({ v: b.id, name: b.name })), st.band, band => this.set({ band }))}
-        ${st.band !== 'k' && html`<p class="gu-note-box">Number Path has the Kindergarten band so far. Grade 1 and 2 levels are planned.</p>`}
-      </section>
-      <section>
-        <h2>Voice speed</h2>
-        ${this.choice('Voice speed', RATES, st.rate, rate => this.set({ rate }))}
-      </section>
-      <section>
-        <h2>Session length</h2>
-        <p class="gu-hint">After this long, the level complete screen suggests a break.</p>
-        ${this.choice('Session length', SESSION_CHOICES.map(m => ({ v: m, name: m ? `${m} minutes` : 'No limit' })), st.session, session => this.set({ session }))}
-      </section>
-      <section>
-        <h2>Number Path</h2>
-        <div class="gu-stats">
-          <div><b>${p.finished} of ${p.levelCount}</b><span>levels finished</span></div>
-          <div><b>${p.known}</b><span>${p.practised ? `known, of ${p.practised} practised` : 'numbers and facts known'}</span></div>
+    const voiceOpts = [{ name: '', label: 'Automatic (best available)' }, ...this.speaker.voices.map(v => ({ name: v.name, label: `${v.name} (${v.lang})` }))];
+    const rateLabel = st.rate < 0.8 ? 'slow' : st.rate < 0.95 ? 'gentle' : st.rate <= 1 ? 'usual' : 'quick';
+    const num = (e, k) => this.set({ [k]: parseFloat(e.target.value) });
+    return html`
+      <section class="settings-card gu-card">
+        <h1 class="gu-card-title">Grown-up settings</h1>
+        <div class="settings-groups">
+          <div class="settings-group">
+            <div class="settings-heading">Sound</div>
+            <label class="settings-field">Voice
+              <select name="voice" value=${st.voice} onChange=${e => this.set({ voice: e.target.value })}>
+                ${voiceOpts.map(o => html`<option value=${o.name}>${o.label}</option>`)}
+              </select>
+              <span class="settings-hint">Recordings play when there are some; the voice reads everything else. On a Chromebook try "Google US English"; in Edge, a "Natural" voice.</span>
+            </label>
+            <label class="settings-field"><span>Volume: ${Math.round(st.vol * 100)}%</span>
+              <input name="vol" type="range" min="0.2" max="1" step="0.05" value=${st.vol} onInput=${e => num(e, 'vol')} />
+            </label>
+            <label class="settings-field"><span>Talking speed: ${rateLabel}</span>
+              <input name="rate" type="range" min="0.6" max="1.1" step="0.05" value=${st.rate} onInput=${e => num(e, 'rate')} />
+            </label>
+            <button class="settings-test" onClick=${() => this.speaker.speak([{ t: 'One' }, 200, { t: 'two' }, 200, { t: 'three' }])}>${ic('volume-2')}Test voice</button>
+          </div>
+          <div class="settings-group">
+            <div class="settings-heading">Play</div>
+            <label class="settings-field">Band
+              <select name="band" value=${st.band} onChange=${e => this.set({ band: e.target.value })}>
+                ${BANDS.map(b => html`<option value=${b.id}>${b.name}</option>`)}
+              </select>
+              <span class="settings-hint">${st.band === 'k' ? 'Pick the band that matches your child\'s school year. The games don\'t test or place them; you can change it any time.'
+                : 'Number Path has the Kindergarten band so far. Grade 1 and 2 levels are planned.'}</span>
+            </label>
+            <label class="settings-field">Suggest a break after
+              <select name="session" value=${String(st.session)} onChange=${e => num(e, 'session')}>
+                ${SESSION_CHOICES.map(m => html`<option value=${String(m)}>${m ? `${m} minutes` : 'Off'}</option>`)}
+              </select>
+              <span class="settings-hint">About 15 minutes suits most 5–8 year olds. The game never stops a child; it suggests a break at the end of a level.</span>
+            </label>
+          </div>
         </div>
-        ${p.tricky.length > 0 && html`<p class="gu-hint">Tricky lately: ${p.tricky.slice(0, 6).map(itemText).join(', ')}.</p>`}
-        ${p.ready && html`<p class="gu-note-box">Every Kindergarten level is finished and most of it is known. You might try the next band.</p>`}
-        ${confirmReset
-          ? html`<div class="gu-confirm"><p>Start Number Path again from level 1? This clears its progress on this device.</p>
-              <button class="gu-danger" onClick=${() => this.resetNumber()}>Yes, start again</button>
-              <button class="gu-plain" onClick=${() => this.setState({ confirmReset: false })}>Keep progress</button></div>`
-          : html`<button class="gu-plain" onClick=${() => this.setState({ confirmReset: true, resetDone: false })}>Start Number Path again</button>`}
-        ${resetDone && html`<p class="gu-hint" role="status">Number Path starts from level 1 next time.</p>`}
       </section>
-      <section>
-        <h2>Word Path</h2>
-        <p class="gu-hint">Word Path's settings and report are inside Word Path for now, behind its own grown-ups sum. They move here next.</p>
-      </section>
-      <p class="gu-privacy">Progress is saved on this device only. Nothing is sent anywhere, and there are no accounts.</p>
-    </div>`;
+      <section class="settings-card gu-card">
+        <div class="settings-groups">
+          <div class="settings-group">
+            <div class="settings-heading">Number Path</div>
+            <div class="report-stats gu-stats">
+              <div class="report-stat"><div class="report-big">${p.finished}/${p.levelCount}</div><div>levels finished</div></div>
+              <div class="report-stat"><div class="report-big">${p.known}</div><div>${p.practised ? `known, of ${p.practised} practised` : 'numbers and facts known'}</div></div>
+            </div>
+            ${p.tricky.length > 0 && html`<span class="settings-hint">Tricky lately: ${p.tricky.slice(0, 6).map(itemText).join(', ')}.</span>`}
+            ${p.ready && html`<span class="settings-hint">Every Kindergarten level is finished and most of it is known. You might try the next band.</span>`}
+            <span class="settings-hint">The full report is in Number Path: Grown-up settings, then Progress report.</span>
+          </div>
+          <div class="settings-group">
+            <div class="settings-heading">Word Path</div>
+            <span class="settings-hint">Word Path's settings and report are inside Word Path for now, behind its own grown-ups sum. They move here next.</span>
+          </div>
+        </div>
+        <div class="settings-danger">
+          ${confirmReset
+            ? html`<span class="settings-hint">Start Number Path again from level 1? This clears its progress on this device.</span>
+                <div class="gu-confirm"><button class="gu-yes" onClick=${() => this.resetNumber()}>Yes, start again</button>
+                <button class="gu-keep" onClick=${() => this.setState({ confirmReset: false })}>Keep progress</button></div>`
+            : html`<button onClick=${() => this.setState({ confirmReset: true, resetDone: false })}>Start Number Path again…</button>
+                <span class="settings-hint">Clears Number Path's finished levels and known numbers on this device. Asks to confirm first.</span>`}
+          ${resetDone && html`<span class="settings-hint" role="status">Number Path starts from level 1 next time.</span>`}
+        </div>
+        <p class="settings-hint gu-privacy">Progress and settings are saved only on this device. Nothing is sent anywhere, and there are no accounts.</p>
+      </section>`;
   }
   render(_, s) {
-    return html`<div class="gu">
+    return html`<div class=${`gu layout-${s.layout}`}>
       <header class="gu-top">
-        <a class="ll-icon-button" href="../" aria-label="Back to Learning Labs"><i class="icon-arrow-left" aria-hidden="true"></i></a>
+        <a class="ll-icon-button" href="../" aria-label="Back to Learning Labs">${ic('arrow-left')}</a>
         <div class="gu-title">Grown-ups</div>
       </header>
       <main>${s.open ? this.settingsView() : this.gateView()}</main>

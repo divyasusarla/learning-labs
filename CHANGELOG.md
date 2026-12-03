@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Number Path's top bar, settings and About now match Word Path's.** The top bar has the same buttons in the same
+  places: home and the name on the left; Map, levels finished (a star and "3/13", where Word Path shows its
+  stickers) and Settings on the right. Settings opens Word Path's grown-ups sum and settings card inside the game
+  (voice, volume, talking speed, test voice, band, break reminder, sound check, progress report, About and credits,
+  reset), and there's a progress report and an About page like Word Path's. The Grown-ups page uses the same cards
+  and controls. The cards' styles are now one shared file (`shared/settings.css`) that both games use, so they
+  can't drift apart. New wording is listed in `COPY.md` for review.
+- **Number Path's answer bubbles no longer bump into each other** when one row sits above another: rows are 40px
+  apart (they were 18px, 10px on phones, and each bubble bobs 10px each way). The layout checks measure it.
+
 - **Citation audit, part 2: Word Path's research** (`word-path/LEARNING_DESIGN.md`). 24 sources checked, 10 corrected or made more precise, 3 added. Corrected:
   - two mixed-up or misdescribed mastery studies (Wong & Fienup, 2022; Kim et al., 2023)
   - Meyer et al.'s findings

@@ -8,39 +8,24 @@
 <link rel="stylesheet" href="../vendor/fredoka/fredoka.css">
 <link rel="stylesheet" href="../vendor/lucide/lucide.css">
 <link rel="stylesheet" href="../shared/tokens.css?v=dev">
+<link rel="stylesheet" href="../shared/settings.css?v=dev">
 <style>
-  /* Word Path's settings look: cream page, one white card with a sand edge, purple headings, lavender choices */
-  .gu { min-height: 100vh; min-height: 100dvh; width: min(760px, 100%); margin: 0 auto; padding: 18px 20px 32px; display: flex; flex-direction: column; gap: 18px; }
+  /* The same cards and controls as each game's Grown-up settings (shared/settings.css), on the cream page */
+  .gu { min-height: 100vh; min-height: 100dvh; width: min(900px, 100%); margin: 0 auto; padding: 18px 20px 32px; display: flex; flex-direction: column; gap: 18px; }
   .gu-top { display: flex; align-items: center; gap: 12px; }
   .gu-title { font-size: 28px; font-weight: 700; }
-  .gu main { background: #FFFFFF; border-radius: 36px; box-shadow: 0 8px 0 var(--ll-sand); padding: 28px 32px; }
-  .gu h1 { margin: 0; font-size: clamp(26px, 5vw, 32px); }
-  .gu h2 { margin: 0 0 4px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ll-purple-dark); }
-  .gu-gate { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-  .gu-sum { font-size: clamp(28px, 6vw, 36px); font-weight: 700; }
-  .gu-typed { min-width: 160px; min-height: 60px; border-radius: 20px; background: var(--ll-lavender); font-size: 34px; font-weight: 700; line-height: 60px; }
-  .gu-note { color: var(--ll-ink-soft); font-size: 16px; }
-  .gu-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; margin-top: 4px; }
-  .gu-key { height: 64px; border: 0; border-radius: 20px; background: var(--ll-lavender); font-size: 28px; font-weight: 600; cursor: pointer; }
-  .gu-key.is-ok { background: var(--ll-mint); color: #FFFFFF; font-size: 22px; }
-  .gu-settings { display: flex; flex-direction: column; gap: 26px; }
-  .gu-settings section { display: flex; flex-direction: column; gap: 8px; }
-  .gu-hint { margin: 0; color: var(--ll-ink-soft); font-size: 15px; }
-  .gu-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-  .gu-choice { min-height: 52px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ll-lavender); font-size: 17px; font-weight: 600; cursor: pointer; }
-  .gu-choice.is-on { background: var(--ll-purple); color: #FFFFFF; box-shadow: 0 4px 0 var(--ll-purple-dark); }
-  .gu-note-box { margin: 4px 0 0; padding: 12px 16px; border-radius: 16px; background: var(--ll-page); font-size: 15px; }
-  .gu-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .gu-stats div { border-radius: 20px; background: var(--ll-page); padding: 12px 14px; display: flex; flex-direction: column; }
-  .gu-stats b { font-size: 28px; }
-  .gu-stats span { font-size: 14px; color: var(--ll-ink-soft); }
-  .gu-plain, .gu-danger { align-self: flex-start; min-height: 52px; padding: 0 22px; border: 0; border-radius: 999px; font-size: 17px; font-weight: 600; cursor: pointer; background: var(--ll-lavender); }
-  .gu-danger { background: #FFFFFF; border: 2px solid #F2B8B3; color: #B0322A; }
-  .gu-confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .gu-confirm p { margin: 0; width: 100%; font-size: 15px; }
-  .gu-privacy { margin: 0; font-size: 14px; color: var(--ll-ink-soft); }
+  .gu main { display: flex; flex-direction: column; gap: 24px; }
+  .gu-card { margin: 0 auto; box-shadow: 0 8px 0 var(--ll-sand); }
+  .gu-card-title { margin: 0; font-size: clamp(24px, 5vw, 30px); font-weight: 700; }
+  .gate-card .gu-card-title { align-self: stretch; }
+  .gu-stats { grid-template-columns: 1fr 1fr; }
+  .gu-confirm { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gu-confirm button { height: 52px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+  .settings-danger .gu-yes { border: 2px solid #F2B8B3; background: #FFFFFF; color: #B0322A; }
+  .settings-danger .gu-keep { border: 0; background: var(--ll-lavender); color: var(--ll-ink); }
+  .gu-privacy { margin: 0; }
   .gu-test { position: fixed; left: 8px; bottom: 8px; font-size: 12px; background: #2A2350; color: #FFC23C; font-weight: 700; border-radius: 8px; padding: 3px 8px; }
-  @media (max-width: 600px) { .gu main { padding: 20px 16px; border-radius: 28px; } }
+  .layout-phone .gu-card { border-radius: 28px; padding: 20px 16px; }
 </style>
 </head>
 <body>

@@ -208,3 +208,27 @@ export function progressFor(done, mastery = {}, band = 'k') {
   return { levelCount: levels.length, finished, itemCount: keys.length, known, practised, tricky,
     ready: readyToMoveUp(finished, levels.length, known, keys.length) };
 }
+
+// ---- The progress report (Grown-up settings → Progress report), the same as Word Path's ---------------------
+// Only levels finished or practised are listed. "Needs practice": at least 2 recent first tries, under half right.
+export const PRACTICE_RULE = { minTries: 2, below: 0.5, show: 12 };
+export function progressReport(done, mastery = {}, rule = PRACTICE_RULE) {
+  const lastOf = atts => atts.reduce((m, a) => a.day > m ? a.day : m, '');
+  const levels = LEVELS.map(L => {
+    const keys = levelItems(L).map(i => i.key), atts = keys.flatMap(k => mastery[k] || []);
+    return { n: L.n, stage: L.stage, title: L.title, done: done.includes(L.id), known: keys.filter(k => isMastered(mastery[k])).length,
+      total: keys.length, tries: atts.length, right: atts.filter(a => a.ok).length, last: lastOf(atts) };
+  }).filter(l => l.done || l.tries);
+  const keys = Object.keys(mastery).filter(k => (mastery[k] || []).length), all = keys.flatMap(k => mastery[k]);
+  const practice = keys.filter(k => !isMastered(mastery[k])).map(k => {
+    const recent = mastery[k].slice(-4);
+    return { key: k, text: itemText(k), tries: recent.length, right: recent.filter(a => a.ok).length };
+  }).filter(p => p.tries >= rule.minTries && p.right / p.tries < rule.below)
+    .sort((a, b) => a.right / a.tries - b.right / b.tries || b.tries - a.tries || a.key.localeCompare(b.key));
+  return {
+    finished: LEVELS.filter(L => done.includes(L.id)).length, levelCount: LEVELS.length,
+    known: keys.filter(k => isMastered(mastery[k])).length, practised: keys.length,
+    tries: all.length, right: all.filter(a => a.ok).length, last: lastOf(all),
+    levels, practice: practice.slice(0, rule.show), morePractice: Math.max(0, practice.length - rule.show)
+  };
+}

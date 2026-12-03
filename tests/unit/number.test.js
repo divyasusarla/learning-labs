@@ -1,7 +1,7 @@
 // Unit tests for Number Path's rules (number-path/engine.js), its content and its recording script.
 import { LEVELS, STAGES, THINGS, range, levelItems, itemText, CONFUSABLE, heldBack, blockRange, numberChoices, easeRound, makeRound,
   buildRounds, practiceRounds, isRight, levelIntro, promptParts, rightParts, hintFor, modelParts, finishParts, pathParts, levelSpeech,
-  unlocked, nextLevel, progressFor, num, SOUND_TEST } from '../../number-path/engine.js?v=dev';
+  unlocked, nextLevel, progressFor, progressReport, PRACTICE_RULE, num, SOUND_TEST } from '../../number-path/engine.js?v=dev';
 import { NUMBER_WORDS } from '../../number-path/content.js?v=dev';
 import { SCRIPT, SCRIPT_IDS } from '../../number-path/script.js?v=dev';
 import { seeded, recordAttempt } from '../../shared/learning.js?v=dev';
@@ -212,5 +212,21 @@ export const tests = [
     const all = LEVELS.map(L => L.id), keys = [...new Set(LEVELS.flatMap(L => levelItems(L).map(i => i.key)))];
     const most = keys.slice(0, Math.ceil(keys.length * 0.75)).reduce((s, k) => known(s, k), {});
     ok(progressFor(all, most).ready, 'every level and 75% known');
+    }],
+  ['progress report: finished or practised levels, what needs practice, first tries right, last played', () => {
+    let st = known({}, 'count:1');
+    st = ['2026-11-01', '2026-11-03'].reduce((s, d) => recordAttempt(s, 'find:4', false, d), st);
+    st = recordAttempt(st, 'find:5', true, '2026-11-02'); st = recordAttempt(st, 'find:5', false, '2026-11-02');
+    const r = progressReport(['s1-count'], st);
+    eq([r.finished, r.levelCount, r.known, r.practised], [1, 13, 1, 3], 'counts');
+    // An item can belong to more than one level (find:4 is in "to 5" and "to 10"), so both list it
+    const touched = LEVELS.filter(L => L.id === 's1-count' || levelItems(L).some(i => st[i.key])).map(L => L.n);
+    eq(r.levels.map(l => l.n), touched, 'only levels finished or practised');
+    ok(touched.length < LEVELS.length && touched.includes(2), 'level 2 practised');
+    eq(r.levels[1].title, LEVELS[1].title, 'title'); eq([r.levels[1].tries, r.levels[1].right], [4, 1], 'first tries in level 2');
+    eq(r.last, '2026-11-03', 'last played');
+    eq(r.practice.map(p => p.text), ['Find 4'], 'needs practice: 0 of 2; half right is not under half');
+    eq(PRACTICE_RULE, { minTries: 2, below: 0.5, show: 12 }, 'the same rule as Word Path');
+    eq(progressReport([], {}).levels, [], 'nothing played');
   }]
 ];
