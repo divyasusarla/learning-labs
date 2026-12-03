@@ -30,28 +30,38 @@ const sun = (x, y, s) => `<svg style="${at(x, y, 'right')};width:${s}px;height:$
 const LETTER_COLOURS = ['#7B61FF', '#F2544A', '#2EC4A6', '#4DB3FF'];
 
 // letters: the stage's own letters or sounds (up to four drift in the sky)
-export function wordScene({ down = false, small = false, letters = ['a', 'b', 's', 'm'] } = {}) {
-  const L = letters.slice(0, 4), size = small ? 36 : down ? 38 : 44, c = small ? 70 : down ? 74 : 116;
-  const spots = down
+// card: the home page's window onto the game, a short box with a row of bubbles across the middle. Pieces sit in its
+// corners and along the top, and flowers on the hills, so the bubbles stay clear.
+export function wordScene({ down = false, small = false, card = false, letters = ['a', 'b', 's', 'm'] } = {}) {
+  const L = letters.slice(0, 4);
+  const size = card ? (small ? 24 : 32) : small ? 36 : down ? 38 : 44, c = card ? (small ? 60 : 88) : small ? 70 : down ? 74 : 116;
+  const spots = card
+    ? [[30, 4, 'left', -3], [28, 6, 'right', 2], [5, 50, 'left', -2], [5, 46, 'right', 3]]          // along the top, then the sides
+    : down
     ? [[8, 26, 'right', -3], [14, 50, 'right', 2], [6, 72, 'right', -2], [16, 88, 'right', 3]]       // right of the stops
     : [[28, 6, 'left', -3], [34, 10, 'right', 2], [6, 32, 'right', -2], [4, 80, 'left', 3]];        // above, beside, below
-  return `<div class="ll-scene" style="${box}">${hills('#C7EBB5', '#A9DD95', small ? 16 : 18)}${
-    down ? cloud(6, 3, c, 'right') + cloud(60, 2, c * 0.8, 'left') : cloud(5, 3, c, 'left') + cloud(46, 2, c * 0.85, 'left') + cloud(4, 8, c * 0.9, 'right')}${
+  const clouds = card ? cloud(4, 4, c, 'left') + cloud(6, 10, c * 0.8, 'right')
+    : down ? cloud(6, 3, c, 'right') + cloud(60, 2, c * 0.8, 'left') : cloud(5, 3, c, 'left') + cloud(46, 2, c * 0.85, 'left') + cloud(4, 8, c * 0.9, 'right');
+  return `<div class="ll-scene" style="${box}">${hills('#C7EBB5', '#A9DD95', small ? 16 : 18)}${clouds}${
     L.map((ch, i) => letter(ch, spots[i][0], spots[i][1], size, LETTER_COLOURS[i], spots[i][2], spots[i][3])).join('')}</div>`;
 }
 
-export function numberScene({ down = false, small = false } = {}) {
-  const f = small ? 20 : 28, d = small ? 36 : down ? 46 : 54, s = small ? 46 : 70;
-  const parts = down
+export function numberScene({ down = false, small = false, card = false } = {}) {
+  const f = card ? (small ? 16 : 20) : small ? 20 : 28, d = card ? (small ? 30 : 38) : small ? 36 : down ? 46 : 54, s = card ? (small ? 34 : 52) : small ? 46 : 70;
+  const parts = card
+    ? [sun(2, 4, s), dice(3, 6, 4, d, 'left'), flowers(26, 4, 3, '#7B61FF', f, 'left'), flowers(24, 6, 2, '#F2544A', f, 'right'),
+       flowers(6, 76, 4, '#4DB3FF', f, 'left'), dice(5, 70, 5, d, 'right')]
+    : down
     ? [sun(4, 3, s), dice(6, 30, 3, d, 'right'), dice(10, 62, 5, d, 'right'), flowers(8, 46, 3, '#7B61FF', f, 'right'), flowers(4, 80, 4, '#4DB3FF', f, 'right'), flowers(52, 2, 2, '#F2544A', f, 'left')]
     : [sun(3, 4, s), dice(4, 6, 4, d, 'left'), dice(32, 6, 3, d, 'left'), flowers(46, 5, 3, '#7B61FF', f, 'left'),
        flowers(20, 82, 2, '#F2544A', f, 'left'), dice(38, 80, 5, d, 'right'), flowers(6, 82, 4, '#4DB3FF', f, 'right')];
   return `<div class="ll-scene" style="${box}">${hills('#BFE8CC', '#9FDBB4', small ? 16 : 18)}${parts.join('')}</div>`;
 }
 
-// Hide scene pieces that touch a map stop or its label (call after the map draws, and after a resize)
-export function tidyScene(root = document) {
-  const stops = [...root.querySelectorAll('.map-stop, .np-stop')].map(el => el.getBoundingClientRect());
+// Hide scene pieces that touch a map stop or its label (call after the map draws, and after a resize). `avoid` names
+// what to keep clear instead: the home page's game windows keep their bubbles clear.
+export function tidyScene(root = document, avoid = '.map-stop, .np-stop') {
+  const stops = [...root.querySelectorAll(avoid)].map(el => el.getBoundingClientRect());
   if (!stops.length) return;
   const pad = 6, near = (a, b) => a.left - pad < b.right && b.left - pad < a.right && a.top - pad < b.bottom && b.top - pad < a.bottom;
   for (const el of root.querySelectorAll('.ll-scene > :not(.ll-hills)')) {

@@ -108,3 +108,24 @@ Choices someone would otherwise have to reconstruct. Newest first. Word Path's o
   make seven"): the count doesn't depend on what's counted, and the answer shows the two parts making the whole,
   ready for number bonds. Its mastery key is the same as counting one kind (`count:7`). Comparing stays one kind
   per group.
+
+## 2026-12-03: The home page
+
+- **The games come first.** Each game's card is a window onto its world: the same scene as its map (sky, clouds
+  and letters for Word Path; the meadow, sun, flowers and dice for Number Path) with a row of its bubbles across the
+  middle. The scenes have a `card` layout of their own (`shared/scenes.js`), and `tidyScene` hides any piece that
+  would touch the bubbles, so small screens show fewer pieces.
+- **Nothing moves on the home page.** The bubbles bob only inside the games, where they're the things to tap; here
+  they're still. (The checks fail if anything on the home page animates.)
+- **The flask is the Learning Labs mark** (from mockup B), in the top bar and as the tab icon of the home and
+  Grown-ups pages. Each game keeps its own mark ("a", "123").
+- **"How these games work"** under the games: spoken, small steps with help, no ads, characters, timers or streaks,
+  a break after about 15 minutes, and nothing leaving the device. It's what a grown-up needs to know before handing
+  over the device, so it's on the page rather than in an About. Mockup B's "How we make them" and promise pills
+  weren't chosen.
+
+## 2026-12-03: Waiting on the recordings
+
+- **Bond levels keep "You found the missing parts."** at the end, until the line can be heard recorded.
+- **No stickers in Number Path yet.** Word Path gives one per level; whether Number Path should is decided once the
+  games have been played with the recordings.

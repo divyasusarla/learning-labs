@@ -58,7 +58,7 @@ so changing a line now costs nothing: the device voice says whatever is written.
 
 | Where | Text |
 |---|---|
-| Home | "Learning Labs" · "What shall we practise?" · "Word Path: Sounds into words" · "Number Path: Counting and how many" · "Grown-ups" (from design sheet D) |
+| Home | "Learning Labs" · "Grown-ups" · "What shall we practise?" · "Word Path: Sounds into words" · "Number Path: Counting and how many" · "Play" · "How these games work" and its four points, and the line under it (below, chosen 2026-12-03) |
 | Path | "Number Path" · stage names "Numbers to 5", "Numbers to 10", "Numbers to 20" · the play button shows the next level's name |
 | Playing | level name (or "Practice") · "3 of 8" · "Hear again" |
 | Answer card | "6 six apples" · "4 apples and 3 fish make 7" · "7 seven" · "5 and 4 make 9" · "6 and 4 make 10" · "5 is more than 2" |
@@ -85,13 +85,28 @@ of it is Word Path's wording; these lines are new:
 | About, research | National Research Council (2009) · Frye et al. (2013) · Clements & Sarama (2014): "the order of the levels" · Ramani & Siegler (2008) and Siegler & Ramani (2008): "number board games, and the numbered path" · Jordan et al. (2012) · "Number Path isn't affiliated with or endorsed by any maths programme. All its levels and pictures are its own." |
 | About, credits | "Voice: the device's own voice, until recordings are made" · "Pictures: drawn for Learning Labs" · Fredoka, Lucide, Preact and htm as in Word Path · "Progress and settings are saved only on this device. Nothing is sent anywhere." — *Word Path* · "Back to the map" — *Word Path* |
 
+## The home page (chosen 2026-12-03 from mockup A)
+
+The games first, then a card that says what Learning Labs stands for. Chosen over mockup B's "How we make them" and
+its promise pills.
+
+| Where | Text |
+|---|---|
+| Heading of the card | "How these games work" |
+| Point 1 (sound icon) | "Everything is spoken, so children who can't read yet can play on their own." |
+| Point 2 (footprints) | "One small step at a time, with help when something is hard." |
+| Point 3 (heart) | "No ads, characters, timers or streaks, and a gentle nudge to rest after about 15 minutes." |
+| Point 4 (shield) | "Nothing leaves this device. No accounts, nothing tracked." |
+| Under the card | "For children aged 5 to 8. Built from research and tested with children as we go." *(Keep "tested with children" only while that's true.)* |
+
 ## Decided (2026-12-03)
 
 1. **"Less" throughout,** pictures and numerals, to keep it simple. The numerals level is now "Compare numbers".
 2. **"Four and how many make seven?"** for number bonds, answered "Four and three make seven." The wholes 3 to 10
    are recorded again as questions ("seven?") so the sentence ends with a question's rise.
 3. **Say what was made:** "Four and three make seven." after each bond, and "You made ten." at the end of Make 10.
-   The other bond levels keep "You found the missing parts." *(Still open to a better line before recording.)*
+   The other bond levels keep "You found the missing parts." *(Kept for now: to listen to once it's recorded, and
+   change then if it doesn't sound right.)*
 4. **The same five things,** mixed as the levels go on: two kinds together in every other round of Count to 10.
 5. Sentences joined from pieces: still to listen to after the first batch of recordings. If they sound choppy, the
    most common ones could be recorded whole.
