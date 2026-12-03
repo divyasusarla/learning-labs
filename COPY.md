@@ -97,7 +97,7 @@ its promise pills.
 | Point 2 (footprints) | "One small step at a time, with help when something is hard." |
 | Point 3 (heart) | "No ads, characters, timers or streaks, and a gentle nudge to rest after about 15 minutes." |
 | Point 4 (shield) | "Nothing leaves this device. No accounts, nothing tracked." |
-| Under the card | "For children aged 5 to 8. Built from research and tested with children as we go." *(Keep "tested with children" only while that's true.)* |
+| Under the card | "For children aged 5 to 8. Built from research." *(No claims about testing with children: the groups are too small to say so, and it's the opposite of the calm, intentional space Learning Labs is meant to be. Decided 2026-12-03.)* |
 
 ## Decided (2026-12-03)
 

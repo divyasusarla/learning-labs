@@ -123,6 +123,10 @@ Choices someone would otherwise have to reconstruct. Newest first. Word Path's o
   a break after about 15 minutes, and nothing leaving the device. It's what a grown-up needs to know before handing
   over the device, so it's on the page rather than in an About. Mockup B's "How we make them" and promise pills
   weren't chosen.
+- **No claims about testing with children.** The line under the card is "For children aged 5 to 8. Built from
+  research." Our test groups are far too small to claim anything from, and a claim like that is the opposite of
+  the calm, intentional space Learning Labs is meant to be. The same goes for any page or doc that speaks for the
+  games.
 
 ## 2026-12-03: Waiting on the recordings
 

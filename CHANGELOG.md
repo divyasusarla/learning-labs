@@ -9,6 +9,8 @@
   spoken, one small step at a time, no ads, characters, timers or streaks, and nothing leaves the device. Grown-ups
   is at the top right. The scenes have a layout for these cards (`shared/scenes.js`), and the checks make sure no
   scene piece touches the bubbles at any of the four screen sizes.
+- **Word Path's bubbles no longer bump into each other on phones:** rows of bubbles are 40px apart (they were 24px,
+  and each bubble bobs 10px each way). Same size bubbles, same bobbing. The layout checks measure it at all four sizes.
 
 - **Number Path wording, ready to record** (decided 2026-12-03, `COPY.md`):
   - "Less" throughout ("Which has less?"); the numerals level is "Compare numbers".
