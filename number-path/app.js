@@ -10,7 +10,7 @@ import { PAL, LOCKED_STOP } from '../shared/look.js?v=dev';
 import { numberScene, tidyScene } from '../shared/scenes.js?v=dev';
 import { Speaker } from '../shared/audio.js?v=dev';
 import { addSprite, picHref } from '../shared/pictures.js?v=dev';
-import { KEYS, load, save, forget, loadSettings } from '../shared/store.js?v=dev';
+import { KEYS, load, save, forget, loadSettings, soundCheckedThisVisit, markSoundChecked } from '../shared/store.js?v=dev';
 
 // Gameplay settings
 const CONFIG = {
@@ -50,7 +50,7 @@ class NumberPath extends Component {
     this.grownUp = false;   // once the gate's sum is answered, Settings opens straight away until the page reloads
     this.spoken = [];
     this.run = 0; this.timer = null; this.startedAt = null;
-    this.soundChecked = TEST ? !T.soundcheck : false;   // once per page load, before the first level
+    this.soundChecked = TEST ? !T.soundcheck : soundCheckedThisVisit();   // once a visit, before the first level
     this.speaker = new Speaker({
       base: 'audio/', settings: () => this.state.settings, mute: TEST && T.mute,
       onCaption: (t, clip, src) => { this.spoken.push({ t, clip, src }); if (this.spoken.length > 300) this.spoken.shift(); },
@@ -187,10 +187,10 @@ class NumberPath extends Component {
     return STAGES.findIndex(st => st.n === (next < 0 ? LEVELS[LEVELS.length - 1] : LEVELS[next]).stage);
   }
 
-  // ---- sound check (once per page load, before the first level) ------------------------------------
+  // ---- sound check (once a visit, before the first level; shared/store.js) ---------------------------
   soundTest() { this.say(SOUND_TEST); }
   soundHelp() { this.setState(s => ({ soundCheck: { ...s.soundCheck, help: true } })); this.say(SOUND_TEST); }
-  soundOk() { const n = this.state.soundCheck?.next ?? 0; this.soundChecked = true; this.setState({ soundCheck: null }, () => this.start(n)); }
+  soundOk() { const n = this.state.soundCheck?.next ?? 0; this.soundChecked = true; markSoundChecked(TEST); this.setState({ soundCheck: null }, () => this.start(n)); }
   // From Settings: run the check again (it then starts the next level to play)
   soundAgain() { this.stop(); this.setState({ settingsOpen: false, soundCheck: { next: Math.max(0, nextLevel(this.state.done)), help: false } }); }
 

@@ -117,7 +117,8 @@ Why Word Path is built the way it is. Each entry: the decision, why, what else w
 ### 23. Ask about sound; never override silent mode (2026-10-04)
 - **Decision:** a "Sound on?" card for grown-ups before the first level of each session, with a test sound and tips. The game doesn't use Safari's option to play through silent mode.
 - **Why:** a website can't detect that an iPad or iPhone is muted, so in testing the game simply seemed broken. Playing through silent mode would surprise families who muted the device on purpose (your call, 2026-10-04).
-- **Revisit:** if testers find the card a nuisance (it shows once per page load).
+- **Changed 2026-12-03:** once a visit, not once per page load. The card came back every time a grown-up went home and back into a game, or the page reloaded (iOS reloads pages after switching apps), which felt like it asked every time. Now "I can hear it" is remembered for the browser tab (sessionStorage, gone when the tab closes) and shared by Word Path and Number Path. Settings → Sound check still runs it on demand.
+- **Revisit:** if a family mutes the device mid-visit and the game seems broken.
 
 ### 24. Look-alikes meet only once both are known (2026-11-29)
 - **Decision:** letters children mix up (b / d, p / q, m / n, e / i, and capital I / small l among letter names) share a round only once the child has mastered both. Words one such letter apart (map / nap, pin / pen, bug / dug: eight pairs in today's words) wait until both letters' sounds are mastered. After that, the mix-up comes back on purpose, as before.

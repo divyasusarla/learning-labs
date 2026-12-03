@@ -4,7 +4,7 @@ import { shuffle, seeded, MASTERY_RULE, today, recordAttempt, isMastered, isLear
   EASE_AFTER, shouldEase, MODEL_AFTER, shouldPractiseAgain, gateQuestion, gateOk, SESSION_CHOICES, sessionOver,
   BANDS, MOVE_UP_SHARE, readyToMoveUp, layoutFor, stagePos, stagePath } from '../../shared/learning.js?v=dev';
 import { slug, sayId, codecOffset, KEEP_LEAD, bestVoice, piece } from '../../shared/audio.js?v=dev';
-import { KEYS, DEFAULT_SETTINGS, load, save } from '../../shared/store.js?v=dev';
+import { KEYS, DEFAULT_SETTINGS, load, save, soundCheckedThisVisit, markSoundChecked } from '../../shared/store.js?v=dev';
 
 export const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
 export const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
@@ -159,6 +159,26 @@ export const tests = [
       save('learning-labs.settings.v1', { a: 1 }, true);
       ok(!touched, 'storage untouched');
       eq(load('learning-labs.settings.v1', null, false), { x: 1 }, 'outside test mode it reads');
+    } finally { restore(); }
+  }],
+  ['sound check: "I can hear it" is remembered for the visit (this tab), never in test mode', () => {
+    const box = {}; let touched = false, restore;
+    const get = k => { touched = true; return box[k] ?? null; }, set = (k, v) => { touched = true; box[k] = String(v); };
+    if (typeof Storage !== 'undefined') {
+      const P = Storage.prototype, was = [P.getItem, P.setItem];
+      P.getItem = get; P.setItem = set;
+      restore = () => { [P.getItem, P.setItem] = was; };
+    } else {
+      const was = globalThis.sessionStorage;
+      globalThis.sessionStorage = { getItem: get, setItem: set };
+      restore = () => { globalThis.sessionStorage = was; };
+    }
+    try {
+      ok(!soundCheckedThisVisit(true), 'test mode: never checked'); markSoundChecked(true);
+      ok(!touched, 'test mode leaves storage alone');
+      ok(!soundCheckedThisVisit(), 'a new visit asks');
+      markSoundChecked();
+      ok(soundCheckedThisVisit(), 'then it\'s remembered for the visit');
     } finally { restore(); }
   }]
 ];

@@ -10,7 +10,7 @@ import { LV, shuffle, layoutFor, stagePos, stagePath, gsnd, nsnd, showG, prompt 
 import { SCRIPT, levelSpeech } from './script.js?v=dev';
 import { wordScene, tidyScene } from '../shared/scenes.js?v=dev';
 import { BANDS } from '../shared/learning.js?v=dev';
-import { KEYS, load as loadShared, save as saveShared } from '../shared/store.js?v=dev';
+import { KEYS, load as loadShared, save as saveShared, soundCheckedThisVisit, markSoundChecked } from '../shared/store.js?v=dev';
 // Capital I gets crossbars, the way it's taught in print, so it doesn't look like small l: Fredoka draws both as a
 // plain bar. Used wherever a child sees letters: tiles, words and the answer card. (.cap-i in
 // styles.css)
@@ -69,7 +69,7 @@ class App extends Component {
 
   state = { screen:'map', mapStage:null, lvl:0, round:0, rounds:[], wrong:[], solved:false, sorted:[[],[]], binWrong:null, done:this.load(), mastery:this.loadMastery(), answered:false, misses:0, modelled:false, firstTries:[], missed:[], cue:null, hidden:[], hintPic:null, easy:false, settings:false, audio:this.loadAudio(), vtick:0, ctick:0, panel:true, vw: window.innerWidth, vh: window.innerHeight };
 
-  constructor(props) { super(props); this.state.band = this.loadBand(this.state.done); }
+  constructor(props) { super(props); this.state.band = this.loadBand(this.state.done); this.soundChecked = soundCheckedThisVisit(TEST); }
 
   // In test mode nothing is read from or written to storage
   // The grade band is the grown-up's choice for every game (learning-labs.settings.v1, shared/store.js). The first
@@ -369,7 +369,7 @@ class App extends Component {
   snd(pair, clip) { return { t: pair[0], rate: pair[1], clip }; }
 
   soundTest() { const n = this.state.soundCheck?.next ?? 0; this.speak([levelLine(LV[n])]); }
-  soundOk() { const n = this.state.soundCheck?.next ?? 0; this.soundChecked = true; this.setState({ soundCheck: null }); this.start(n); }
+  soundOk() { const n = this.state.soundCheck?.next ?? 0; this.soundChecked = true; markSoundChecked(TEST); this.setState({ soundCheck: null }); this.start(n); }
   // From Settings: run the check again (it then starts the next level to play)
   soundAgain() { this.setState({ settings: false, soundCheck: { next: Math.max(0, nextLevel(this.state.done, this.state.band)), help: false } }); }
 
@@ -417,8 +417,9 @@ class App extends Component {
 
   start(i) {
     if (i < 0 || i >= LV.length) return;
-    // Sound check: once a session, before the first level, a grown-up checks they can hear the game. A website
-    // can't tell that a device is on silent, so it asks instead of guessing. Test mode skips it unless ?soundcheck.
+    // Sound check: once a visit (this browser tab, shared with Number Path), before the first level, a grown-up
+    // checks they can hear the game. A website can't tell that a device is on silent, so it asks instead of guessing.
+    // Test mode skips it unless ?soundcheck.
     if (!this.soundChecked && this.unlocked(i) && (!TEST || T.soundcheck)) { this.stop(); this.setState({ soundCheck: { next: i, help: false } }); return; }
     if (this.sessionStart == null) this.sessionStart = Date.now();  // the session starts with the first level played
     if (!this.unlocked(i)) { this.speak([LOCKED]); return; }

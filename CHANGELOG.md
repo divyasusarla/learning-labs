@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The "Sound on?" check asks once a visit,** not every time a game page loads. Going home and back into a game, or
+  the page reloading (iOS reloads pages after switching apps), brought it back each time. Now "I can hear it" is
+  remembered until the browser tab is closed, and it counts for both games. Settings → Sound check still runs it.
+- **Number Path notes from a play-through** are in the backlog: bonds keep one way of asking until after the
+  prototype; Find 1 to 5 and Parts of 5 to look at; the > and < signs belong to Grade 1.
+
 - **Word Path follows the band** a grown-up picks in Settings (the same choice as the Grown-ups page and Number
   Path). Kindergarten shows stages 1–4: the map, the sticker book and Next level stop there. Grade 1 opens on stage
   5, with stages 1–4 still there to replay. Grade 2 plays Grade 1 until it has levels. Once Kindergarten is finished
