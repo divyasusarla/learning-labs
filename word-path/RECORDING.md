@@ -4,6 +4,7 @@ The recorder has everything the game says, in batches:
 
 | Batch | Clips | What's in it |
 |---|---|---|
+| Not recorded yet | only when there are some | Anything the game says that has no recording yet (not in `audio/manifest.json`), so new lines are easy to find. Shown first |
 | Letter sounds and names | 69 | 43 speech sounds and the 26 letter names (done; re-records in backlog #9) |
 | Stage 1 to Stage 7 | 60–100 each, 534 in all | Every word and line first needed in that stage: instructions and praise, level names and sticker lines, picture words, sight words |
 

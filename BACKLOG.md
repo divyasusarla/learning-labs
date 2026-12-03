@@ -16,8 +16,8 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 - [ ] Capital I and small l among letter names look alike in Fredoka: a targeted fix (Andika is kept in vendor/fonts)
 - [ ] Word Path switches to `shared/` (sound, rules, design tokens) and the band picker (K band: Word Pop limited
       to the K heart words), one change at a time
-- [ ] Word Path quick wins from November testing: practice rounds, look-alike pairs only once learned, the
-      example-word rule, "like in", heart word explanation (drafts to review first)
+- [ ] Word Path quick wins from November testing: practice rounds (next). Done: look-alike pairs only once learned;
+      the example-word rule, the sound and its example after every right answer, heart words explained (2026-12-03)
 
 ## Number Path
 

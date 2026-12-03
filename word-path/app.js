@@ -5,7 +5,7 @@ import { LEVELS, STAGES, GRAPHEMES, picSrc, coverage, heartPartsAt } from './con
 import { LV, shuffle, layoutFor, stagePos, stagePath, gsnd, nsnd, showG, prompt as speechFor, soundOutParts, buildRounds, isRight,
   unlocked, nextLevel, stageComplete, mapStageFor, doneFromIds, idsFromDone, idsFromV2,
   itemKey, recordAttempt, today, masteredIn, levelItems, isMastered, modelAfter, modelParts, praiseParts, shouldPractiseAgain, bonusRound,
-  sayId, missParts, finishParts, heroParts, levelLine, TRY_AGAIN, BONUS, LOCKED, gateQuestion, gateOk,
+  sayId, missParts, finishParts, heroParts, levelLine, TRY_AGAIN, BONUS, LOCKED, HEART_LINE, isHeartLevel, gateQuestion, gateOk,
   SESSION_CHOICES, sessionOver, progressReport, revealFor, codecOffset, hintFor, shouldEase, easeRound, binsOf, binPicture } from './engine.js?v=dev';
 import { SCRIPT, levelSpeech } from './script.js?v=dev';
 import { wordScene, tidyScene } from '../shared/scenes.js?v=dev';
@@ -395,7 +395,9 @@ class App extends Component {
     this.pruneClips(L);
     this.preloadLevel(L);
     this.setState({ screen:'play', lvl:i, mapStage:null, round:0, rounds, wrong:[], solved:false, sorted:[[],[]], binWrong:null, answered:false, misses:0, modelled:false, firstTries:[], missed:[], cue:null, hidden:[], hintPic:null, easy:false });
-    this.speak(this.prompt(L, rounds[0], true));
+    // Heart words are explained until the child has finished a heart-word level
+    const hearts = isHeartLevel(L) && !LV.some((l, k) => isHeartLevel(l) && this.state.done[k]);
+    this.speak(hearts ? [levelLine(L), 700, HEART_LINE, 700, ...this.prompt(L, rounds[0], false, 0)] : this.prompt(L, rounds[0], true));
   }
 
   next() {
@@ -892,6 +894,7 @@ class App extends Component {
       <section class="about-card">
         <div style="font-size:clamp(30px,6vw,44px);font-weight:700;line-height:1.1">About Word Path</div>
         <p style="margin:0">Word Path is a free early-reading game for children learning to read words, roughly from kindergarten to grade 2. It practises <b>word recognition</b>: letter sounds and names, hearing sounds in words, blending sounds into words, and common sight words, in a planned order. It doesn't teach vocabulary or comprehension, which come from books, conversation and teaching.</p>
+        <p style="margin:0"><b>♥ Heart words</b> have a part that doesn't follow the sounds taught so far. The heart marks that part, so children sound out the rest and learn the tricky part by heart.</p>
         <div>
           <div style="font-size:24px;font-weight:700;margin-bottom:6px">Research behind it</div>
           <ul style="margin:0;padding-left:22px">

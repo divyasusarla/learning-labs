@@ -130,8 +130,15 @@ const ITEMS = [
   ...SCRIPT.map(c => ({ id: c.id, show: c.text + (c.lead ? ' …' : ''), label: c.text.length > 26 ? c.text.slice(0, 24) + '…' : c.text,
     group: c.kind, kind: c.kind === 'line' || c.kind === 'level' ? 'phrase' : 'word', how: HOW[c.kind](c), example: '', batch: c.batch }))
 ];
+// Anything the game has no recording of yet (not in audio/manifest.json) comes first, in its own batch, so a few new
+// lines are easy to find among the hundreds already recorded. (If the list can't be read, the batches stay as they are.)
+const HAVE = new Set(await fetch('../audio/manifest.json').then(r => r.ok ? r.json() : {}).then(m => m.clips || []).catch(() => []));
+const NEW = HAVE.size ? ITEMS.filter(x => !HAVE.has(x.id)) : [];
+for (const x of NEW) x.batch = 'new';
+ITEMS.sort((a, b) => (b.batch === 'new') - (a.batch === 'new'));
 const ALL_GROUPS = [...GROUPS, ...SCRIPT_GROUPS];
-const BATCH_LIST = [{ key: 'sounds', title: 'Letter sounds and names' }, ...BATCHES.map(b => ({ key: b.key, title: b.title }))];
+const BATCH_LIST = [...(NEW.length ? [{ key: 'new', title: 'Not recorded yet' }] : []),
+  { key: 'sounds', title: 'Letter sounds and names' }, ...BATCHES.map(b => ({ key: b.key, title: b.title }))];
 
 const RATE = 22050;                 // saved sample rate: plenty for speech, keeps files small
 const SKIP = 0.25;                  // seconds ignored at the start of each take (start-key click)
@@ -403,7 +410,7 @@ if (new URLSearchParams(location.search).has('selftest')) {
 
 Object.assign(clips, await dbAll());
 renderNav();
-window.recorderReady = { sounds: SOUNDS.length, clips: ITEMS.length, batches: BATCH_LIST.length, recorded: Object.keys(clips).length };
+window.recorderReady = { sounds: SOUNDS.length, clips: ITEMS.length, batches: BATCH_LIST.length, recorded: Object.keys(clips).length, notRecorded: NEW.map(x => x.id) };
 </script>
 </body>
 </html>
