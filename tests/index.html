@@ -294,7 +294,7 @@ async function runAll() {
     expect(np.spoken.length === things.length, 'tapping one again doesn\'t count it twice');
   });
 
-  await check('More or fewer: a miss lines the groups up and marks the extra ones; the other group is then right', async () => {
+  await check('More or less: a miss lines the groups up and marks the extra ones; the other group is then right', async () => {
     const w = await game(`level=${LEVELS.find(L => L.id === 's1-compare').n}`, 30), np = w.np;
     await waitFor(() => np.state().screen === 'play', 2000, 'the level');
     const r = np.round(), wrongSide = r.answer === 'left' ? 'right' : 'left';

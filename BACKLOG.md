@@ -4,7 +4,8 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 
 ## Next
 
-- [ ] **Review the copy** (COPY.md), then record Number Path's 81 clips (numbers 0–20, 9 words, about 50 lines)
+- [x] **Review the copy** (COPY.md, decided 2026-12-03)
+- [ ] Record Number Path's 89 clips (numbers 0–20, 3–10 as questions, 9 words, about 50 lines)
 - [x] A recorder page for Number Path (`tools/record.html?game=number-path`) and its importer
 - [ ] Word Path switches to the shared recorder and its own copy goes
 - [x] **Move Word Path in** (`word-path/`), keeping its history
@@ -22,7 +23,7 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 - [ ] Quick look (subitizing) and Where does it live? (the number path), once the "peek without a timer"
       question is settled (NUMBER_GAME_RESEARCH.md, open questions)
 - [ ] Review rounds: two rounds of each play from earlier levels of the same kind (as Word Path)
-- [ ] A teacher report for Number Path (Word Path's report, one screen to screenshot)
+- [x] A teacher report for Number Path (Word Path's report, one screen to screenshot)
 - [ ] "Make it with your hands" prompts for grown-ups (the concrete step: "Make 7 with spoons, 5 and 2")
 - [ ] Grade 1 band: adding and subtracting within 20 with number bonds and make ten; the bar model for simple word
       problems; tens and ones

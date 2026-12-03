@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Number Path wording, ready to record** (decided 2026-12-03, `COPY.md`):
+  - "Less" throughout ("Which has less?"); the numerals level is "Compare numbers".
+  - Number bonds ask "Four and how many make seven?" and answer "Four and three make seven."; the wholes 3 to 10
+    have question recordings ("seven?").
+  - Make 10 ends "You made ten."
+  - Count to 10 mixes two kinds of thing in every other round: "How many altogether?" … "four apples and three fish
+    make seven".
+  - The recorder now lists 89 clips. The nine library questions are marked "human review required".
+
 - **Number Path's top bar, settings and About now match Word Path's.** The top bar has the same buttons in the same
   places: home and the name on the left; Map, levels finished (a star and "3/13", where Word Path shows its
   stickers) and Settings on the right. Settings opens Word Path's grown-ups sum and settings card inside the game

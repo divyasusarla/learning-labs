@@ -77,7 +77,7 @@ Choices someone would otherwise have to reconstruct. Newest first. Word Path's o
 - **No stickers yet.** PRINCIPLES.md keeps rewards light; Number Path has none until testing says children miss
   them (Word Path's research item R9).
 - **Numbers and words are their own recordings** (`num-7`, `word-apples`), lines are recorded by their exact text,
-  never with a number inside: 81 clips for the whole band.
+  never with a number inside: 81 clips for the whole band (89 after the 2026-12-03 wording).
 
 ## 2026-12-03: Number Path's grown-up screens are Word Path's
 
@@ -91,3 +91,20 @@ Choices someone would otherwise have to reconstruct. Newest first. Word Path's o
 - **The progress report is Word Path's** (`progressReport` in `number-path/engine.js`, the same "needs practice"
   rule: at least 2 recent first tries, under half right).
 
+## 2026-12-03: Number Path wording, before recording
+
+- **"Less" throughout,** for pictures as well as numerals ("Which has less?", "two is less than five"), to keep it
+  simple; the levels are "More or less", "More or less to 10" and "Compare numbers" (the numerals one, so two levels
+  don't share a name).
+- **Number bonds ask "Four and how many make seven?"** and answer "Four and three make seven." The question starts
+  with the part shown and counts on to the whole, the way the hint helps ("Count the rest"), and the answer says
+  what was made. A sentence can't end on a number said flat and still sound like a question, so the wholes 3 to 10
+  have question recordings ("seven?", `num-7-ask`). Other wordings ("Seven is four and how many more?") can come
+  with Grade 1, once these are known.
+- **Make 10 ends "You made ten."** The other bond levels keep "You found the missing parts." (each covers several
+  wholes, so there's no one number to name).
+- **Things to count: the same five, mixed as the levels go on.** Stage 1 shows one kind at a time. Count to 10
+  (stage 2) shows two kinds together in every other round ("How many altogether?" … "four apples and three fish
+  make seven"): the count doesn't depend on what's counted, and the answer shows the two parts making the whole,
+  ready for number bonds. Its mastery key is the same as counting one kind (`count:7`). Comparing stays one kind
+  per group.
