@@ -25,9 +25,17 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 
 - [ ] Quick look (subitizing) and Where does it live? (the number path), once the "peek without a timer"
       question is settled (NUMBER_GAME_RESEARCH.md, open questions)
-- [ ] Number bonds ask with the missing number in all three places in play ("How many and four make seven?", "Four
-      and three make how many?"): the wording and the rules are in (2026-12-03); the bond picture needs to show the
-      missing first part and the missing whole
+- [ ] **After the prototype:** number bonds ask with the missing number in all three places in play ("How many and
+      four make seven?", "Four and three make how many?"). The wording, the rules and the recordings are in; the bond
+      picture would need to show the missing first part and the missing whole. Kept as "Four and how many make
+      seven?" for the prototype (decided 2026-12-03)
+- [ ] Where the unknown sits: a sourced note in NUMBER_GAME_RESEARCH.md (parked 2026-12-03)
+- [ ] Find 1 to 5 feels odd (play-through, 2026-12-03): what the level shows (an ear in a circle and the numbers),
+      what it says, and its name don't quite fit together. To decide with the user before changing
+- [ ] Parts of 5: the joined recordings sound odd together, and the pictures may need a look (play-through,
+      2026-12-03). Try it before deciding what to change
+- [ ] More or less with the > and < signs: Grade 1, not Kindergarten. Kindergarten compares groups and numerals in
+      words (K.CC.C.6–7); the signs come in grade 1 (1.NBT.B.3)
 - [ ] Review rounds: two rounds of each play from earlier levels of the same kind (as Word Path)
 - [ ] Stickers, one per level as in Word Path: **on hold** (2026-12-03) until the games have been played with the
       recordings

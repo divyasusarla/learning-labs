@@ -22,3 +22,15 @@ export function forget(key, test = false) {
   try { localStorage.removeItem(key); } catch (e) {}
 }
 export const loadSettings = (test = false) => ({ ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}, test) });
+
+// The "Sound on?" check, once a visit: remembered for this browser tab only (sessionStorage, gone when the tab
+// closes), shared by every game, so going home and into the other game, or a page reload, doesn't ask again.
+const SOUND_KEY = 'learning-labs.sound-checked';
+export function soundCheckedThisVisit(test = false) {
+  if (test) return false;
+  try { return sessionStorage.getItem(SOUND_KEY) === '1'; } catch (e) { return false; }
+}
+export function markSoundChecked(test = false) {
+  if (test) return;
+  try { sessionStorage.setItem(SOUND_KEY, '1'); } catch (e) {}
+}
