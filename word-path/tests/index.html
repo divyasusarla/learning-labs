@@ -313,6 +313,27 @@ async function runAll() {
     }
     return notes.join(' · ');
   });
+  await check('Capital I has crossbars wherever a child sees it, so it doesn\'t look like small l (Letter names, Word pop)', async () => {
+    const seen = [];
+    // a capital I anywhere on the play screen that isn't drawn with crossbars
+    const bare = () => { const t = doc().createTreeWalker(doc().querySelector('main') || doc().body, NodeFilter.SHOW_TEXT); const out = [];
+      for (let n = t.nextNode(); n; n = t.nextNode()) if (n.textContent.includes('I') && !n.parentElement.closest('.cap-i') && n.parentElement.closest('button[style*="wpBob"], .reveal-word')) out.push(n.textContent);
+      return out; };
+    for (const [L, letter] of [[LEVELS.find(l => l.type === 'names' && l.pool.includes('i')), 'i'], [LEVELS.find(l => l.type === 'sight' && l.pool?.includes?.('I')) || LEVELS[4], 'I']]) {
+      const w = await load(`level=${L.n}&rounds=16`);
+      for (let r = 0; r < 16; r++) {
+        await waitFor(() => w.wp.state().options, 2000, 'the options');
+        const b = bare(); expect(!b.length, `level ${L.n}, round ${r + 1}: a capital I without crossbars ("${b[0]}")`);
+        const tile = doc().querySelector(`button[aria-label="${letter}"]`);
+        if (tile) { expect(tile.querySelector('.cap-i'), `level ${L.n}: the ${letter} tile has no crossbar I`); expect(tile.textContent.replace('♥', '').trim() === (letter === 'i' ? 'Ii' : 'I'), `level ${L.n}: the tile reads "${tile.textContent}"`); seen.push(`${L.n}: ${letter} tile`); }
+        w.wp.right();
+        if (r < 15) await waitFor(() => w.wp.state().round === r + 1, 4000, `round ${r + 2} of level ${L.n}`);
+      }
+      const bar = doc().querySelector('.cap-i'); if (bar) { const st = getComputedStyle(bar, '::before'); expect(st.content !== 'none' && parseFloat(st.width) > 0, 'the crossbars are drawn'); }
+    }
+    expect(seen.some(x => x.endsWith('i tile')), 'the Ii tile never came up in Letter names');
+    return [...new Set(seen)].join(' · ');
+  });
   await check('Read it: "Sound it out" says the sounds, not the word', async () => {
     const n = LEVELS.find(l => l.type === 'read').n;
     const w = await load(`level=${n}`);

@@ -130,3 +130,10 @@ Why Word Path is built the way it is. Each entry: the decision, why, what else w
 - **Why:** "ck, like in duck" points a child to the start of the word, where the sound isn't; the praise had been cut to "Yes!" after round 3, which dropped the link between the sound and its word; nothing told a child or grown-up what the heart meant. The heart line is said until the child finishes a heart-word level, using the saved progress, so nothing new is stored.
 - **Considered:** new example words that start with the sound (owl for ow, arm for ar, ice for i_e). They'd need new pictures and recordings, and there's still no start-of-word example for ck, ll, x or ng, so the position words are needed anyway.
 - **Revisit:** if children find "like in the middle of" hard to follow for magic-e words.
+
+### 26. Capital I has crossbars (2026-12-03)
+- **Decision:** wherever a child sees a capital I (the "Ii" tile in Letter names, the word "I" in Word pop, the answer card), it's drawn with rounded crossbars at the top and bottom, the way it's taught in print. Fredoka itself is unchanged; the bars are drawn over its I (`capI` in app.js, `.cap-i` in styles.css), measured to its cap height and stem.
+- **Why:** Fredoka draws capital I as a plain bar, almost the same as small l (which only adds a small tail), so "Ii" reads like "li".
+- **Considered:** Andika for the capital I only (it has crossbars, but its square ends look out of place among Fredoka's round letters); Fredoka's alternate glyphs (none for I).
+- **Revisit:** if the font changes.
+

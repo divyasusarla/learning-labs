@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Word Path: capital I has crossbars,** so it no longer looks like small l. It's drawn that way
+  wherever a child sees it: the "Ii" tile in Letter names, the word "I" in Word pop, and the answer card. Fredoka
+  is unchanged; a check fails if a capital I ever shows without its bars.
+
 - **Word Path: example words say where the sound is, and the heart is explained** (wording approved 2026-12-03):
   - "ck, like at the end of duck" and "ai, like in the middle of rain"; sounds whose example starts with them keep
     "like in" ("s, like in sun"). The content check makes sure every example is one or the other.

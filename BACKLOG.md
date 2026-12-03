@@ -13,7 +13,7 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 - [ ] Old word-path-lab links forward here (a pull request in word-path-lab, after the move is live)
 - [x] A way back to the Learning Labs home from Word Path's path (approved 2026-11-29)
 - [x] Map scenes (mockups approved 2026-11-29): Word Path clouds, hills and drifting letters; Number Path a meadow with flowers in counting groups, dice dots and a sun
-- [ ] Capital I and small l among letter names look alike in Fredoka: a targeted fix (Andika is kept in vendor/fonts)
+- [x] Capital I and small l look alike in Fredoka: capital I now has crossbars wherever a child sees it (2026-12-03)
 - [ ] Word Path switches to `shared/` (sound, rules, design tokens) and the band picker (K band: Word Pop limited
       to the K heart words), one change at a time
 - [ ] Word Path quick wins from November testing: practice rounds (next). Done: look-alike pairs only once learned;
