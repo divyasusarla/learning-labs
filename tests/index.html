@@ -440,7 +440,7 @@ async function runAll() {
     expect(doc().querySelectorAll('.settings-card').length === 2 && doc().querySelector('.settings-groups'), 'Word Path\'s settings cards');
     set('select[name=band]', 'g1'); await sleep(50);
     expect(gu.state().settings.band === 'g1', 'band');
-    expect(doc().body.textContent.includes('Kindergarten band so far'), 'a note that only K is built');
+    expect(doc().body.textContent.includes('Word Path follows the band: Kindergarten shows stages 1–4, Grade 1 starts at stage 5. Number Path has Kindergarten so far; Grade 1 and 2 levels are planned.'), 'the band note for both games');
     set('input[name=rate]', '0.85', 'input'); set('select[name=session]', '0'); await sleep(50);
     expect(gu.state().settings.rate === 0.85 && gu.state().settings.session === 0, 'speed and session');
     doc().querySelector('.settings-danger button').click(); await sleep(50);
@@ -511,8 +511,8 @@ async function runAll() {
         for (const p of pieces) { const a = p.getBoundingClientRect(); if (stops.some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)) issues.push(`${label}: a ${p.tagName.toLowerCase()} touches a stop`); }
         shown.push(pieces.length);
       };
-      await openPage('../word-path/?test&mute', w => w.wp);
-      for (let k = 0; k < 7; k++) { await sleep(120); look(`Word Path stage ${k + 1}`); doc().querySelector('[aria-label="Next stage"]')?.click(); }
+      const wp = (await openPage('../word-path/?test&mute&band=g1', w => w.wp)).wp;  // Grade 1 shows all seven stages
+      for (let k = 0; k < 7; k++) { wp.mapStage(k); await sleep(120); expect(wp.state().mapStage === k, `Word Path didn't show stage ${k + 1}`); look(`Word Path stage ${k + 1}`); }
       const w = await game('');
       for (let k = 0; k < 3; k++) { w.np.mapStage(k); await sleep(120); look(`Number Path stage ${k + 1}`); }
       expect(!issues.length, issues.join('\n'));

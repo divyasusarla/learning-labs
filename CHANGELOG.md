@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Word Path follows the band** a grown-up picks in Settings (the same choice as the Grown-ups page and Number
+  Path). Kindergarten shows stages 1–4: the map, the sticker book and Next level stop there. Grade 1 opens on stage
+  5, with stages 1–4 still there to replay. Grade 2 plays Grade 1 until it has levels. Once Kindergarten is finished
+  and most of it is known, Settings suggests the next band. A child who had already finished Grade 1 levels is put in
+  Grade 1 the first time, so nobody loses their place.
+- **Word pop follows the bands too.** Kindergarten's Word pops use only the Kindergarten heart words (Fry's 50 most
+  common and the standards' examples): 18, 12, 7 and 4 new words, and Word pop 3 and 4 also review all the ones
+  before. The 99 harder words that were in Word pop 3 and 4 ("sentence", "follow", "around"…) move to Grade 1, whose
+  Word pops now hold the rest of Fry's first 200. Fry's last 100 wait for Grade 2; they're recorded already.
+  `tools/hearts.html` shows each level's new words and the ones waiting.
+- **Band wording for Grade 2 and the Grown-ups page** (approved 2026-12-03): Word Path's Settings say "Word Path has
+  Kindergarten and Grade 1 so far. Grade 2 levels are planned." when Grade 2 is picked, and the Grown-ups page's band
+  note now speaks for both games.
+
 - **Word Path: capital I has crossbars,** so it no longer looks like small l. It's drawn that way
   wherever a child sees it: the "Ii" tile in Letter names, the word "I" in Word pop, and the answer card. Fredoka
   is unchanged; a check fails if a capital I ever shows without its bars.

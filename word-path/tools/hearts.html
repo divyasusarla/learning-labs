@@ -11,7 +11,7 @@
   main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
   h1 { font-size: 32px; margin: 0 0 8px; }
   p { font-size: 17px; line-height: 1.5; margin: 0 0 12px; max-width: 75ch; }
-  .level { background: #fff; border-radius: 28px; padding: 18px 22px; margin-top: 18px; box-shadow: 0 6px 0 #E8DCC8; }
+  .level, .waiting { background: #fff; border-radius: 28px; padding: 18px 22px; margin-top: 18px; box-shadow: 0 6px 0 #E8DCC8; }
   .level h2 { font-size: 22px; margin: 0 0 4px; }
   .level .sub { color: #5C5677; font-size: 15px; margin-bottom: 12px; }
   .words { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -31,27 +31,40 @@
   <div id="levels"></div>
 </main>
 <script type="module">
-import { LEVELS, STAGES, heartPartsAt, EARLY_SIGHT } from '../content.js?v=dev';
+import { LEVELS, STAGES, FRY, heartPartsAt, EARLY_SIGHT } from '../content.js?v=dev';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-let words = 0, hearts = 0;
+let words = 0, hearts = 0, levels = 0;
+const BAND = { k: 'Kindergarten', g1: 'Grade 1', g2: 'Grade 2' };
+const chips = (list, stage) => {
+  const box = el('div', 'words');
+  for (const w of list) {
+    const chip = el('span', heartPartsAt(w, stage).some(p => p.tricky) ? 'w' : 'w plain');
+    if (w in EARLY_SIGHT) chip.title = 'Taught early (one of the most common words)';
+    for (const p of heartPartsAt(w, stage)) chip.append(p.tricky ? el('b', null, p.t) : document.createTextNode(p.t));
+    box.append(chip);
+  }
+  return box;
+};
+// Each Word pop's new words; from Kindergarten's Word pop 3, it also reviews the Kindergarten words met so far
 for (const L of LEVELS.filter(l => l.type === 'sight')) {
   const box = el('section', 'level');
-  box.append(el('h2', null, `Level ${L.n} · ${L.title}`));
-  const isHeart = w => heartPartsAt(w, L.stage).some(p => p.tricky), n = L.pool.filter(isHeart).length;
-  box.append(el('div', 'sub', `Stage ${L.stage + 1} (${STAGES[L.stage].sounds}) · ${L.pool.length} words · ${n} heart words`));
-  const list = el('div', 'words');
-  for (const w of L.pool) {
-    const chip = el('span', isHeart(w) ? 'w' : 'w plain');
-    if (w in EARLY_SIGHT) chip.title = 'Taught early (one of the most common words)';
-    for (const p of heartPartsAt(w, L.stage)) chip.append(p.tricky ? el('b', null, p.t) : document.createTextNode(p.t));
-    list.append(chip);
-  }
-  box.append(list);
+  box.append(el('h2', null, `Level ${L.n} · ${L.title} · ${BAND[L.band]}`));
+  const isHeart = w => heartPartsAt(w, L.stage).some(p => p.tricky), n = L.fresh.filter(isHeart).length, review = L.pool.length - L.fresh.length;
+  box.append(el('div', 'sub', `Stage ${L.stage + 1} (${STAGES[L.stage].sounds}) · ${L.fresh.length} new words · ${n} heart words${review ? ` · also reviews the ${review} Kindergarten words from earlier Word pops` : ''}`));
+  box.append(chips(L.fresh, L.stage));
   document.getElementById('levels').append(box);
-  words += L.pool.length; hearts += n;
+  words += L.fresh.length; hearts += n; levels++;
 }
-window.heartsReady = { words, hearts, levels: document.querySelectorAll('.level').length };
+// Fry's last 100 wait for Grade 2's levels
+const placed = new Set(LEVELS.filter(l => l.type === 'sight').flatMap(l => l.pool)), waiting = FRY.filter(w => !placed.has(w));
+if (waiting.length) {
+  const box = el('section', 'waiting');
+  box.append(el('h2', null, 'Waiting for Grade 2'), el('div', 'sub', `${waiting.length} words, Fry's least common, recorded and ready for Grade 2's Word pops`), chips(waiting, STAGES.length - 1));
+  document.getElementById('levels').append(box);
+  words += waiting.length; hearts += waiting.filter(w => heartPartsAt(w, STAGES.length - 1).some(p => p.tricky)).length;
+}
+window.heartsReady = { words, hearts, levels, waiting: waiting.length };
 </script>
 </body>
 </html>

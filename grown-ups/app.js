@@ -98,7 +98,7 @@ class GrownUps extends Component {
                 ${BANDS.map(b => html`<option value=${b.id}>${b.name}</option>`)}
               </select>
               <span class="settings-hint">${st.band === 'k' ? 'Pick the band that matches your child\'s school year. The games don\'t test or place them; you can change it any time.'
-                : 'Number Path has the Kindergarten band so far. Grade 1 and 2 levels are planned.'}</span>
+                : 'Word Path follows the band: Kindergarten shows stages 1–4, Grade 1 starts at stage 5. Number Path has Kindergarten so far; Grade 1 and 2 levels are planned.'}</span>
             </label>
             <label class="settings-field">Suggest a break after
               <select name="session" value=${String(st.session)} onChange=${e => num(e, 'session')}>

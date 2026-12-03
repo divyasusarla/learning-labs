@@ -39,22 +39,23 @@ Three bands, one per grade from kindergarten to grade 2. The labels are a guide,
 
 ### How bands work
 
-- **A grown-up picks the band** (K, 1 or 2) in Settings, behind the grown-up gate. No placement test for now. The map shows that band's stages; earlier bands stay open for review.
-- **Moving up:** when a band's levels are finished and most of its items are known, the level complete screen suggests the next band for a grown-up to switch on. The game never moves a child up by itself. *(Wording to be reviewed before it's built.)*
+- **A grown-up picks the band** (K, 1 or 2) in Settings, behind the grown-up gate. No placement test for now. The map shows that band's stages; earlier bands stay open for review. *(Built 2026-12-03: Kindergarten shows stages 1–4; Grade 1 starts at stage 5 with stages 1–4 open to replay; Grade 2 plays Grade 1 until it has levels. The band is the same choice for every game.)*
+- **Moving up:** when a band's levels are finished and most of its items are known, the level complete screen suggests the next band for a grown-up to switch on. The game never moves a child up by itself. *(Built so far: Settings shows "Every Kindergarten level is finished and most of it is known. You might try the next band." The level complete version isn't built; its wording is still to review.)*
 - **The same design for the number game**, so a family or teacher uses both the same way.
 
 ### The bands
 
 | Band | Ehri phase | What children learn | From today's game | To add |
 |---|---|---|---|---|
-| **K: Letters and sounds** | Pre-alphabetic → partial alphabetic | Hearing sounds (rhyme, first and last sounds, syllables); every letter's sound and name; blending and reading three-letter words (cat, sun); K heart words | Stages 1–4 (levels 1–23). Word pop limited to K heart words | Early sound awareness games (#26); simple segmenting (#23) |
+| **K: Letters and sounds** | Pre-alphabetic → partial alphabetic | Hearing sounds (rhyme, first and last sounds, syllables); every letter's sound and name; blending and reading three-letter words (cat, sun); K heart words | Stages 1–4 (levels 1–23). Word pop limited to the K heart words (built 2026-12-03) | Early sound awareness games (#26); simple segmenting (#23) |
 | **Grade 1: Reading words** | Full alphabetic | sh, ch, th, ng, ck, wh; consonant blends (st, fr, -nd); magic e; common vowel teams; -s endings; grade 1 heart words; first decodable sentences | Stages 5–7 (levels 24–38) | **Consonant blends** (#14b, today's biggest gap); spelling (#24); sentences (#32) |
 | **Grade 2: Longer words** | Consolidated alphabetic | More vowel patterns (igh, ou, oy, ew, aw, ir, ur); endings -ed and -ing with doubling and dropping e; two-syllable and compound words; common prefixes and suffixes (un-, re-, -ful, -ly); grade 2 heart words | None | All of it: content, pictures and recordings |
 
 ### Heart words by band
 
-- **K:** the standards' examples (the, of, to, you, she, my, is, are, do, does) and the most common words after them, about 25–50 words in all: today's Word pop 1 and 2. Later, a grown-up can add a school's own list.
-- **Grade 1 and 2:** the rest of Fry's first 300, by frequency and by the sounds taught, as Word pop does now (`tools/hearts.html`).
+- **K:** the standards' examples (the, of, to, you, she, my, is, are, do, does) and Fry's 50 most common words: 52 in all. Kindergarten's Word pops (stages 1–4) use only these, each in the first stage that teaches its regular sounds: 18, 12, 7 and 4 new words. The other 11 (that, with, this, or, were, there, use, each, which, how, their) need sounds taught in Grade 1, so they come then. From Word pop 3, each level also reviews every Kindergarten heart word met so far, so it has enough to practise. Later, a grown-up can add a school's own list. *(Decided 2026-12-03.)*
+- **Grade 1:** the rest of Fry's first 200, by frequency and by the sounds taught: 50, 50 and 59 new words in Word pop 5, Word pop 6 and Word boss.
+- **Grade 2:** Fry's last 100, once Grade 2 has levels. They're recorded already, and `tools/hearts.html` lists them as waiting.
 
 ### Why this split
 

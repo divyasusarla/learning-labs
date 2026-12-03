@@ -83,6 +83,9 @@ export const BATCHES = (() => {
     const st = stageOf(w);
     seen.set(c.id, c); batches[st < 0 ? STAGES.length - 1 : st].clips.push(c);
   }
+  // Fry's last 100 sight words wait for Grade 2's Word pops (content.js, G1_SIGHT_END); they keep their slots, in
+  // the last batch, so the recordings are ready
+  for (const w of FRY) for (const c of clipsIn([word(w)])) if (!seen.has(c.id)) { seen.set(c.id, c); batches.at(-1).clips.push(c); }
   const order = Object.fromEntries(SCRIPT_GROUPS.map((g, i) => [g.key, i]));
   for (const b of batches) b.clips.sort((a, c) => order[a.kind] - order[c.kind]);
   return batches;

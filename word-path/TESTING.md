@@ -52,6 +52,7 @@ You can also set things up straight from the address. Combine options with `&`:
 | `?test&screen=stickers` | Open a screen: `map`, `play`, `done`, `stickers`, `settings`, `gate` (the Grown-ups only sum), `report` or `about` |
 | `?test&screen=done&level=3` | The level complete screen for level 3 |
 | `?test&done=5` | Pretend the first 5 levels are finished (5 = all of stage 1) |
+| `?test&band=g1` | Play as Grade 1: the map opens on stage 5 and shows all seven stages. `band=k` (Kindergarten, stages 1–4) is the default; `band=g2` plays Grade 1 until Grade 2 has levels |
 | `?test&rounds=2` | 2 rounds per level, for quicker play-throughs |
 | `?test&think=0` | No pause after a right answer |
 | `?test&mute` | No voice; captions still show what would be said |

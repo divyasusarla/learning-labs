@@ -172,32 +172,34 @@ const read = words => ({ type: 'read', title: 'Read it', words: words.split(' ')
 const sight = title => ({ type: 'sight', title, pool: [], tiles: 4 });
 const rhyme = () => ({ type: 'rhyme', title: 'Rhyme time', pairs: RHYMES });
 
+// band: the grade band each stage belongs to (LEARNING_DESIGN.md, "Developmental bands"): Kindergarten is the single
+// letters and three-letter words (stages 1–4), Grade 1 starts with sh, ch, th and ng (stages 5–7). Grade 2 has none yet.
 export const STAGES = [
-  { title: 'Stage 1', sounds: 's a t p i n', levels: [
+  { title: 'Stage 1', band: 'k', sounds: 's a t p i n', levels: [
     sounds('s a t p i n'), names('s a t p i n'),
     sort('start', 's', 'p', ['sock snake sandwich star six', 'pen pizza pear penguin popcorn'], 'First sounds: s or p'),
     blend('pan pin ant tap nap'), sight('Word pop 1') ] },
-  { title: 'Stage 2', sounds: 'm d g o c k ck', levels: [
+  { title: 'Stage 2', band: 'k', sounds: 'm d g o c k ck', levels: [
     sounds('m d g o c k ck'), names('m d g o c k'),
     sort('start', 'm', 'd', ['mouse monkey milk mushroom map', 'duck door dolphin drum'], 'First sounds: m or d'),
     blend('cat dog map pig cap can sock'), read('cat dog map pig cap pan pin ant'), sight('Word pop 2') ] },
-  { title: 'Stage 3', sounds: 'e u r h b f l', levels: [
+  { title: 'Stage 3', band: 'k', sounds: 'e u r h b f l', levels: [
     sounds('e u r h b f l'), names('e u r h b f l'),
     sort('start', 'b', 'f', ['banana bear balloon bell bus', 'fox frog fire fork'], 'First sounds: b or f'),
     blend('bed sun bug hen rat bus nut hat bat leg net log ten cup pen'), rhyme(), sight('Word pop 3') ] },
-  { title: 'Stage 4', sounds: 'j v w x y z qu', levels: [
+  { title: 'Stage 4', band: 'k', sounds: 'j v w x y z qu', levels: [
     sounds('j v w x y z qu'), names('j v w x y z q'),
     sort('start', 'j', 'v', ['jellyfish juice jeans jar', 'violin volcano vase vest'], 'First sounds: j or v'),
     blend('jet van web fox box six'), read('jet van web fox box six bed bug hat'), sight('Word pop 4') ] },
-  { title: 'Stage 5', sounds: 'sh ch th ng', levels: [
+  { title: 'Stage 5', band: 'g1', sounds: 'sh ch th ng', levels: [
     sounds('sh ch th ng'),
     sort('start', 'sh', 'ch', ['sheep shoe shirt shark shell', 'cheese cherries chair chocolate'], 'sh or ch'),
     blend('ship fish dish shell chick bath ring king wing cash'), read('ship fish chick bath ring king'), sight('Word pop 5') ] },
-  { title: 'Stage 6', sounds: 'a_e i_e o_e u_e', levels: [
+  { title: 'Stage 6', band: 'g1', sounds: 'a_e i_e o_e u_e', levels: [
     sounds('a_e i_e o_e u_e', 'Magic e'),
     sort('has', 'a', 'a_e', ['cat map hat bat cap', 'game snake whale'], 'Short a or long a'),
     blend('cake kite bone cube rose nose bike five game snake'), read('cake kite bone cube nose bike five'), sight('Word pop 6') ] },
-  { title: 'Stage 7', sounds: 'ee oa ai oo ow oi ar or er', levels: [
+  { title: 'Stage 7', band: 'g1', sounds: 'ee oa ai oo ow oi ar or er', levels: [
     sounds('ee oa ai oo ow oi ar or er', 'Vowel teams'),
     sort('has', 'ee', 'oa', ['tree feet sheep cheese', 'goat coat soap'], 'ee or oa'),
     blend('bee tree feet sheep boat goat rain snail moon spoon cow owl coin car star fork corn'),
@@ -206,7 +208,7 @@ export const STAGES = [
 
 // Every level in play order, numbered from 1, with its stage and sticker
 // id: stable name for saved progress (stage + level type, e.g. "s2-blend"), so adding or reordering levels keeps progress right
-export const LEVELS = STAGES.flatMap((st, si) => st.levels.map(l => ({ ...l, stage: si, id: `s${si + 1}-${l.type}` }))).map((l, i) => ({ ...l, n: i + 1, sticker: STICKERS[i] }));
+export const LEVELS = STAGES.flatMap((st, si) => st.levels.map(l => ({ ...l, stage: si, band: st.band, id: `s${si + 1}-${l.type}` }))).map((l, i) => ({ ...l, n: i + 1, sticker: STICKERS[i] }));
 STAGES.forEach((st, si) => { st.first = LEVELS.findIndex(l => l.stage === si); st.count = st.levels.length; });
 
 // ---- When each sound is taught, and which words a child can decode by then -----------------------
@@ -280,7 +282,7 @@ export function heartPartsAt(w, stage) {
 // The stage that teaches a sight word's regular sounds (0 when every letter is tricky); -1 if it doesn't parse
 export const heartStage = w => { const s = heartSounds(w); return !s ? -1 : s.length ? Math.max(...s.map(g => soundStage(g) ?? 99)) : 0; };
 // Word pop levels: each stage's level gets the sight words whose regular sounds are taught by then, most common
-// first, up to 25 words in the first two stages and 50 after; the last level (Word boss) takes everything left.
+// first (SIGHT_CAP: up to 25 words in the first two stages and 50 after).
 // The most common words come early (EARLY_SIGHT). A word can also come no more than one level before its place in the frequency list (so a rare word that happens
 // to be all tricky letters, like "people", doesn't land in Word pop 1).
 export const SIGHT_CAP = [25, 25, 50, 50, 50, 50];
@@ -290,13 +292,33 @@ export const frequencyLevel = w => { const r = FRY.indexOf(w); const k = BAND_EN
 // letters show as tricky until then): children meet "the", "you" and "was" in almost every sentence.
 export const EARLY_SIGHT = { the: 0, you: 0, was: 0, said: 0, he: 0, we: 0, my: 0, she: 1, they: 1, are: 1, for: 1, have: 1, what: 1, be: 1 };
 export const sightStage = w => EARLY_SIGHT[w] ?? Math.max(heartStage(w), frequencyLevel(w) - 1);
+// Heart words by band (decided 2026-12-03, LEARNING_DESIGN.md "Heart words by band"):
+// - Kindergarten's Word pops use only the Kindergarten heart words: Fry's 50 most common words and the standards' own
+//   examples (RF.K.3c), the ones whose regular sounds stages 1–4 teach (the rest, like "that" and "with", come in
+//   Grade 1). That's fewer new words than Kindergarten has Word pops, so from Word pop 3 each level also reviews
+//   every Kindergarten heart word met so far.
+// - Grade 1's Word pops take the rest of Fry's first 200, the last one (Word boss) everything left of them. Fry's
+//   last 100 wait for Grade 2's levels.
+// fresh: the words a level brings in for the first time; pool: everything it practises.
+export const K_SIGHT_EXAMPLES = ['the', 'of', 'to', 'you', 'she', 'my', 'is', 'are', 'do', 'does'];
+export const K_SIGHT = FRY.filter((w, i) => i < 50 || K_SIGHT_EXAMPLES.includes(w));
+export const K_REVIEW_FROM = 2;     // Kindergarten's Word pop 3 onwards (counting from 0) also reviews
+export const G1_SIGHT_END = 200;    // Grade 1 practises Fry's first 200
 {
-  const left = [...FRY], levels = LEVELS.filter(l => l.type === 'sight');
-  levels.forEach((l, k) => {
-    const take = k === levels.length - 1 ? left.slice() : left.filter(w => sightStage(w) <= l.stage).slice(0, SIGHT_CAP[k] ?? 50);
-    l.pool = take; l.tiles = take.length >= 40 ? 5 : 4;
-    for (const w of take) left.splice(left.indexOf(w), 1);
+  const left = [...FRY], levels = LEVELS.filter(l => l.type === 'sight'), byFry = (a, b) => FRY.indexOf(a) - FRY.indexOf(b);
+  const take = (l, words) => { for (const w of words) left.splice(left.indexOf(w), 1); l.fresh = words; };
+  const kPops = levels.filter(l => l.band === 'k'), g1Pops = levels.filter(l => l.band === 'g1');
+  kPops.forEach((l, k) => {
+    take(l, left.filter(w => K_SIGHT.includes(w) && sightStage(w) <= l.stage).slice(0, SIGHT_CAP[levels.indexOf(l)]));
+    l.pool = k < K_REVIEW_FROM ? l.fresh : kPops.slice(0, k + 1).flatMap(x => x.fresh).sort(byFry);
   });
+  const g1Words = FRY.slice(0, G1_SIGHT_END);
+  g1Pops.forEach((l, k) => {
+    const open = left.filter(w => g1Words.includes(w));
+    take(l, k === g1Pops.length - 1 ? open : open.filter(w => sightStage(w) <= l.stage).slice(0, SIGHT_CAP[levels.indexOf(l)] ?? 50));
+    l.pool = l.fresh;
+  });
+  for (const l of levels) l.tiles = l.pool.length >= 40 ? 5 : 4;
 }
 
 // Words with a picture whose sounds are all taught by the given stage
@@ -378,6 +400,12 @@ export function coverage({ levels = LEVELS, graphemes = GRAPHEMES, pics = PICS, 
     if (l.type === 'sounds') for (const gr of l.pool) if (!graphemes[gr]) problems.push(`${where}: unknown sound "${gr}"`);
     if (l.type === 'sight' && l.pool.length < l.tiles) problems.push(`${where}: fewer words than tiles`);
   }
+  // Bands: every level has one, and play order never goes back to an earlier band
+  const BAND_ORDER = ['k', 'g1', 'g2'];  // as BANDS in shared/learning.js
+  levels.forEach((l, i) => {
+    if (!BAND_ORDER.includes(l.band)) problems.push(`Level ${i + 1} (${l.title}): unknown band "${l.band}"`);
+    else if (i > 0 && BAND_ORDER.indexOf(l.band) < BAND_ORDER.indexOf(levels[i - 1].band)) problems.push(`Level ${i + 1} (${l.title}): band "${l.band}" comes after a later band`);
+  });
   if (fry.length !== 300) problems.push(`Fry list has ${fry.length} words, expected 300`);
   // Heart words: every sight word is marked, and its regular letters are sounds the game teaches
   for (const w of fry) {
