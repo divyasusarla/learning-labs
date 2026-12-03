@@ -2,8 +2,16 @@
 
 ## Unreleased
 
+- **A new home page** (chosen from mockups, 2026-12-03). The games come first, each card a window onto its game's
+  world: Word Path's sky with clouds and letters, Number Path's meadow with a sun, flowers and dice, each with a row
+  of its bubbles. Nothing moves on the home page now; the bubbles bob only inside the games. The flask is the
+  Learning Labs mark, in the top bar and as the tab icon. Under the games, "How these games work": everything is
+  spoken, one small step at a time, no ads, characters, timers or streaks, and nothing leaves the device. Grown-ups
+  is at the top right. The scenes have a layout for these cards (`shared/scenes.js`), and the checks make sure no
+  scene piece touches the bubbles at any of the four screen sizes.
 - **Word Path's bubbles no longer bump into each other on phones:** rows of bubbles are 40px apart (they were 24px,
   and each bubble bobs 10px each way). Same size bubbles, same bobbing. The layout checks measure it at all four sizes.
+
 - **Number Path wording, ready to record** (decided 2026-12-03, `COPY.md`):
   - "Less" throughout ("Which has less?"); the numerals level is "Compare numbers".
   - Number bonds ask "Four and how many make seven?" and answer "Four and three make seven."; the wholes 3 to 10

@@ -6,79 +6,127 @@
 <title>Learning Labs</title>
 <meta name="description" content="Spoken practice in reading and numbers for children aged 5 to 8. No ads, no characters, nothing tracked.">
 <meta name="theme-color" content="#FFF7EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M16 4h12M18 4v12L7 34a5 5 0 0 0 4 7h22a5 5 0 0 0 4-7L26 16V4' fill='%23fff' stroke='%232A2350' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='33' r='5' fill='%237B61FF'/%3E%3Ccircle cx='27' cy='32' r='4.5' fill='%232188D6'/%3E%3Ccircle cx='22' cy='25' r='3.5' fill='%23FFC23C'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/fredoka/fredoka.css">
 <link rel="stylesheet" href="vendor/lucide/lucide.css">
 <link rel="stylesheet" href="shared/tokens.css?v=dev">
 <style>
-  /* Word Path's look for the whole family: cream page, Fredoka, colourful bubbles that bob. Each game's card is in
-     its own colour: Word Path purple, Number Path sea blue. */
-  .home { min-height: 100vh; min-height: 100dvh; width: min(1000px, 100%); margin: 0 auto; padding: 22px 28px 28px; display: flex; flex-direction: column; gap: 24px; }
-  .top { display: flex; align-items: center; gap: 12px; }
-  .mark { display: flex; }
-  .mark span { width: 44px; height: 44px; border-radius: 50%; border: 4px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #FFFFFF; }
-  .mark span + span { margin-left: -10px; }
+  /* Chosen 2026-12-03 from mockups: the games first, each card a window into its game's world (the same scenes as the
+     maps, with a still row of bubbles), the flask mark, then "How these games work". Nothing moves on this page: the
+     bubbles bob only inside the games. Word Path purple, Number Path sea blue. */
+  .home { min-height: 100vh; min-height: 100dvh; width: min(1040px, 100%); margin: 0 auto; padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 24px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .flask { flex: none; display: block; }
   .brand { font-size: 28px; font-weight: 700; }
+  .brand, .grown-ups { white-space: nowrap; }
   h1 { margin: 0; font-size: 40px; line-height: 1.1; }
   .games { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .game { border-radius: 36px; padding: 28px; text-decoration: none; color: #FFFFFF; display: flex; flex-direction: column; gap: 22px; min-height: 280px; justify-content: space-between; transition: transform .2s; }
+  .game { border-radius: 36px; padding: 14px 14px 24px; text-decoration: none; color: #FFFFFF; display: flex; flex-direction: column; gap: 18px; transition: transform .2s; }
   .game:hover { transform: translateY(-3px); }
   .game:active { transform: translateY(3px); }
   .game-word { background: var(--ll-purple); box-shadow: 0 9px 0 var(--ll-purple-dark); }
   .game-number { background: #2188D6; box-shadow: 0 9px 0 #17639F; }
-  .bubbles { display: flex; gap: 12px; }
-  .bubble { width: 82px; height: 82px; border-radius: 50%; border: 6px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 700;
-    animation: wpBob 2.8s ease-in-out infinite alternate; }
-  .bubble:nth-child(2) { animation-delay: .4s; animation-duration: 3.1s; }
-  .bubble:nth-child(3) { animation-delay: .8s; animation-duration: 2.6s; }
-  .game-name { font-size: 36px; font-weight: 700; line-height: 1.1; }
+  .window { position: relative; height: 210px; border-radius: 26px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .window-word { background: #D9F0FF; }
+  .window-number { background: #DDF4E6; }
+  .bubbles { position: relative; z-index: 1; display: flex; gap: 12px; }
+  .bubble { width: 84px; height: 84px; border-radius: 50%; border: 6px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 700; }
+  .game-body { padding: 0 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .game-name { font-size: 34px; font-weight: 700; line-height: 1.1; }
   .game-what { font-size: 19px; font-weight: 500; opacity: .92; }
-  .game-go { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 24px 0 18px; border-radius: 999px; background: var(--ll-sun); color: var(--ll-ink);
+  .game-go { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 24px 0 18px; border-radius: 999px; background: var(--ll-sun); color: var(--ll-ink);
     box-shadow: 0 5px 0 var(--ll-sun-dark); font-size: 22px; font-weight: 700; }
   .game-go i { font-size: 22px; }
-  .grown-ups { margin-top: auto; align-self: flex-start; }
+  .ethos { background: #FFFFFF; border-radius: 36px; box-shadow: 0 8px 0 var(--ll-sand); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .ethos h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ll-purple-dark); }
+  .points { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .point { display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.4; }
+  .dot { flex: none; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
+  .dot i { font-size: 26px; }
+  .foot { margin: 0; color: var(--ll-ink-soft); font-size: 16px; }
+  @media (max-width: 900px) {
+    .points { grid-template-columns: 1fr 1fr; }
+    .game-body { flex-direction: column; align-items: flex-start; gap: 14px; }
+  }
   @media (max-width: 720px) {
     .home { padding: 16px; gap: 18px; }
+    .brand { font-size: 24px; }
+    .top .grown-ups { min-height: 48px; padding: 0 16px 0 12px; font-size: 16px; }
     h1 { font-size: 30px; }
-    .games { grid-template-columns: 1fr; gap: 18px; }
-    .game { min-height: 0; padding: 22px; gap: 16px; border-radius: 30px; }
-    .bubble { width: 62px; height: 62px; font-size: 32px; border-width: 5px; }
-    .game-name { font-size: 30px; }
+    .games { grid-template-columns: 1fr; gap: 20px; }
+    .window { height: 150px; }
+    .bubble { width: 64px; height: 64px; font-size: 32px; border-width: 5px; }
+    .game-name { font-size: 28px; }
+    .ethos { padding: 22px; border-radius: 30px; }
+    .points { grid-template-columns: 1fr; gap: 14px; }
+    .point { flex-direction: row; align-items: center; gap: 14px; }
   }
   @media (max-height: 500px) and (orientation: landscape) {
-    .home { padding: 10px 20px; gap: 12px; }
+    .home { padding: 10px 20px 20px; gap: 14px; }
     h1 { font-size: 26px; }
     .games { grid-template-columns: 1fr 1fr; }
-    .game { min-height: 0; padding: 16px 20px; gap: 12px; }
+    .game { padding: 10px 10px 16px; gap: 12px; }
+    .window { height: 110px; }
+    .bubbles { gap: 8px; }
     .bubble { width: 52px; height: 52px; font-size: 26px; border-width: 4px; }
-    .game-name { font-size: 26px; }
-    .game-go { min-height: 48px; font-size: 18px; }
+    .game-body { flex-direction: row; align-items: flex-end; }
+    .game-name { font-size: 24px; }
+    .game-what { font-size: 16px; }
+    .game-go { min-height: 48px; padding: 0 18px 0 14px; font-size: 18px; }
+    .points { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .point { flex-direction: row; align-items: center; gap: 12px; font-size: 16px; }
+    .dot { width: 44px; height: 44px; }
+    .dot i { font-size: 22px; }
   }
 </style>
 </head>
 <body>
 <div class="home">
   <header class="top">
-    <span class="mark" aria-hidden="true"><span style="background:#7B61FF">a</span><span style="background:#2188D6">1</span></span>
-    <span class="brand">Learning Labs</span>
+    <span class="brand-row">
+      <svg class="flask" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M16 4h12M18 4v12L7 34a5 5 0 0 0 4 7h22a5 5 0 0 0 4-7L26 16V4" fill="#FFFFFF" stroke="#2A2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="33" r="5" fill="#7B61FF"/><circle cx="27" cy="32" r="4.5" fill="#2188D6"/><circle cx="22" cy="25" r="3.5" fill="#FFC23C"/></svg>
+      <span class="brand">Learning Labs</span>
+    </span>
+    <a class="ll-soft grown-ups" href="grown-ups/"><i class="icon-lock"></i>Grown-ups</a>
   </header>
   <h1>What shall we practise?</h1>
   <main class="games">
     <a class="game game-word" href="word-path/">
-      <span class="bubbles" aria-hidden="true">
-        <span class="bubble" style="background:#F2544A">c</span><span class="bubble" style="background:#FFC23C;color:#2A2350">a</span><span class="bubble" style="background:#2EC4A6;color:#2A2350">t</span>
+      <span class="window window-word" aria-hidden="true">
+        <span class="bubbles"><span class="bubble" style="background:#F2544A">c</span><span class="bubble" style="background:#FFC23C;color:#2A2350">a</span><span class="bubble" style="background:#2EC4A6;color:#2A2350">t</span></span>
       </span>
-      <span><span class="game-name">Word Path</span><br><span class="game-what">Sounds into words</span></span>
-      <span class="game-go" aria-hidden="true"><i class="icon-play"></i>Play</span>
+      <span class="game-body"><span><span class="game-name">Word Path</span><br><span class="game-what">Sounds into words</span></span><span class="game-go" aria-hidden="true"><i class="icon-play"></i>Play</span></span>
     </a>
     <a class="game game-number" href="number-path/">
-      <span class="bubbles" aria-hidden="true">
-        <span class="bubble" style="background:#FFC23C;color:#2A2350">1</span><span class="bubble" style="background:#2EC4A6;color:#2A2350">2</span><span class="bubble" style="background:#F2544A">3</span>
+      <span class="window window-number" aria-hidden="true">
+        <span class="bubbles"><span class="bubble" style="background:#FFC23C;color:#2A2350">1</span><span class="bubble" style="background:#2EC4A6;color:#2A2350">2</span><span class="bubble" style="background:#F2544A">3</span></span>
       </span>
-      <span><span class="game-name">Number Path</span><br><span class="game-what">Counting and how many</span></span>
-      <span class="game-go" aria-hidden="true"><i class="icon-play"></i>Play</span>
+      <span class="game-body"><span><span class="game-name">Number Path</span><br><span class="game-what">Counting and how many</span></span><span class="game-go" aria-hidden="true"><i class="icon-play"></i>Play</span></span>
     </a>
   </main>
-  <a class="ll-soft grown-ups" href="grown-ups/"><i class="icon-lock"></i>Grown-ups</a>
+  <section class="ethos" aria-labelledby="ethos-title">
+    <h2 id="ethos-title">How these games work</h2>
+    <ul class="points">
+      <li class="point"><span class="dot" style="background:#F2544A" aria-hidden="true"><i class="icon-volume-2"></i></span>Everything is spoken, so children who can't read yet can play on their own.</li>
+      <li class="point"><span class="dot" style="background:#2EC4A6" aria-hidden="true"><i class="icon-footprints"></i></span>One small step at a time, with help when something is hard.</li>
+      <li class="point"><span class="dot" style="background:#FFC23C;color:#2A2350" aria-hidden="true"><i class="icon-heart"></i></span>No ads, characters, timers or streaks, and a gentle nudge to rest after about 15 minutes.</li>
+      <li class="point"><span class="dot" style="background:#4DB3FF" aria-hidden="true"><i class="icon-shield-check"></i></span>Nothing leaves this device. No accounts, nothing tracked.</li>
+    </ul>
+  </section>
+  <p class="foot">For children aged 5 to 8. Built from research.</p>
 </div>
+<script type="module">
+  // Each window shows its game's map scene (shared/scenes.js); pieces that would touch the bubbles are hidden, so a
+  // small screen just shows fewer.
+  import { wordScene, numberScene, tidyScene } from './shared/scenes.js?v=dev';
+  const small = matchMedia('(max-width: 720px), (max-height: 500px)').matches;
+  document.querySelector('.window-word').insertAdjacentHTML('afterbegin', wordScene({ card: true, small, letters: ['s', 'm', 'b', 'p'] }));
+  document.querySelector('.window-number').insertAdjacentHTML('afterbegin', numberScene({ card: true, small }));
+  const tidy = () => tidyScene(document, '.bubbles');
+  tidy();
+  document.fonts.ready.then(tidy);
+  addEventListener('resize', tidy);
+</script>
 </body>
 </html>

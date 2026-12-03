@@ -23,6 +23,10 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 - [ ] Quick look (subitizing) and Where does it live? (the number path), once the "peek without a timer"
       question is settled (NUMBER_GAME_RESEARCH.md, open questions)
 - [ ] Review rounds: two rounds of each play from earlier levels of the same kind (as Word Path)
+- [ ] Stickers, one per level as in Word Path: **on hold** (2026-12-03) until the games have been played with the
+      recordings
+- [ ] Listen to the bond levels' "You found the missing parts." once recorded; change it then if it doesn't sound
+      right (kept 2026-12-03)
 - [x] A teacher report for Number Path (Word Path's report, one screen to screenshot)
 - [ ] "Make it with your hands" prompts for grown-ups (the concrete step: "Make 7 with spoons, 5 and 2")
 - [ ] Grade 1 band: adding and subtracting within 20 with number bonds and make ten; the bar model for simple word
@@ -31,6 +35,8 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 
 ## Learning Labs
 
-- [ ] The name and mark, once the names are chosen
+- [x] A home page with more of Learning Labs in it: the games first, each card a window onto its game's world, the
+      flask mark, and "How these games work" (chosen 2026-12-03)
+- [ ] The name, once the names are chosen (the flask is the mark for now)
 - [ ] A tone and design guide (parked)
 - [ ] App store packaging, only once the web version is settled

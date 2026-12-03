@@ -96,8 +96,15 @@ async function runAll() {
   for (const [name, fn] of [...learningTests, ...numberTests]) await check(`Unit: ${name}`, fn);
 
   // ---- home
+  // A scene piece in a home window that touches the bubbles (shown pieces only)
+  const homeClash = () => {
+    const bubbles = [...doc().querySelectorAll('.window .bubbles')].map(e => e.getBoundingClientRect());
+    return [...doc().querySelectorAll('.window .ll-scene > :not(.ll-hills)')].filter(e => getComputedStyle(e).visibility !== 'hidden')
+      .find(e => { const a = e.getBoundingClientRect(); return bubbles.some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom); });
+  };
+  const home = () => openPage('../', w => w.document.querySelector('.window-word .ll-scene') && w.document.querySelector('.window-number .ll-scene'));
   await check('Home: both games, the grown-ups link, the fonts, and nothing from other sites', async () => {
-    const w = await openPage('../', w => w.document.querySelector('.games'));
+    const w = await home();
     const links = [...doc().querySelectorAll('a')].map(a => a.getAttribute('href'));
     expect(links.includes('number-path/'), 'Number Path link');
     expect(links.includes('word-path/'), 'Word Path link');
@@ -106,6 +113,21 @@ async function runAll() {
     expect(w.document.fonts.check('700 30px Fredoka'), 'Fredoka loaded');
     expect(doc().querySelector('.game-word') && doc().querySelector('.game-number'), 'a card for each game');
     const o = outside(w); expect(!o.length, `loaded from other sites: ${o.join(', ')}`);
+  });
+
+  await check('Home: games first, each in a window onto its world; the flask; "How these games work"; nothing moves', async () => {
+    const w = await home();
+    const order = [...doc().querySelectorAll('.top, .games, .ethos')].map(e => e.className.split(' ')[0]);
+    expect(order.join() === 'top,games,ethos', `order: ${order}`);
+    expect(doc().querySelector('.top .flask') && doc().querySelector('.top a[href="grown-ups/"]'), 'the flask and Grown-ups in the top bar');
+    expect(doc().querySelector('.ethos h2').textContent === 'How these games work', 'the heading');
+    expect(doc().querySelectorAll('.ethos .point').length === 4, 'four points');
+    expect(doc().querySelectorAll('.window .bubble').length === 6, 'three bubbles in each window');
+    // (how many pieces show depends on the size: the layout checks want 3 or more at each of the four sizes)
+    for (const k of ['word', 'number']) expect(doc().querySelector(`.window-${k} .ll-scene .ll-hills`), `the ${k} window has its scene`);
+    const clash = homeClash(); expect(!clash, `a scene piece touches the bubbles (${clash?.tagName})`);
+    const moving = w.document.getAnimations().filter(a => a.playState === 'running');
+    expect(!moving.length, `${moving.length} things move on the home page`);
   });
 
   await check('Word Path opens from its new home, with its checks page and versions', async () => {
@@ -430,7 +452,7 @@ async function runAll() {
     frame.style.width = `${wd}px`; frame.style.height = `${ht}px`; frame.style.aspectRatio = 'auto';
     try {
       const issues = [];
-      const pages = [['home', () => openPage('../', w => w.document.querySelector('.games'))], ['grown-ups', () => grownUps('open')],
+      const pages = [['home', home], ['grown-ups', () => grownUps('open')],
         ['path', () => game('done=3')], ['done', () => game('screen=done&level=1')], ['about', () => game('screen=about')], ['report', () => game('screen=report')],
         ['settings', () => game('screen=settings')], ['gate', () => game('screen=gate')]];
       for (const L of LEVELS) pages.push([`level ${L.n}`, () => game(`level=${L.n}`)], [`level ${L.n} help`, async () => {
@@ -459,6 +481,13 @@ async function runAll() {
           .map(([p, q]) => Math.max(q.t - p.b, p.t - q.b)).filter(g => g < 30);
         if (near.length) issues.push(`${label}: bubbles ${Math.round(near[0])}px apart, so bobbing can bump them together`);
         if (blocks.length) issues.push(`${label}: answer blocks smaller than 60px`);
+        if (label === 'home') {
+          if (homeClash()) issues.push('home: a scene piece touches the bubbles');
+          for (const k of ['word', 'number']) {
+            const shown = [...doc().querySelectorAll(`.window-${k} .ll-scene > :not(.ll-hills)`)].filter(e => getComputedStyle(e).visibility !== 'hidden').length;
+            if (shown < 3) issues.push(`home: the ${k} window shows only ${shown} scene pieces`);
+          }
+        }
         const hear = doc().querySelector('.np-hear');
         if (hear) { const r = hear.getBoundingClientRect(); if (r.bottom > ht + 1) issues.push(`${label}: Hear again is below the screen`); }
       }
