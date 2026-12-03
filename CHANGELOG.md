@@ -11,6 +11,12 @@
     The About page says what heart words are, for grown-ups.
   - Three new lines to record. Word Path's recorder now opens on a "Not recorded yet" batch with just those.
 
+- **Number Path's first 89 recordings are in** (2026-12-03): the numbers 0 to 20, the questions "three?" to
+  "ten?", the words and the lines, each trimmed and evened out, with a small .m4a copy. The game plays them in place
+  of the device voice. Twelve are still to record (the two new bond lines and "eleven?" to "twenty?", added after
+  this batch was made): the recorder now opens on a **"Not recorded yet"** batch listing the clips the game
+  doesn't have yet, so nothing gets missed.
+
 - **Number Path's recording script is complete for now: 101 clips** (was 89). Number bonds can ask with the
   missing number in three places: "Four and how many make seven?", "How many and four make seven?" and "Four and
   three make how many?" (two new lines). "Eleven?" to "twenty?" are in the last batch, ready for bonds to 20 in

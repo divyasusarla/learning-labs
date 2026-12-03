@@ -8,7 +8,8 @@ a clip is recorded, the device voice says it, so you can record a batch at a tim
 1. Open the recorder: https://divyasusarla.github.io/learning-labs/tools/record.html?game=number-path
    (or http://127.0.0.1:8770/tools/record.html?game=number-path with `python3 tools/serve.py` running).
 2. Allow the microphone. Use a quiet room with soft things around, about a hand's width from the laptop.
-3. Pick a batch (one per stage). Each card shows what to say and how. Press **Record** (or Space), say it, press
+3. Pick a batch. **Not recorded yet** comes first: every clip the game doesn't have a recording for. The others
+   are one per stage. Each card shows what to say and how. Press **Record** (or Space), say it, press
    **Stop**. It plays back; redo it if it's not right. Takes are kept in the browser, so you can stop any time.
 4. Press **Download all** when you're done. It saves `number-path-audio-<date>.zip` to Downloads.
 5. Tell Claude it's there, or import it yourself from the learning-labs folder:
