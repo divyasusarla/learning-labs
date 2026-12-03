@@ -10,7 +10,7 @@ import { LV, shuffle, layoutFor, stagePos, stagePath, gsnd, nsnd, showG, prompt 
 import { SCRIPT, levelSpeech } from './script.js?v=dev';
 import { wordScene, tidyScene } from '../shared/scenes.js?v=dev';
 // Capital I gets crossbars, the way it's taught in print, so it doesn't look like small l: Fredoka draws both as a
-// plain bar (testing, 2026-11). Used wherever a child sees letters: tiles, words and the answer card. (.cap-i in
+// plain bar. Used wherever a child sees letters: tiles, words and the answer card. (.cap-i in
 // styles.css)
 const capI = t => typeof t === 'string' && t.includes('I') ? t.split(/(I)/).filter(Boolean).map((x, k) => x === 'I' ? h('span', { key: k, className: 'cap-i' }, 'I') : x) : t;
 

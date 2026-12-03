@@ -127,7 +127,7 @@ Why Word Path is built the way it is. Each entry: the decision, why, what else w
 
 ### 26. Capital I has crossbars (2026-12-03)
 - **Decision:** wherever a child sees a capital I (the "Ii" tile in Letter names, the word "I" in Word pop, the answer card), it's drawn with rounded crossbars at the top and bottom, the way it's taught in print. Fredoka itself is unchanged; the bars are drawn over its I (`capI` in app.js, `.cap-i` in styles.css), measured to its cap height and stem.
-- **Why:** November testing: Fredoka draws capital I as a plain bar, almost the same as small l (which only adds a small tail), so "Ii" read like "li".
+- **Why:** Fredoka draws capital I as a plain bar, almost the same as small l (which only adds a small tail), so "Ii" reads like "li".
 - **Considered:** Andika for the capital I only (it has crossbars, but its square ends look out of place among Fredoka's round letters); Fredoka's alternate glyphs (none for I).
 - **Revisit:** if the font changes.
 

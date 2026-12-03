@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Word Path: capital I has crossbars,** so it no longer looks like small l (November testing). It's drawn that way
+- **Word Path: capital I has crossbars,** so it no longer looks like small l. It's drawn that way
   wherever a child sees it: the "Ii" tile in Letter names, the word "I" in Word pop, and the answer card. Fredoka
   is unchanged; a check fails if a capital I ever shows without its bars.
 
