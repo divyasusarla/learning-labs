@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Citation audit, part 2: Word Path's research** (`word-path/LEARNING_DESIGN.md`). 24 sources checked, 10 corrected or made more precise, 3 added. Corrected:
+  - two mixed-up or misdescribed mastery studies (Wong & Fienup, 2022; Kim et al., 2023)
+  - Meyer et al.'s findings
+  - a moderator Xie et al. never tested
+  - the GraphoGame trial's year and authors
+  - an unsourced "15 minutes, 3 times a week" (removed)
+
+  Also added the developers' later GraphoGame analysis for balance, and replaced an attribution to Ehri with Word Path's own heart-word figures. Three questions are left for a library copy (`CITATION_AUDIT.md`, part 2).
+
 - **One look for Learning Labs: Word Path's.** Number Path now has Word Path's map (one stage at a time, the winding
   path), its round bubbles that bob and pop, the red Hear again and the "Next up" card, in its own colours (sea blue
   and soft green, a "123" mark). The home page and the grown-ups page are in the same look, each game's card in its
