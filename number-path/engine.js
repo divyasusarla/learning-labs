@@ -59,7 +59,7 @@ export function heldBack(a, b, mastery = {}) {
 }
 // The numbers the blocks can show for this item
 export function blockRange(L, it) {
-  if (L.type === 'bond') return [1, it.whole];
+  if (L.type === 'bond') return it.form === 'whole' ? [2, Math.max(10, it.whole)] : [1, it.whole];
   if (L.type === 'make10') return [1, 9];
   return [L.lo ?? L.from, L.hi ?? L.to];
 }
@@ -87,6 +87,13 @@ export function easeRound(r, rng = Math.random) {
 }
 
 // ---- Rounds -----------------------------------------------------------------------------------------
+// Number bonds ask with the missing number in different places (decided 2026-12-03), so a child learns how the parts
+// and the whole fit together, not where the answer usually is:
+//   part   "Four and how many make seven?"   the second part is missing
+//   first  "How many and four make seven?"   the first part is missing
+//   whole  "Four and three make how many?"   the whole is missing
+// r.part is always the part that's shown first in the sentence's known half; r.answer the missing number.
+export const BOND_FORMS = ['part', 'first', 'whole'];
 const thingsFor = L => L.show === 'things' || L.show === 'frame';
 // The kinds of thing a round shows (none for dots and numerals)
 export const kindsOf = r => r.mix ? r.mix.slice(0, 2) : r.thing ? [r.thing] : [];
@@ -94,7 +101,7 @@ export const kindsOf = r => r.mix ? r.mix.slice(0, 2) : r.thing ? [r.thing] : []
 // opts.mix (Count to 10): two kinds of thing together, either true (picked at random) or [first, second, how many
 // of the first]. The first kind fills the frame first, the second after it. opts.avoid: the kind (or kinds) the
 // round before showed, so the picture changes.
-export function makeRound(L, it, { rng = Math.random, mastery = {}, avoid = null, thing, ask, flip, mix = false } = {}) {
+export function makeRound(L, it, { rng = Math.random, mastery = {}, avoid = null, thing, ask, flip, mix = false, form = 'part' } = {}) {
   let t = null, mixed = null;
   const fresh = Object.keys(THINGS).filter(x => ![].concat(avoid ?? []).includes(x));
   if (thingsFor(L)) t = thing ?? fresh[Math.floor(rng() * fresh.length)];
@@ -109,7 +116,11 @@ export function makeRound(L, it, { rng = Math.random, mastery = {}, avoid = null
     const leftWins = q === 'more' ? left > right : left < right;
     return { ...r, ask: q, left, right, answer: leftWins ? 'left' : 'right', choices: ['left', 'right'] };
   }
-  const answer = L.type === 'bond' ? it.whole - it.part : L.type === 'make10' ? 10 - it.shown : it.n;
+  if (L.type === 'bond') {
+    const answer = form === 'whole' ? it.whole : it.whole - it.part;
+    return { ...r, form, answer, choices: numberChoices(L, { ...it, form }, answer, L.choices, rng, mastery) };
+  }
+  const answer = L.type === 'make10' ? 10 - it.shown : it.n;
   return { ...r, answer, choices: numberChoices(L, it, answer, L.choices, rng, mastery) };
 }
 // A play's rounds: items chosen by pickTargets (never seen, then still learning, then known), the picture changing
@@ -145,7 +156,9 @@ export function promptParts(L, r) {
     case 'find': return ['Find', num(r.n)];
     case 'compare': return [L.show === 'numerals' ? (r.ask === 'more' ? 'Which number is more?' : 'Which number is less?')
       : (r.ask === 'more' ? 'Which has more?' : 'Which has less?')];
-    case 'bond': return [num(r.part), 'and how many make', numAsk(r.whole)];
+    case 'bond': return r.form === 'first' ? ['How many and', num(r.part), 'make', numAsk(r.whole)]
+      : r.form === 'whole' ? [num(r.part), 'and', num(r.whole - r.part), 'make how many?']
+      : [num(r.part), 'and how many make', numAsk(r.whole)];
     case 'make10': return ['How many more make ten?'];
   }
   return [];
@@ -164,7 +177,8 @@ export function rightParts(L, r) {
       const [win, lose] = r.answer === 'left' ? [r.left, r.right] : [r.right, r.left];
       return [num(win), r.ask === 'more' ? 'is more than' : 'is less than', num(lose)];
     }
-    case 'bond': return [num(r.part), 'and', num(r.answer), 'make', num(r.whole)];
+    case 'bond': return r.form === 'first' ? [num(r.answer), 'and', num(r.part), 'make', num(r.whole)]
+      : [num(r.part), 'and', num(r.whole - r.part), 'make', num(r.whole)];
     case 'make10': return [num(r.shown), 'and', num(r.answer), 'make ten.'];
   }
   return [];
@@ -174,7 +188,8 @@ export function rightParts(L, r) {
 //   count    the things are counted one by one, lighting up: the last number said is how many
 //   find     a number path appears and is counted up to the number
 //   compare  the two groups line up, one under the other, so the extra ones stand out (numerals: dots appear)
-//   bond     the part still missing is counted in the whole (numerals: dots appear first)
+//   bond     the part still missing is counted in the whole (numerals: dots appear first); when the whole is
+//            missing, both parts are counted together ('all')
 //   make10   the empty spaces in the ten frame are counted
 export function hintFor(L, r) {
   const again = [400, ...promptParts(L, r)];
@@ -182,7 +197,8 @@ export function hintFor(L, r) {
     case 'count': return { show: 'count', parts: ['Let\'s count them.', 300, ...counting(1, r.n), ...again] };
     case 'find': { const from = r.n > 10 ? 10 : r.n === 0 ? 0 : 1; return { show: 'path', from, parts: ['Let\'s count up.', 300, ...counting(from, r.n, 200), ...again] }; }
     case 'compare': return L.show === 'numerals' ? { show: 'dots', parts: ['Let\'s look at how many.', ...again] } : { show: 'line', parts: ['Let\'s line them up.', ...again] };
-    case 'bond': return { show: 'rest', parts: ['Count the rest.', 300, ...counting(1, r.answer), ...again] };
+    case 'bond': return r.form === 'whole' ? { show: 'all', parts: ['Let\'s count them.', 300, ...counting(1, r.whole), ...again] }
+      : { show: 'rest', parts: ['Count the rest.', 300, ...counting(1, r.answer), ...again] };
     case 'make10': return { show: 'rest', parts: ['Count the empty spaces.', 300, ...counting(1, r.answer), ...again] };
   }
   return { show: null, parts: again };
@@ -202,8 +218,9 @@ export const pathParts = next => next < 0 ? ['You finished every level!'] : [...
 export function levelSpeech(L) {
   const out = [levelIntro(L), finishParts(L), finishParts(L, { rest: true }), finishParts(L, { again: true }), [PRACTICE_LINE]];
   for (const it of levelItems(L)) {
-    for (const thing of thingsFor(L) ? Object.keys(THINGS) : [undefined]) for (const ask of L.type === 'compare' ? ['more', 'less'] : [undefined]) {
-      const r = makeRound(L, it, { thing, ask, flip: false, rng: () => 0 });
+    for (const thing of thingsFor(L) ? Object.keys(THINGS) : [undefined]) for (const ask of L.type === 'compare' ? ['more', 'less'] : [undefined])
+    for (const form of L.type === 'bond' ? BOND_FORMS : [undefined]) {
+      const r = makeRound(L, it, { thing, ask, form, flip: false, rng: () => 0 });
       out.push(promptParts(L, r), rightParts(L, r), hintFor(L, r).parts);
       if (L.type !== 'compare') out.push(modelParts(L, r));   // two cards: after one miss only the answer is left
       if (L.type === 'count' && r.thing) out.push(range(1, r.n).map(num));   // tap to count

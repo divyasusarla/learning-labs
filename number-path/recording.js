@@ -21,7 +21,8 @@ function how(c) {
   if (c.kind === 'word') return 'Say the word once.';
   if (c.lead && c.after) return 'Numbers go before and after this: say just these words, keeping your voice level.';
   if (c.lead) return 'A number follows this: say just these words, and keep your voice up at the end.';
-  if (c.after) return 'A number comes just before this: say just these words.';
+  if (c.after) return c.text.endsWith('?') ? 'A number comes just before this ("Four and three make how many?"): say just these words, as a question, voice going up.'
+    : 'A number comes just before this: say just these words.';
   return 'Say the whole line.';
 }
 const DIGIT = /^num-(\d+)/;

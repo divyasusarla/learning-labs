@@ -2,7 +2,11 @@
 // that uses it so they can be recorded in batches (tools/record.html?game=number-path). Built from the levels (levelSpeech in engine.js), so a new line
 // shows up here by itself. Until a clip is recorded, the device voice says it.
 import { piece } from '../shared/audio.js?v=dev';
-import { LEVELS, levelSpeech, pathParts, SOUND_TEST } from './engine.js?v=dev';
+import { LEVELS, levelSpeech, pathParts, SOUND_TEST, numAsk } from './engine.js?v=dev';
+
+// Recorded ahead (decided 2026-12-03): eleven? to twenty?, for number bonds to 20 in Grade 1, so one session covers
+// them. No level says them yet; they're in the last batch.
+export const AHEAD = Array.from({ length: 10 }, (_, i) => numAsk(11 + i));
 
 const KIND_ORDER = { number: 0, word: 1, line: 2 };
 // num-7 is a number, num-7-ask the same number said as a question ("seven?")
@@ -26,6 +30,7 @@ export const SCRIPT = (() => {
   add(SOUND_TEST, 1);
   LEVELS.forEach((L, i) => { add(pathParts(i), L.stage); for (const parts of levelSpeech(L)) add(parts, L.stage); });
   add(pathParts(-1), LEVELS[LEVELS.length - 1].stage);
+  add(AHEAD, LEVELS[LEVELS.length - 1].stage);
   return [...seen.values()].sort((a, b) => a.stage - b.stage || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]
     || (a.kind === 'number' ? parseInt(a.id.slice(4), 10) - parseInt(b.id.slice(4), 10) || a.id.length - b.id.length : a.id.localeCompare(b.id)));
 })();

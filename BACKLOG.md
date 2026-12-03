@@ -5,7 +5,7 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 ## Next
 
 - [x] **Review the copy** (COPY.md, decided 2026-12-03)
-- [ ] Record Number Path's 89 clips (numbers 0–20, 3–10 as questions, 9 words, about 50 lines)
+- [ ] Record Number Path's 101 clips (numbers 0–20, 3–20 as questions, 9 words, about 50 lines)
 - [x] A recorder page for Number Path (`tools/record.html?game=number-path`) and its importer
 - [ ] Word Path switches to the shared recorder and its own copy goes
 - [x] **Move Word Path in** (`word-path/`), keeping its history
@@ -22,6 +22,9 @@ Planned work, roughly in order. Tick items off here and record them in CHANGELOG
 
 - [ ] Quick look (subitizing) and Where does it live? (the number path), once the "peek without a timer"
       question is settled (NUMBER_GAME_RESEARCH.md, open questions)
+- [ ] Number bonds ask with the missing number in all three places in play ("How many and four make seven?", "Four
+      and three make how many?"): the wording and the rules are in (2026-12-03); the bond picture needs to show the
+      missing first part and the missing whole
 - [ ] Review rounds: two rounds of each play from earlier levels of the same kind (as Word Path)
 - [ ] Stickers, one per level as in Word Path: **on hold** (2026-12-03) until the games have been played with the
       recordings

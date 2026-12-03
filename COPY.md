@@ -17,7 +17,7 @@ so changing a line now costs nothing: the device voice says whatever is written.
 | Find the number | "Find" + *seven* | Two pieces: the number is its own recording |
 | More or less (pictures, dots) | "Which has more?" · "Which has less?" | "Less" throughout (decided 2026-12-03) |
 | Compare numbers (numerals) | "Which number is more?" · "Which number is less?" | |
-| Number bonds | *four* "and how many make" *seven?* | The whole is recorded as a question ("seven?") |
+| Number bonds | *four* "and how many make" *seven?* · "How many and" *four* "make" *seven?* · *four* "and" *three* "make how many?" | The missing number moves: the second part, the first part, the whole (decided 2026-12-03). The whole is recorded as a question ("seven?"); 3 to 20, so bonds to 20 are ready for Grade 1 |
 | Make 10 | "How many more make ten?" | |
 | Level names (said as a level starts) | "Count to 5." "Find 1 to 5." "More or less." "Parts of 5." "Count to 10." "Find 0 to 10." "More or less to 10." "Parts of 10." "Make 10." "Ten and more." "Find 11 to 20." "Compare numbers." "Number bonds." | |
 
@@ -28,7 +28,7 @@ so changing a line now costs nothing: the device voice says whatever is written.
 | Count it | *six* *apples* · two kinds: *four* *apples* "and" *three* *fish* "make" *seven* · teens: *ten* "and" *four* "make" *fourteen* |
 | Find the number | "You found" *seven* |
 | More or less | *five* "is more than" *two* · *two* "is less than" *five* |
-| Number bonds | *four* "and" *three* "make" *seven* |
+| Number bonds | *four* "and" *three* "make" *seven* (first part missing: *three* "and" *four* "make" *seven*) |
 | Make 10 | *six* "and" *four* "make ten." |
 
 ## Spoken: help
@@ -39,7 +39,7 @@ so changing a line now costs nothing: the device voice says whatever is written.
 | First miss, Find the number | "Let's count up." *one, two… seven* (a number path lights up), then the question again |
 | First miss, More or less | "Let's line them up." (the groups line up, the extra ones are marked), then the question again |
 | First miss, Compare numbers | "Let's look at how many." (dots appear under each number), then the question again |
-| First miss, Number bonds | "Count the rest." *one, two, three* (the missing part lights up inside the whole) |
+| First miss, Number bonds | "Count the rest." *one, two, three* (the missing part lights up inside the whole) · when the whole is missing: "Let's count them." *one … seven* |
 | First miss, Make 10 | "Count the empty spaces." *one, two…* |
 | Second miss | "Here it is." *seven* "Tap it." — *Word Path* |
 | Before practice rounds | "Now let's practise the tricky ones." |
@@ -108,5 +108,8 @@ its promise pills.
    The other bond levels keep "You found the missing parts." *(Kept for now: to listen to once it's recorded, and
    change then if it doesn't sound right.)*
 4. **The same five things,** mixed as the levels go on: two kinds together in every other round of Count to 10.
-5. Sentences joined from pieces: still to listen to after the first batch of recordings. If they sound choppy, the
+5. **The missing number moves** in number bonds: "How many and four make seven?" and "Four and three make how
+   many?" as well as "Four and how many make seven?", so a child learns how the parts and the whole fit together,
+   not where the answer usually is. "Eleven?" to "twenty?" are recorded now too, ready for bonds to 20.
+6. Sentences joined from pieces: still to listen to after the first batch of recordings. If they sound choppy, the
    most common ones could be recorded whole.
