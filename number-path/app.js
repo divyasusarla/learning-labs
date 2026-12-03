@@ -2,14 +2,15 @@
 // Preact + htm, vendored (vendor/README.md): no build step, edit and reload.
 import { html, render, Component } from '../vendor/preact-htm.module.js';
 import { LEVELS, STAGES, THINGS, range, buildRounds, practiceRounds, easeRound, isRight, levelIntro, promptParts, rightParts,
-  hintFor, modelParts, finishParts, pathParts, PRACTICE_LINE, SOUND_TEST, unlocked, nextLevel, num } from './engine.js?v=dev';
+  hintFor, modelParts, finishParts, pathParts, PRACTICE_LINE, SOUND_TEST, unlocked, nextLevel, num, progressReport } from './engine.js?v=dev';
 import { NUMBER_WORDS } from './content.js?v=dev';
-import { recordAttempt, shouldEase, MODEL_AFTER, shouldPractiseAgain, sessionOver, layoutFor, stagePos, stagePath } from '../shared/learning.js?v=dev';
+import { recordAttempt, shouldEase, MODEL_AFTER, shouldPractiseAgain, sessionOver, layoutFor, stagePos, stagePath, today,
+  gateQuestion, gateOk, BANDS, SESSION_CHOICES } from '../shared/learning.js?v=dev';
 import { PAL, LOCKED_STOP } from '../shared/look.js?v=dev';
 import { numberScene, tidyScene } from '../shared/scenes.js?v=dev';
 import { Speaker } from '../shared/audio.js?v=dev';
 import { addSprite, picHref } from '../shared/pictures.js?v=dev';
-import { KEYS, load, save, loadSettings } from '../shared/store.js?v=dev';
+import { KEYS, load, save, forget, loadSettings } from '../shared/store.js?v=dev';
 
 // Gameplay settings
 const CONFIG = {
@@ -19,7 +20,7 @@ const CONFIG = {
 };
 
 // Test mode: add ?test. Nothing is saved or read from the device, every level is open, window.np has test hooks.
-// Options (combine with &): level=1-13 (start there), screen=path|done, done=N (first N levels finished),
+// Options (combine with &): level=1-13 (start there), screen=path|done|about|report|settings|gate, done=N (first N levels finished),
 // rounds=N, think=seconds, mute (no voice; what's said is kept in np.spoken), soundcheck (show the sound card),
 // session=minutes. See TESTING.md.
 const Q = new URLSearchParams(location.search), TEST = Q.has('test');
@@ -44,8 +45,9 @@ class NumberPath extends Component {
     this.state = {
       screen: 'path', lvl: 0, rounds: [], round: 0, rs: freshRound(), cue: -1, tries: [], missed: [], practice: false,
       done, mastery: TEST ? {} : load(KEYS.numberMastery, {}), settings, layout: layoutFor(innerWidth, innerHeight),
-      soundCheck: null, finish: null, mapStage: null
+      soundCheck: null, finish: null, mapStage: null, gate: null, settingsOpen: false, vtick: 0
     };
+    this.grownUp = false;   // once the gate's sum is answered, Settings opens straight away until the page reloads
     this.spoken = [];
     this.run = 0; this.timer = null; this.startedAt = null;
     this.soundChecked = TEST ? !T.soundcheck : false;   // once per page load, before the first level
@@ -62,12 +64,21 @@ class NumberPath extends Component {
     this.onResize = () => this.setState({ layout: layoutFor(innerWidth, innerHeight) });
     addEventListener('resize', this.onResize);
     this.detach = this.speaker.attach();
+    // The voice list in Settings fills in when the device has loaded its voices
+    this.onVoices = () => this.setState(s => ({ vtick: s.vtick + 1 }));
+    window.speechSynthesis?.addEventListener?.('voiceschanged', this.onVoices);
     if (!TEST) return;
     this.initTest();
     if (T.screen === 'done') this.setState({ screen: 'done', lvl: (T.level ?? 1) - 1, finish: { again: false, rest: false } });
+    else if (T.screen === 'about' || T.screen === 'report') this.setState({ screen: T.screen });
+    else if (T.screen === 'settings') { this.grownUp = true; this.setState({ settingsOpen: true }); }
+    else if (T.screen === 'gate') this.openSettings();
     else if (T.level) this.start(T.level - 1);
   }
-  componentWillUnmount() { this.stop(); removeEventListener('resize', this.onResize); this.detach?.(); }
+  componentWillUnmount() {
+    this.stop(); removeEventListener('resize', this.onResize); this.detach?.();
+    window.speechSynthesis?.removeEventListener?.('voiceschanged', this.onVoices);
+  }
   componentDidUpdate() { if (this.state.screen === 'path') tidyScene(); }
 
   initTest() {
@@ -76,7 +87,9 @@ class NumberPath extends Component {
       start: i => this.start(i), tap: v => this.choose(v), right: () => this.choose(this.r().answer), tapThing: i => this.tapThing(i),
       // A wrong answer still on screen (not already tapped or taken away)
       wrong: () => { const r = this.r(), rs = this.state.rs, w = r.choices.find(c => c !== r.answer && !rs.wrong.includes(c) && !rs.gone.includes(c)); this.choose(w); return w; },
-      path: () => this.toPath(), soundOk: () => this.soundOk(), next: () => this.next(), mapStage: k => this.setState({ mapStage: k })
+      path: () => this.toPath(), soundOk: () => this.soundOk(), next: () => this.next(), mapStage: k => this.setState({ mapStage: k }),
+      openSettings: () => this.openSettings(), gateKey: k => this.gateKey(k), gateAnswer: () => this.state.gate && String(this.state.gate.q.answer),
+      setSetting: change => this.setSetting(change), screen: name => this.go(name)
     };
   }
 
@@ -166,7 +179,8 @@ class NumberPath extends Component {
     const rest = sessionOver(this.startedAt, Date.now(), TEST && T.session != null ? T.session : s.settings.session);
     this.setState({ done, screen: 'done', finish: { again, rest } }, () => this.say(finishParts(L, { rest, again })));
   }
-  toPath() { this.stop(); this.setState({ screen: 'path', rs: freshRound(), cue: -1, mapStage: null }); }
+  toPath() { this.stop(); this.setState({ screen: 'path', rs: freshRound(), cue: -1, mapStage: null, settingsOpen: false }); }
+  go(screen) { if (screen === 'path') return this.toPath(); this.stop(); this.setState({ screen, settingsOpen: false }); }
   mapStage() {
     if (this.state.mapStage != null) return this.state.mapStage;
     const next = nextLevel(this.state.done);
@@ -177,6 +191,34 @@ class NumberPath extends Component {
   soundTest() { this.say(SOUND_TEST); }
   soundHelp() { this.setState(s => ({ soundCheck: { ...s.soundCheck, help: true } })); this.say(SOUND_TEST); }
   soundOk() { const n = this.state.soundCheck?.next ?? 0; this.soundChecked = true; this.setState({ soundCheck: null }, () => this.start(n)); }
+  // From Settings: run the check again (it then starts the next level to play)
+  soundAgain() { this.stop(); this.setState({ settingsOpen: false, soundCheck: { next: Math.max(0, nextLevel(this.state.done)), help: false } }); }
+
+  // ---- grown-ups: a sum before Settings, the same as Word Path's ----------------------------------
+  openSettings() {
+    this.stop();
+    if (this.grownUp) return this.setState({ settingsOpen: true });
+    this.setState({ gate: { q: gateQuestion(), typed: '', wrong: false } });
+  }
+  // Each key builds on the latest state, so quick taps never drop a digit
+  gateKey(k) {
+    this.setState(({ gate: g }) => {
+      if (!g) return null;
+      if (k === 'del') return { gate: { ...g, typed: g.typed.slice(0, -1) } };
+      if (k !== 'ok') return g.typed.length < 3 ? { gate: { ...g, typed: g.typed + k, wrong: false } } : null;
+      if (gateOk(g.q, g.typed)) { this.grownUp = true; return { gate: null, settingsOpen: true }; }
+      return { gate: { q: gateQuestion(), typed: '', wrong: true } };   // a new sum, so guessing doesn't pay
+    });
+  }
+  // Settings are shared by every Learning Labs game (the grown-ups page shows the same ones)
+  setSetting(change) {
+    this.setState(({ settings: was }) => { const settings = { ...was, ...change }; save(KEYS.settings, settings, TEST); return { settings }; });
+  }
+  resetAll() {
+    if (!window.confirm('Start Number Path again from level 1? This clears its progress on this device.')) return;
+    forget(KEYS.numberDone, TEST); forget(KEYS.numberMastery, TEST);
+    this.setState({ done: [], mastery: {}, settingsOpen: false, mapStage: null, screen: 'path' });
+  }
 
   // ---- drawing -------------------------------------------------------------------------------------
   frame(cells) { return html`<div class="np-frame">${cells}</div>`; }
@@ -278,6 +320,26 @@ class NumberPath extends Component {
     return html`<div class="np-card" aria-live="polite">${parts}</div>`;
   }
 
+  // The top bar on every screen but play, laid out like Word Path's: home and the name on the left; Map, levels
+  // finished and Settings on the right. Word Path's second pill is its sticker book; Number Path has no stickers,
+  // so the pill only shows how many levels are finished.
+  topBar() {
+    const { done } = this.state, finished = LEVELS.filter(L => done.includes(L.id)).length;
+    return html`<header class="np-top">
+      <div class="np-top-left">
+        <a class="ll-icon-button np-top-button" href="../" aria-label="Learning Labs home">${ic('house')}</a>
+        <button class="np-brand" onClick=${() => this.toPath()} aria-label="Number Path map">
+          <span class="np-logo" aria-hidden="true">123</span><span class="np-title">Number Path</span>
+        </button>
+      </div>
+      <div class="np-top-right">
+        <button class="np-pill np-top-button" onClick=${() => this.toPath()}>${ic('map')}<span class="np-map-label">Map</span></button>
+        <div class="np-pill np-top-button np-done-count" role="img" aria-label=${`${finished} of ${LEVELS.length} levels finished`}>${ic('star', 'color:#FFC23C')}<span>${finished}/${LEVELS.length}</span></div>
+        <button class="ll-icon-button np-top-button" onClick=${() => this.openSettings()} aria-label="Grown-up settings">${ic('settings')}</button>
+      </div>
+    </header>`;
+  }
+
   // The path: Word Path's map, one stage at a time, with the next level in a "Next up" card
   pathView() {
     const { done, layout } = this.state, next = nextLevel(done), ms = this.mapStage(), st = STAGES[ms];
@@ -290,14 +352,7 @@ class NumberPath extends Component {
         badge: isDone ? ['check', '#17977F'] : !open ? ['lock', '#9A93AE'] : cur ? ['play', '#17639F'] : null };
     });
     return html`<main class="np-pathview">
-      <header class="np-top">
-        <div class="np-top-left">
-          <a class="ll-icon-button" href="../" aria-label="Learning Labs home">${ic('house')}</a>
-          <span class="np-logo" aria-hidden="true">123</span>
-          <h1 class="np-title">Number Path</h1>
-        </div>
-        <a class="ll-icon-button" href="../grown-ups/" aria-label="Grown-ups">${ic('settings')}</a>
-      </header>
+      ${this.topBar()}
       <section class="np-hero">
         <div class="np-hero-text">
           <div class="np-hero-label">Next up</div>
@@ -360,6 +415,7 @@ class NumberPath extends Component {
     const { finish, lvl, done } = this.state, L = LEVELS[lvl], next = nextLevel(done), col = PAL[lvl % 5];
     const lines = finishParts(L, finish || {}).filter(p => typeof p === 'string');
     return html`<main class="np-done">
+      ${this.topBar()}
       <div class="ll-card np-done-card">
         <div class="np-done-disc" style=${`background:${col.bg};color:${col.fg};box-shadow:0 10px 0 ${col.sh}`}>${ic('star')}</div>
         <div class="np-done-body">
@@ -373,6 +429,163 @@ class NumberPath extends Component {
         </div>
       </div>
     </main>`;
+  }
+  // About and credits: Word Path's card
+  aboutView() {
+    return html`<main class="np-page">
+      ${this.topBar()}
+      <section class="about-card">
+        <h1 class="np-about-title">About Number Path</h1>
+        <p>Number Path is a free early-maths game for children starting school, for now at kindergarten level. It practises <b>number sense</b>: counting, finding numbers to 20, comparing amounts, and the parts that make a number. Each skill moves from pictures of things, to dots and ten frames, to numerals. It doesn't teach shapes, measuring or word problems, which come from play, conversation and teaching.</p>
+        <div>
+          <h2 class="np-about-heading">Research behind it</h2>
+          <ul>
+            <li>National Research Council (2009), <i>Mathematics Learning in Early Childhood: Paths Toward Excellence and Equity</i></li>
+            <li>Frye et al. (2013), <i>Teaching Math to Young Children</i>, What Works Clearinghouse, U.S. Department of Education</li>
+            <li>Clements & Sarama (2014), <i>Learning and Teaching Early Math: The Learning Trajectories Approach</i>: the order of the levels</li>
+            <li>Ramani & Siegler (2008) and Siegler & Ramani (2008): number board games, and the numbered path</li>
+            <li>Jordan et al. (2012), "Building kindergartners' number sense"</li>
+          </ul>
+          <p class="np-about-small">Number Path isn't affiliated with or endorsed by any maths programme. All its levels and pictures are its own.</p>
+        </div>
+        <div>
+          <h2 class="np-about-heading">Credits</h2>
+          <ul>
+            <li>Voice: the device's own voice, until recordings are made</li>
+            <li>Pictures: drawn for Learning Labs</li>
+            <li>Font: Fredoka (SIL Open Font License 1.1)</li>
+            <li>Icons: Lucide (ISC License)</li>
+            <li>Built with Preact (MIT) and htm (Apache License 2.0)</li>
+          </ul>
+        </div>
+        <p class="np-about-small">Progress and settings are saved only on this device. Nothing is sent anywhere.</p>
+        <div><button class="ll-button" onClick=${() => this.toPath()}>${ic('map')}Back to the map</button></div>
+      </section>
+    </main>`;
+  }
+  // The progress report: Word Path's, one screen laid out to screenshot (progressReport in engine.js)
+  reportView() {
+    const r = progressReport(this.state.done, this.state.mastery);
+    const day = d => { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+    const pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : '–';
+    const stats = [
+      { big: `${r.finished}/${r.levelCount}`, label: 'levels finished' },
+      { big: `${r.known}`, label: r.practised ? `known, of ${r.practised} practised` : 'numbers and facts known' },
+      { big: pct(r.right, r.tries), label: 'right first time (recent)' },
+      { big: r.last ? day(r.last) : '–', label: 'last played' }
+    ];
+    let stage = 0;
+    return html`<main class="np-page">
+      ${this.topBar()}
+      <section class="report-card">
+        <div class="report-head">
+          <div>
+            <div class="report-title">Progress report</div>
+            <div class="report-sub">Number Path · ${day(today())}</div>
+          </div>
+          <button class="report-back" onClick=${() => { this.setState({ screen: 'path' }); this.openSettings(); }}>${ic('arrow-left')}Settings</button>
+        </div>
+        ${!r.levels.length ? html`<p class="report-empty">Nothing played yet on this device. The report fills in as levels are played.</p>` : html`
+          <div class="report-stats">${stats.map(st => html`<div class="report-stat"><div class="report-big">${st.big}</div><div>${st.label}</div></div>`)}</div>
+          <div class="report-section">
+            <div class="report-heading">Needs practice</div>
+            ${r.practice.length ? html`<div class="report-chips">
+              ${r.practice.map(p => html`<span class="report-chip"><b>${p.text}</b> · ${p.right}/${p.tries}</span>`)}
+              ${r.morePractice > 0 && html`<span class="report-chip more">+${r.morePractice} more</span>`}
+            </div>` : html`<div class="report-none">Nothing stands out: nothing has been missed more often than not.</div>`}
+          </div>
+          <div class="report-section">
+            <div class="report-heading">Levels</div>
+            <div class="report-rows">
+              ${r.levels.map(l => html`
+                ${l.stage !== stage && (stage = l.stage) && html`<div class="report-stage">Stage ${l.stage}</div>`}
+                <div class="report-row">
+                  <span class="report-n">${l.n}</span>
+                  <span class="report-name">${l.title}${l.done && html` ${ic('check')}`}</span>
+                  <span class="report-bar" title=${`${l.known} of ${l.total} known`}><span style=${`width:${Math.round(100 * l.known / l.total)}%`}></span></span>
+                  <span class="report-known">${l.known}/${l.total} known</span>
+                  <span class="report-first">${pct(l.right, l.tries)} first try</span>
+                  <span class="report-last">${day(l.last)}</span>
+                </div>`)}
+            </div>
+          </div>`}
+        <p class="report-note">Known: right first time in 3 of the last 4 tries, on at least 2 different days. Needs practice: under half right in recent first tries. Saved on this device only.</p>
+      </section>
+    </main>`;
+  }
+  gateCard() {
+    const g = this.state.gate;
+    return html`<div class="settings-backdrop gate-backdrop">
+      <div class="settings-card gate-card" role="dialog" aria-label="Grown-ups only">
+        <div class="np-card-head">
+          <div class="np-card-title">Grown-ups only</div>
+          <button class="np-close" onClick=${() => this.setState({ gate: null })} aria-label="Close">${ic('x')}</button>
+        </div>
+        <div class="gate-question">What is ${g.q.a} × ${g.q.b}?</div>
+        <div class="gate-answer" aria-live="polite">${g.typed || '\u00a0'}</div>
+        <div class="gate-note">${g.wrong ? 'Not quite. Try this one.' : 'Type the answer to open settings.'}</div>
+        <div class="gate-pad">
+          ${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map(k => html`
+            <button class=${k === 'ok' ? 'gate-ok' : ''} onClick=${() => this.gateKey(k)} aria-label=${k === 'del' ? 'Delete' : k === 'ok' ? 'Enter' : k}>
+              ${k === 'del' ? ic('delete') : k === 'ok' ? ic('check') : k}</button>`)}
+        </div>
+      </div>
+    </div>`;
+  }
+  settingsCard() {
+    const st = this.state.settings, voices = this.speaker.voices || [];
+    const voiceOpts = [{ name: '', label: 'Automatic (best available)' }, ...voices.map(v => ({ name: v.name, label: `${v.name} (${v.lang})` }))];
+    const rateLabel = st.rate < 0.8 ? 'slow' : st.rate < 0.95 ? 'gentle' : st.rate <= 1 ? 'usual' : 'quick';
+    const num = (e, k) => this.setSetting({ [k]: parseFloat(e.target.value) });
+    return html`<div class="settings-backdrop">
+      <div class="settings-card" role="dialog" aria-label="Grown-up settings">
+        <div class="np-card-head">
+          <div class="np-card-title">Grown-up settings</div>
+          <button class="np-close" onClick=${() => this.setState({ settingsOpen: false })} aria-label="Close">${ic('x')}</button>
+        </div>
+        <div class="settings-groups">
+          <div class="settings-group">
+            <div class="settings-heading">Sound</div>
+            <label class="settings-field">Voice
+              <select value=${st.voice} onChange=${e => this.setSetting({ voice: e.target.value })}>
+                ${voiceOpts.map(o => html`<option value=${o.name}>${o.label}</option>`)}
+              </select>
+              <span class="settings-hint">Recordings play when there are some; the voice reads everything else. On a Chromebook try "Google US English"; in Edge, a "Natural" voice.</span>
+            </label>
+            <label class="settings-field"><span>Volume: ${Math.round(st.vol * 100)}%</span>
+              <input type="range" min="0.2" max="1" step="0.05" value=${st.vol} onInput=${e => num(e, 'vol')} />
+            </label>
+            <label class="settings-field"><span>Talking speed: ${rateLabel}</span>
+              <input type="range" min="0.6" max="1.1" step="0.05" value=${st.rate} onInput=${e => num(e, 'rate')} />
+            </label>
+            <button class="settings-test" onClick=${() => this.say([{ t: 'One' }, 200, { t: 'two' }, 200, { t: 'three' }])}>${ic('volume-2')}Test voice</button>
+          </div>
+          <div class="settings-group">
+            <div class="settings-heading">Play</div>
+            <label class="settings-field">Band
+              <select value=${st.band} onChange=${e => this.setSetting({ band: e.target.value })}>
+                ${BANDS.map(b => html`<option value=${b.id}>${b.name}</option>`)}
+              </select>
+              <span class="settings-hint">${st.band === 'k' ? 'Pick the band that matches your child\'s school year. The games don\'t test or place them; you can change it any time.'
+                : 'Number Path has the Kindergarten band so far. Grade 1 and 2 levels are planned.'}</span>
+            </label>
+            <label class="settings-field">Suggest a break after
+              <select value=${String(st.session)} onChange=${e => num(e, 'session')}>
+                ${SESSION_CHOICES.map(m => html`<option value=${String(m)}>${m ? `${m} minutes` : 'Off'}</option>`)}
+              </select>
+              <span class="settings-hint">About 15 minutes suits most 5–8 year olds. The game never stops a child; it suggests a break at the end of a level.</span>
+            </label>
+            <button class="settings-link" onClick=${() => this.soundAgain()}>Sound check${ic('chevron-right')}</button>
+            <button class="settings-link" onClick=${() => this.go('report')}>Progress report${ic('chevron-right')}</button>
+            <button class="settings-link" onClick=${() => this.go('about')}>About and credits${ic('chevron-right')}</button>
+          </div>
+        </div>
+        <div class="settings-danger">
+          <button onClick=${() => this.resetAll()}>Reset all progress…</button>
+          <span class="settings-hint">Clears finished levels and known numbers on this device. Asks to confirm first.</span>
+        </div>
+      </div>
+    </div>`;
   }
   soundCard() {
     const sc = this.state.soundCheck;
@@ -395,8 +608,11 @@ class NumberPath extends Component {
 
   render(_, s) {
     return html`<div class="np layout-${s.layout}">
-      ${s.screen === 'play' ? this.playView() : s.screen === 'done' ? this.doneView() : this.pathView()}
+      ${s.screen === 'play' ? this.playView() : s.screen === 'done' ? this.doneView() : s.screen === 'about' ? this.aboutView()
+        : s.screen === 'report' ? this.reportView() : this.pathView()}
       ${s.soundCheck && this.soundCard()}
+      ${s.gate && this.gateCard()}
+      ${s.settingsOpen && this.settingsCard()}
       ${TEST && html`<div class="np-test" aria-hidden="true">Test mode: nothing is saved</div>`}
     </div>`;
   }

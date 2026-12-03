@@ -78,3 +78,16 @@ Choices someone would otherwise have to reconstruct. Newest first. Word Path's o
   them (Word Path's research item R9).
 - **Numbers and words are their own recordings** (`num-7`, `word-apples`), lines are recorded by their exact text,
   never with a number inside: 81 clips for the whole band.
+
+## 2026-12-03: Number Path's grown-up screens are Word Path's
+
+- **Same top bar, same places.** Home and the game's name on the left; Map, a count, Settings on the right.
+  Word Path's count is its sticker book; Number Path has no stickers (2026-11-29), so its pill shows levels finished
+  and isn't a button.
+- **Settings live inside each game**, behind the same sum, in the same card (`shared/settings.css`, used by both
+  games and the Grown-ups page). Number Path's settings are the shared Learning Labs ones (`learning-labs.settings.v1`),
+  so changing them in Number Path or on the Grown-ups page is the same change. Word Path still keeps its own sound
+  settings (`wordpath-lab.*`) until they move over (BACKLOG).
+- **The progress report is Word Path's** (`progressReport` in `number-path/engine.js`, the same "needs practice"
+  rule: at least 2 recent first tries, under half right).
+

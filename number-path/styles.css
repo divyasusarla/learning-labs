@@ -10,9 +10,32 @@
    a soft green for the map and the play field, and a "123" mark */
 .np { --np-accent: #2188D6; --np-accent-dark: #17639F; --np-field: #DDF4E6; }
 
-/* ---- The path (Word Path's map) ---- */
+/* ---- The top bar, laid out like Word Path's: home and the name; Map, levels finished, Settings ---- */
 .np-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.np-top-left { display: flex; align-items: center; gap: 12px; }
+.np-top-left, .np-top-right { display: flex; align-items: center; gap: 12px; }
+.np-top-right { gap: 10px; }
+.np-brand { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--ll-ink); cursor: pointer; }
+.np-pill { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 20px; border: 0; border-radius: 999px; background: #FFFFFF; color: var(--ll-ink);
+  box-shadow: 0 4px 0 var(--ll-sand); font: 600 19px var(--ll-font); cursor: pointer; white-space: nowrap; }
+.np-pill i { font-size: 22px; }
+.np-done-count { cursor: default; }
+button.np-pill:hover, .np-top .ll-icon-button:hover { background: var(--ll-lavender); }
+
+/* ---- Grown-up cards: Word Path's (shared/settings.css), with the bits Word Path draws inline ---- */
+.np-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.np-card-title { font-size: clamp(24px, 5vw, 30px); font-weight: 700; }
+.np-close { width: 48px; height: 48px; flex: none; border: 0; border-radius: 50%; background: var(--ll-lavender); color: var(--ll-ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.np-close i { font-size: 24px; }
+.np-page { gap: 20px; }
+.about-card p, .about-card ul { margin: 0; }
+.about-card ul { padding-left: 22px; }
+.np-about-title { font-size: clamp(30px, 6vw, 44px); font-weight: 700; line-height: 1.1; }
+.np-about-heading { font-size: 24px; font-weight: 700; margin-bottom: 6px !important; }
+.np-about-small { font-size: 16px; color: var(--ll-ink-soft); }
+ul + .np-about-small { margin-top: 8px; }
+.about-card .ll-button { box-shadow: 0 5px 0 var(--ll-sun-dark); }
+
+/* ---- The path (Word Path's map) ---- */
 .np-logo { width: 52px; height: 52px; border-radius: 50%; background: var(--np-accent); box-shadow: 0 5px 0 var(--np-accent-dark); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
 .np-title { font-size: 30px; font-weight: 700; }
 .np-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 16px 20px 32px; background: var(--np-accent); border-radius: 32px; color: #FFFFFF; box-shadow: 0 7px 0 var(--np-accent-dark); }
@@ -135,7 +158,7 @@
 .np-item.is-lit { outline: 4px solid var(--ll-sun); outline-offset: 0; }
 
 /* ---- Level complete (Word Path's card) ---- */
-.np-done { justify-content: center; }
+.np-done-card { margin: auto 0; }   /* the top bar stays at the top; the card sits in the middle of the rest */
 .np-done-card { display: flex; align-items: center; gap: 56px; padding: 56px; border-radius: 48px; box-shadow: 0 10px 0 var(--ll-sand); }
 .np-done-disc { width: 240px; height: 240px; flex: none; border-radius: 50%; border: 10px solid #FFFFFF; display: flex; align-items: center; justify-content: center; animation: wpSticker .8s cubic-bezier(.34,1.56,.64,1) both; }
 .np-done-disc i { font-size: 120px; }
@@ -179,7 +202,10 @@
 
 .layout-phone { padding: 12px 16px 16px; }
 .layout-phone main { gap: 12px; }
-.layout-phone .np-title, .layout-phone .np-logo { display: none; }
+.layout-phone .np-title, .layout-phone .np-logo, .layout-phone .np-map-label { display: none; }
+.layout-phone .np-brand { display: none; }   /* the Learning Labs home button takes its place, as in Word Path */
+.layout-phone .np-pill { height: 48px; padding: 0 16px; }
+.layout-phone .np-top .ll-icon-button { width: 48px; height: 48px; }
 .layout-phone .np-hero { padding: 14px 12px 14px 20px; border-radius: 28px; order: 3; }
 .layout-phone .np-hero-title { font-size: 22px; }
 .layout-phone .np-hero-hear { display: none; }
@@ -220,9 +246,10 @@
 
 .layout-phone-landscape { padding: 6px 16px 10px; }
 .layout-phone-landscape main { gap: 8px; }
-.layout-phone-landscape .np-logo { width: 40px; height: 40px; }
+.layout-phone-landscape .np-logo { width: 44px; height: 44px; }
 .layout-phone-landscape .np-title { font-size: 22px; }
 .layout-phone-landscape .ll-icon-button { width: 44px; height: 44px; }
+.layout-phone-landscape .np-pill { height: 44px; padding: 0 16px; }
 .layout-phone-landscape .np-hero { padding: 8px 10px 8px 20px; border-radius: 24px; box-shadow: 0 5px 0 var(--np-accent-dark); }
 .layout-phone-landscape .np-hero-title { font-size: 22px; }
 .layout-phone-landscape .np-hero-hear { width: 52px; height: 52px; }
