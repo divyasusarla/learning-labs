@@ -747,11 +747,16 @@ async function runAll() {
     const w = await waitFor(() => frame.contentWindow.recorderReady && frame.contentWindow, 6000, 'the recorder to load');
     expect(w.recorderReady.sounds === 69, `recorder lists ${w.recorderReady.sounds} sounds`);
     expect(w.recorderReady.clips === 69 + SCRIPT.length, `recorder lists ${w.recorderReady.clips} clips, expected ${69 + SCRIPT.length}`);
-    expect(w.recorderReady.batches === STAGES.length + 1, `${w.recorderReady.batches} batches`);
-    expect(doc().querySelectorAll('nav button').length === 69, 'the first batch should show the 69 sounds');
-    expect(doc().querySelectorAll('#batches button').length === STAGES.length + 1, 'a button per batch');
+    // clips with no recording yet get their own batch at the top
+    const fresh = w.recorderReady.notRecorded;
+    expect(w.recorderReady.batches === STAGES.length + 1 + (fresh.length ? 1 : 0), `${w.recorderReady.batches} batches`);
+    const have = new Set((await (await fetch('../audio/manifest.json')).json()).clips);
+    const expected = SCRIPT.map(c => c.id).filter(id => !have.has(id));
+    expect(fresh.every(id => !have.has(id)) && expected.every(id => fresh.includes(id)), `not recorded yet: ${fresh.join(', ')}`);
+    expect(doc().querySelectorAll('nav button').length === (fresh.length || 69), `the first batch should show ${fresh.length ? 'what isn\'t recorded yet' : 'the 69 sounds'}`);
+    expect(doc().querySelectorAll('#batches button').length === w.recorderReady.batches, 'a button per batch');
     const m = missingIcons(); expect(!m.length, `missing icons: ${m.join(', ')}`);
-    return `${w.recorderReady.clips} clips in ${w.recorderReady.batches} batches; ${w.recorderReady.recorded} recorded in this browser`;
+    return `${w.recorderReady.clips} clips in ${w.recorderReady.batches} batches; ${fresh.length} not recorded yet; ${w.recorderReady.recorded} recorded in this browser`;
   });
 
   await check('Recorder processing: trims key clicks, keeps pauses inside a word, evens volume, warns on bad takes, zips', async () => {
