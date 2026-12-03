@@ -194,9 +194,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
 
 /* Capital I with crossbars, as it's taught in print, so it doesn't look like small l (Fredoka draws both as a plain
    bar). Measured on Fredoka 700: the I's top is 0.28em below the top of its line box and its foot 0.23em above the
-   bottom; the stem is 0.18em thick. The bars are as thick as the stem, with round ends like Fredoka's. */
+   bottom; the stem is 0.18em thick. The bars sit just over the stem's round ends (so none shows past them, in
+   Chrome or Safari), as thick as the stem, with round ends like Fredoka's. */
 .cap-i { position: relative; margin: 0 .13em; }
 .cap-i::before, .cap-i::after { content: ''; position: absolute; left: 50%; width: .46em; height: .17em; margin-left: -.23em; border-radius: .085em; background: currentColor; }
-.cap-i::before { top: .28em; }
-.cap-i::after { bottom: .232em; }
+.cap-i::before { top: .274em; }
+.cap-i::after { bottom: .21em; }
 
