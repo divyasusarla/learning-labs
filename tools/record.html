@@ -124,6 +124,7 @@
 // One recorder for every Learning Labs game: ?game=number-path loads that game's recording.js (ITEMS, GROUPS,
 // BATCHES, GAME). Word Path still has its own recorder (word-path/tools/record.html) until it switches over.
 const GAMES = { 'number-path': '../number-path/recording.js?v=dev' };
+const AUDIO = { 'number-path': '../number-path/audio/manifest.json' };
 const gameKey = new URLSearchParams(location.search).get('game');
 if (!GAMES[gameKey]) {
   document.getElementById('setup').innerHTML = `<div class="how">Which game?</div>
@@ -131,7 +132,14 @@ if (!GAMES[gameKey]) {
   window.recorderReady = { game: null };
   await new Promise(() => {});   // nothing more to set up until a game is chosen (the link reloads the page)
 }
-const { GAME, ITEMS, GROUPS: ALL_GROUPS, BATCHES: BATCH_LIST } = await import(GAMES[gameKey]);
+const { GAME, ITEMS, GROUPS: ALL_GROUPS, BATCHES: GAME_BATCHES } = await import(GAMES[gameKey]);
+// Anything the game has no recording of yet (not in its audio/manifest.json) comes first, in its own batch, so new
+// lines are easy to find. (If the list can't be read, the batches stay as they are.) Same as Word Path's recorder.
+const HAVE = new Set(await fetch(AUDIO[gameKey]).then(r => r.ok ? r.json() : {}).then(m => m.clips || []).catch(() => []));
+const NEW = HAVE.size ? ITEMS.filter(x => !HAVE.has(x.id)) : [];
+for (const x of NEW) x.batch = 'new';
+ITEMS.sort((a, b) => (b.batch === 'new') - (a.batch === 'new'));
+const BATCH_LIST = [...(NEW.length ? [{ key: 'new', title: 'Not recorded yet' }] : []), ...GAME_BATCHES];
 document.title = `${GAME.name} recorder`;
 document.getElementById('title').textContent = `${GAME.name} recorder`;
 document.getElementById('importer').textContent = `${GAME.importer} <zip>`;
@@ -406,7 +414,7 @@ if (new URLSearchParams(location.search).has('selftest')) {
 
 Object.assign(clips, await dbAll());
 renderNav();
-window.recorderReady = { game: gameKey, clips: ITEMS.length, batches: BATCH_LIST.length, recorded: Object.keys(clips).length };
+window.recorderReady = { game: gameKey, clips: ITEMS.length, batches: BATCH_LIST.length, recorded: Object.keys(clips).length, notRecorded: NEW.map(x => x.id) };
 </script>
 </body>
 </html>
